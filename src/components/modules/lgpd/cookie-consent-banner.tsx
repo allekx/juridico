@@ -40,7 +40,7 @@ export function CookieConsentBanner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/95 p-4 shadow-lg backdrop-blur md:p-6">
+    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card p-4 shadow-lg md:bg-card/95 md:p-6 md:backdrop-blur">
       <div className="ds-container flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <p className="max-w-3xl text-sm text-muted-foreground">
           Utilizamos cookies e tecnologias semelhantes para melhorar sua

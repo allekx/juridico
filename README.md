@@ -1,0 +1,287 @@
+# Sistema Jurídico
+
+Plataforma completa para escritórios de advocacia: site institucional, triagem online, CRM, kanban jurídico, financeiro, documentos, agenda, portal do cliente e painel administrativo.
+
+**Stack:** Next.js 15 (App Router) · React 19 · TypeScript · Prisma · PostgreSQL (Supabase) · Supabase Auth · Tailwind CSS · Shadcn UI
+
+---
+
+## Índice
+
+- [Módulos](#módulos)
+- [Pré-requisitos](#pré-requisitos)
+- [Configuração inicial](#configuração-inicial)
+- [Variáveis de ambiente](#variáveis-de-ambiente)
+- [Scripts disponíveis](#scripts-disponíveis)
+- [Autenticação](#autenticação)
+- [CRM vs Kanban](#crm-vs-kanban)
+- [Performance](#performance)
+- [Deploy (Vercel)](#deploy-vercel)
+- [Próximos passos](#próximos-passos)
+- [Problemas conhecidos](#problemas-conhecidos)
+
+---
+
+## Módulos
+
+| Área | Rotas | Descrição |
+|------|-------|-----------|
+| **Site público** | `/`, `/areas-de-atuacao`, `/triagem`, `/blog`, `/consulta` | Homepage premium, triagem jurídica, blog, consulta de andamento |
+| **Dashboard** | `/dashboard` | KPIs, indicadores e atalhos |
+| **CRM** | `/dashboard/crm/*` | Leads, clientes, casos, histórico, funil comercial |
+| **Kanban Jurídico** | `/dashboard/kanban` | Fluxo operacional dos processos (triagem → protocolado → arquivado) |
+| **Financeiro** | `/dashboard/financeiro/*` | Contratos, parcelas, pagamentos, recebimentos |
+| **Documentos** | `/dashboard/documentos` | Gestão de arquivos por cliente |
+| **Agenda / Tarefas** | `/dashboard/agenda`, `/dashboard/tarefas` | Compromissos e tarefas internas |
+| **Blog (admin)** | `/dashboard/blog/*` | Posts, categorias e tags |
+| **Relatórios** | `/dashboard/relatorios/*` | Exportação CSV por módulo |
+| **Admin** | `/dashboard/admin/*` | Auditoria, LGPD |
+| **Portal** | `/portal/*` | Área do cliente (processos, documentos, timeline) |
+| **Auth** | `/login`, `/recuperar-senha` | Login da equipe interna |
+
+---
+
+## Pré-requisitos
+
+- Node.js 20+
+- Conta [Supabase](https://supabase.com) (Auth + PostgreSQL + Storage)
+- Conta [Vercel](https://vercel.com) (deploy)
+
+---
+
+## Configuração inicial
+
+### 1. Clonar e instalar
+
+```bash
+git clone <repo>
+cd sistema-juridico
+npm install
+```
+
+### 2. Variáveis de ambiente
+
+```bash
+cp .env.example .env
+```
+
+Preencha todas as variáveis (detalhes na seção [Variáveis de ambiente](#variáveis-de-ambiente)).
+
+### 3. Banco de dados
+
+```bash
+npm run db:push      # aplica schema no Supabase
+npm run db:seed      # dados de demonstração (opcional)
+npm run db:seed:admin # admin padrão no Prisma + Supabase Auth
+```
+
+### 4. Supabase Auth
+
+No painel Supabase → **Authentication → URL Configuration**:
+
+- **Site URL:** valor de `NEXT_PUBLIC_APP_URL`
+- **Redirect URLs:** `http://localhost:3000/auth/callback` e URL de produção
+
+Crie o bucket de storage **`client-documents`** (se ainda não existir).
+
+### 5. Rodar localmente
+
+```bash
+npm run dev
+# ou, se o cache estiver corrompido:
+npm run dev:clean
+```
+
+Acesse `http://localhost:3000` (ou a porta exibida no terminal).
+
+---
+
+## Variáveis de ambiente
+
+| Variável | Obrigatória | Descrição |
+|----------|-------------|-----------|
+| `NEXT_PUBLIC_APP_URL` | Sim | URL base da aplicação |
+| `DEFAULT_OFFICE_SLUG` | Sim | Slug do escritório (`almeida-associados`) |
+| `NEXT_PUBLIC_SUPABASE_URL` | Sim | URL do projeto Supabase |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Sim | Chave pública (ou `NEXT_PUBLIC_SUPABASE_ANON_KEY`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Sim | Service role (sync de usuários, admin API) |
+| `DATABASE_URL` | Sim | Pooler transaction mode (`:6543?pgbouncer=true`) |
+| `DIRECT_URL` | Sim | Pooler session mode (`:5432`) para migrations |
+| `ADMIN_SEED_PASSWORD` | Não | Senha do admin no seed (padrão: `Admin@123`) |
+
+> **Senha com caracteres especiais:** codifique na URL (`&` → `%26`, `%` → `%25`).
+
+---
+
+## Scripts disponíveis
+
+| Comando | Descrição |
+|---------|-----------|
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run dev:clean` | Limpa `.next` e inicia dev (use se houver erros 404/500 estranhos) |
+| `npm run build` | Build de produção |
+| `npm run start` | Servidor de produção |
+| `npm run db:push` | Sincroniza schema Prisma → PostgreSQL |
+| `npm run db:seed` | Seed completo de demonstração |
+| `npm run db:seed:admin` | Cria/atualiza admin padrão |
+| `npm run db:sync-user` | Vincula usuário Supabase → banco Prisma |
+| `npm run db:studio` | Prisma Studio |
+
+### Sincronizar usuário criado no Supabase
+
+Criar usuário só no painel Supabase **não basta** — é preciso registro na tabela `users` do Prisma:
+
+```bash
+npm run db:sync-user -- email@exemplo.com ADMIN
+# roles: ADMIN | LAWYER | ASSISTANT | FINANCIAL | CLIENT
+```
+
+**Admin padrão (seed):**
+
+- E-mail: `juridicoemail9@gmail.com`
+- Senha: `Admin@123` (ou valor de `ADMIN_SEED_PASSWORD`)
+
+---
+
+## Autenticação
+
+Fluxo em duas camadas:
+
+1. **Supabase Auth** — login/senha, sessão JWT
+2. **Prisma (`users`)** — perfil, role, escritório, permissões
+
+O login em `/login` exige conta nos **dois** sistemas. Se autenticar no Supabase mas não existir no Prisma, a mensagem orienta rodar `db:sync-user`.
+
+**Roles:** `ADMIN` · `LAWYER` · `ASSISTANT` · `FINANCIAL` · `CLIENT`
+
+Metadados JWT (`app_metadata.role`, `app_metadata.office_id`) são sincronizados no login para evitar consultas extras ao banco.
+
+---
+
+## CRM vs Kanban
+
+Dois funis distintos — **não são duplicatas**:
+
+| | Funil de Leads | Kanban Jurídico |
+|---|----------------|-----------------|
+| **Rota** | `/dashboard/crm/kanban` | `/dashboard/kanban` |
+| **Objeto** | Leads (prospecção) | Casos jurídicos |
+| **Fase** | Comercial | Operacional |
+| **Colunas** | Novo → Contatado → … → Convertido | Novo → Triagem → … → Arquivado |
+
+**Fluxo:** Site/Triagem → Lead (CRM) → Cliente + Caso → Kanban Jurídico
+
+---
+
+## Performance
+
+Otimizações já aplicadas (dev e produção):
+
+### Site público
+- `prefetch={false}` nos links do header/footer
+- Barra de progresso de navegação (`NavProgressProvider`)
+- `loading.tsx` em rotas públicas (triagem, blog)
+- Cache de blog (120s) e triagem (300s)
+- Wizard de triagem carregado com `dynamic import`
+
+### Dashboard
+- Auth: `getSession()` primeiro, `getUser()` só se JWT incompleto
+- Middleware restrito a rotas protegidas (`/dashboard`, `/login`, etc.)
+- Notificações em Suspense + cache (30s)
+- `loading.tsx` no dashboard
+- Retry automático de conexão Prisma (`withDbRetry`)
+
+### CRM / Kanban
+- UI otimista no drag-and-drop (sem reload da página)
+- Cache de boards, stats e histórico
+- `revalidateTag` granular em vez de invalidar 9 rotas por ação
+- Busca global com debounce (300ms)
+- Kanban jurídico: skip de upserts desnecessários, filtro por status
+
+### Dica dev local
+
+Se aparecer `404`, `500`, `JSON parse error` ou cache webpack corrompido:
+
+```bash
+npm run dev:clean
+```
+
+Use sempre a **porta exibida no terminal** (ex.: `3002` se `3000` estiver ocupada).
+
+---
+
+## Deploy (Vercel)
+
+1. Conecte o repositório na Vercel
+2. Configure **todas** as variáveis de `.env.example` em **Production** e **Preview**
+3. `DATABASE_URL` deve usar o **transaction pooler** (`6543?pgbouncer=true&connection_limit=1`)
+4. Após deploy, rode localmente (ou via CI):
+
+   ```bash
+   npm run db:push
+   npm run db:seed:admin
+   ```
+
+5. Supabase Auth → adicionar URL de produção em Redirect URLs
+
+---
+
+## Próximos passos
+
+Itens sugeridos para continuar o desenvolvimento:
+
+- [ ] Índices PostgreSQL (`pg_trgm`) para buscas ILIKE no CRM
+- [ ] Campo `sourceLeadId` em `Case` (substituir scan em `description`)
+- [ ] Testes E2E das rotas críticas (login, triagem, kanban drag)
+- [ ] Revisar tipos TypeScript (`ignoreBuildErrors: true` no build)
+- [ ] Paginação/virtual scroll no kanban com muitos cards
+- [ ] Invalidar cache de notificações ao marcar como lida
+- [ ] Monitoramento de performance em produção (Vercel Analytics / logs Supabase)
+- [ ] Revisar copy/branding final do site (“Escritório” vs nome definitivo)
+
+---
+
+## Problemas conhecidos
+
+| Problema | Causa / solução |
+|----------|-----------------|
+| Login ok no Supabase, erro no sistema | Rodar `npm run db:sync-user -- email role` |
+| Lentidão extrema no localhost | `npm run dev:clean`; verificar `DATABASE_URL` com pooler |
+| `ConnectionReset` no Prisma | Conexão Supabase instável; retry já implementado; confirmar pooler |
+| Primeira visita lenta | Compilação on-demand do Next.js em dev — normal |
+| Build ignora erros TS | `typescript.ignoreBuildErrors: true` em `next.config.ts` — corrigir gradualmente |
+
+---
+
+## Estrutura principal
+
+```
+src/
+├── app/
+│   ├── (public)/          # Site institucional
+│   ├── (auth)/            # Login, recuperar senha
+│   ├── (dashboard)/       # Painel interno
+│   └── (portal)/          # Portal do cliente
+├── actions/               # Server Actions
+├── components/
+│   ├── layout/            # Header, sidebar, shell
+│   └── modules/           # CRM, kanban, financeiro, triage, blog…
+├── lib/
+│   ├── auth/              # Sessão, guards, permissões
+│   ├── crm/               # Queries, cache tags
+│   ├── kanban/            # Board jurídico
+│   ├── prisma/            # Cliente Prisma + retry
+│   └── supabase/          # Client, middleware, admin
+└── constants/             # Roles, kanban, office-info, SEO
+prisma/
+├── schema.prisma
+├── seed.ts
+├── seed-admin.ts
+└── sync-auth-user.ts      # Vincular Supabase ↔ Prisma
+```
+
+---
+
+## Licença
+
+Projeto privado — uso interno do escritório.

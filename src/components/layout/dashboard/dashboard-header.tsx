@@ -20,7 +20,7 @@ export function DashboardHeader({
   unreadCount,
 }: DashboardHeaderProps) {
   return (
-    <header className="sticky top-0 z-40 flex h-16 items-center border-b border-border/60 bg-background/95 px-4 backdrop-blur-md lg:px-8">
+    <header className="sticky top-0 z-40 flex h-16 items-center border-b border-border/60 bg-background px-4 lg:bg-background/95 lg:px-8 lg:backdrop-blur-md">
       <h1 className="font-display text-lg font-semibold lg:hidden">Dashboard</h1>
       <div className="ml-auto flex items-center gap-3">
         <NotificationBell

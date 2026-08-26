@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { LogoutButton } from "@/components/shared/auth/logout-button";
 import { Separator } from "@/components/ui/separator";
+import { useOverlayMenu } from "@/hooks/use-overlay-menu";
 import { cn } from "@/lib/utils";
 import type { AuthUser } from "@/types/auth";
 
@@ -35,6 +36,10 @@ interface PortalSidebarProps {
 export function PortalSidebar({ user }: PortalSidebarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const closeMenu = useCallback(() => setMobileOpen(false), []);
+  const toggleMenu = useCallback(() => setMobileOpen((open) => !open), []);
+
+  useOverlayMenu(mobileOpen, closeMenu);
 
   const nav = (
     <>
@@ -47,7 +52,8 @@ export function PortalSidebar({ user }: PortalSidebarProps) {
           <Link
             key={item.href}
             href={item.href}
-            onClick={() => setMobileOpen(false)}
+            prefetch={false}
+            onClick={closeMenu}
             className={cn(
               "ds-sidebar-item",
               isActive && "bg-sidebar-accent text-sidebar-foreground"
@@ -66,15 +72,29 @@ export function PortalSidebar({ user }: PortalSidebarProps) {
       <button
         type="button"
         className="fixed bottom-4 right-4 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg lg:hidden"
-        onClick={() => setMobileOpen(!mobileOpen)}
-        aria-label="Menu"
+        onClick={toggleMenu}
+        aria-expanded={mobileOpen}
+        aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"}
       >
         {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
       </button>
 
+      <button
+        type="button"
+        aria-label="Fechar menu"
+        className={cn(
+          "fixed inset-0 z-30 bg-black/40 transition-opacity duration-200 lg:hidden",
+          mobileOpen
+            ? "pointer-events-auto opacity-100"
+            : "pointer-events-none opacity-0"
+        )}
+        onClick={closeMenu}
+        tabIndex={mobileOpen ? 0 : -1}
+      />
+
       <aside
         className={cn(
-          "ds-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col transition-transform lg:static lg:translate-x-0",
+          "ds-sidebar fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col transition-transform duration-200 ease-out will-change-transform lg:static lg:z-auto lg:translate-x-0 lg:will-change-auto",
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
@@ -85,7 +105,9 @@ export function PortalSidebar({ user }: PortalSidebarProps) {
           </span>
         </div>
 
-        <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">{nav}</nav>
+        <nav className="flex-1 space-y-0.5 overflow-y-auto overscroll-contain p-3">
+          {nav}
+        </nav>
 
         <div className="border-t border-sidebar-border p-4">
           <div className="mb-3 rounded-md bg-sidebar-accent px-3 py-2.5">
@@ -96,13 +118,6 @@ export function PortalSidebar({ user }: PortalSidebarProps) {
           <LogoutButton variant="ghost" sidebar />
         </div>
       </aside>
-
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
     </>
   );
 }

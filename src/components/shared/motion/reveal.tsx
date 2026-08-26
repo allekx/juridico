@@ -72,6 +72,19 @@ export function Reveal({
     return () => observer.disconnect();
   }, [immediate, once]);
 
+  useEffect(() => {
+    if (!visible || !once) return;
+    const element = ref.current;
+    if (!element) return;
+
+    const durationMs = duration + delay + 50;
+    const timer = window.setTimeout(() => {
+      element.style.willChange = "auto";
+    }, durationMs);
+
+    return () => window.clearTimeout(timer);
+  }, [visible, once, duration, delay]);
+
   return (
     <Comp
       ref={ref}

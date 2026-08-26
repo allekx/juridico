@@ -15,25 +15,28 @@ interface AppNavLinkProps {
   className?: string;
   activeClassName?: string;
   onClick?: () => void;
+  trackPending?: boolean;
 }
 
 function NavLinkContent({
   label,
   icon,
   isActive,
+  trackPending,
 }: {
   label: string;
   icon?: React.ReactNode;
   isActive: boolean;
+  trackPending: boolean;
 }) {
   const { pending } = useLinkStatus();
 
   return (
     <>
-      <NavLinkPendingTracker />
+      {trackPending && <NavLinkPendingTracker />}
       {icon}
       <span className="flex-1 truncate">{label}</span>
-      {pending && (
+      {trackPending && pending && (
         <Loader2
           className={cn(
             "h-3.5 w-3.5 shrink-0 animate-spin",
@@ -54,6 +57,7 @@ export function AppNavLink({
   className,
   activeClassName,
   onClick,
+  trackPending = true,
 }: AppNavLinkProps) {
   const pathname = usePathname();
   const isActive = exact
@@ -71,7 +75,12 @@ export function AppNavLink({
         className
       )}
     >
-      <NavLinkContent label={label} icon={icon} isActive={isActive} />
+      <NavLinkContent
+        label={label}
+        icon={icon}
+        isActive={isActive}
+        trackPending={trackPending}
+      />
     </Link>
   );
 }

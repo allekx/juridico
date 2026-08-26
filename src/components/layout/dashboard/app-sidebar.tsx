@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import {
   LayoutDashboard,
   Users,
@@ -21,6 +21,7 @@ import { hasPermission } from "@/lib/auth/permissions";
 import { AppNavLink } from "@/components/shared/navigation/app-nav-link";
 import { LogoutButton } from "@/components/shared/auth/logout-button";
 import { Separator } from "@/components/ui/separator";
+import { useOverlayMenu } from "@/hooks/use-overlay-menu";
 import { cn } from "@/lib/utils";
 import type { AuthUser } from "@/types/auth";
 
@@ -102,6 +103,10 @@ interface AppSidebarProps {
 
 export function AppSidebar({ user }: AppSidebarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const closeMenu = useCallback(() => setMobileOpen(false), []);
+  const toggleMenu = useCallback(() => setMobileOpen((open) => !open), []);
+
+  useOverlayMenu(mobileOpen, closeMenu);
 
   const visibleItems = NAV_ITEMS.filter(
     (item) => !item.permission || hasPermission(user.role, item.permission)
@@ -116,7 +121,8 @@ export function AppSidebar({ user }: AppSidebarProps) {
           label={item.label}
           icon={item.icon}
           exact={item.exact}
-          onClick={() => setMobileOpen(false)}
+          trackPending={false}
+          onClick={closeMenu}
         />
       ))}
     </>
@@ -127,25 +133,30 @@ export function AppSidebar({ user }: AppSidebarProps) {
       <button
         type="button"
         className="fixed bottom-4 right-4 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg lg:hidden"
-        onClick={() => setMobileOpen(!mobileOpen)}
-        aria-label="Menu"
+        onClick={toggleMenu}
+        aria-expanded={mobileOpen}
+        aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"}
       >
         {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
       </button>
 
-      {mobileOpen && (
-        <button
-          type="button"
-          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
-          onClick={() => setMobileOpen(false)}
-          aria-label="Fechar menu"
-        />
-      )}
+      <button
+        type="button"
+        aria-label="Fechar menu"
+        className={cn(
+          "fixed inset-0 z-30 bg-black/40 transition-opacity duration-200 lg:hidden",
+          mobileOpen
+            ? "pointer-events-auto opacity-100"
+            : "pointer-events-none opacity-0"
+        )}
+        onClick={closeMenu}
+        tabIndex={mobileOpen ? 0 : -1}
+      />
 
       <aside
         className={cn(
-          "ds-sidebar flex h-screen w-64 flex-col",
-          "fixed inset-y-0 left-0 z-40 transition-transform lg:relative lg:z-auto",
+          "ds-sidebar flex h-screen w-64 shrink-0 flex-col",
+          "fixed inset-y-0 left-0 z-40 transition-transform duration-200 ease-out will-change-transform lg:sticky lg:top-0 lg:z-auto lg:will-change-auto",
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         )}
       >
@@ -156,7 +167,9 @@ export function AppSidebar({ user }: AppSidebarProps) {
           </span>
         </div>
 
-        <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">{nav}</nav>
+        <nav className="flex-1 space-y-0.5 overflow-y-auto overscroll-contain p-3">
+          {nav}
+        </nav>
 
         <div className="border-t border-sidebar-border p-4">
           <div className="mb-3 rounded-md bg-sidebar-accent px-3 py-2.5">

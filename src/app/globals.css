@@ -305,6 +305,23 @@
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
   }
 
+  @media (max-width: 1023px) {
+    .site-grain {
+      background-image: none;
+    }
+  }
+
+  body.overlay-menu-open,
+  body.mobile-menu-open {
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  body.overlay-menu-open main,
+  body.mobile-menu-open main {
+    pointer-events: none;
+  }
+
   .site-gold-line {
     @apply h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent;
   }
@@ -322,7 +339,14 @@
     opacity: 0;
     transition-property: opacity, transform;
     transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .motion-reveal:not(.motion-reveal-visible) {
     will-change: opacity, transform;
+  }
+
+  .motion-reveal-visible {
+    will-change: auto;
   }
 
   .motion-reveal-up {
@@ -356,12 +380,16 @@
     transition:
       opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
       transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .motion-stagger-group:not(.motion-stagger-visible) .motion-stagger-item {
     will-change: opacity, transform;
   }
 
   .motion-stagger-visible .motion-stagger-item {
     opacity: 1;
     transform: none;
+    will-change: auto;
   }
 
   .site-hero-in {
