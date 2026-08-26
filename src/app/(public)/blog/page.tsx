@@ -27,6 +27,8 @@ export const metadata = buildMetadata({
   ],
 });
 
+export const revalidate = 120;
+
 interface BlogPageProps {
   searchParams: Promise<{
     q?: string;
@@ -36,8 +38,32 @@ interface BlogPageProps {
   }>;
 }
 
-export default async function BlogPage({ searchParams }: BlogPageProps) {
-  const params = await searchParams;
+function BlogContentSkeleton() {
+  return (
+    <div className="grid animate-pulse gap-10 lg:grid-cols-[1fr_280px]">
+      <div className="grid gap-6 sm:grid-cols-2">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div key={index} className="h-72 rounded-lg bg-muted/60" />
+        ))}
+      </div>
+      <div className="space-y-4">
+        <div className="h-40 rounded-lg bg-muted/60" />
+        <div className="h-56 rounded-lg bg-muted/40" />
+      </div>
+    </div>
+  );
+}
+
+async function BlogContent({
+  params,
+}: {
+  params: {
+    q?: string;
+    page?: string;
+    category?: string;
+    tag?: string;
+  };
+}) {
   const page = Number(params.page) || 1;
 
   const [result, categories, tags] = await Promise.all([
@@ -60,16 +86,66 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
     <>
       <JsonLd
         data={[
-          buildBlogSchema(result.items.map((post) => ({
-            title: post.title,
-            slug: post.slug,
-          }))),
+          buildBlogSchema(
+            result.items.map((post) => ({
+              title: post.title,
+              slug: post.slug,
+            }))
+          ),
           buildBreadcrumbSchema([
             { name: "Início", path: "/" },
             { name: "Blog", path: "/blog" },
           ]),
         ]}
       />
+
+      {params.q && (
+        <p className="mb-6 text-sm text-muted-foreground">
+          {result.total} resultado(s) para &ldquo;{params.q}&rdquo;
+        </p>
+      )}
+
+      <div className="grid gap-10 lg:grid-cols-[1fr_280px]">
+        <div>
+          {result.items.length === 0 ? (
+            <div className="rounded-lg border border-dashed p-12 text-center">
+              <p className="text-muted-foreground">Nenhum artigo encontrado.</p>
+            </div>
+          ) : (
+            <>
+              <div className="grid gap-6 sm:grid-cols-2">
+                {result.items.map((post) => (
+                  <BlogPostCardComponent key={post.id} post={post} />
+                ))}
+              </div>
+              <div className="mt-10">
+                <BlogPagination
+                  page={result.page}
+                  totalPages={result.totalPages}
+                  basePath="/blog"
+                  searchParams={searchParamsRecord}
+                />
+              </div>
+            </>
+          )}
+        </div>
+
+        <BlogSidebar
+          categories={categories}
+          tags={tags}
+          activeCategory={params.category}
+          activeTag={params.tag}
+        />
+      </div>
+    </>
+  );
+}
+
+export default async function BlogPage({ searchParams }: BlogPageProps) {
+  const params = await searchParams;
+
+  return (
+    <>
       <section className="border-b border-border/40 bg-muted/20 py-12 md:py-16">
         <div className="ds-container">
           <SectionHeader
@@ -88,46 +164,9 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
 
       <section className="ds-section-sm">
         <div className="ds-container">
-          {params.q && (
-            <p className="mb-6 text-sm text-muted-foreground">
-              {result.total} resultado(s) para &ldquo;{params.q}&rdquo;
-            </p>
-          )}
-
-          <div className="grid gap-10 lg:grid-cols-[1fr_280px]">
-            <div>
-              {result.items.length === 0 ? (
-                <div className="rounded-lg border border-dashed p-12 text-center">
-                  <p className="text-muted-foreground">
-                    Nenhum artigo encontrado.
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <div className="grid gap-6 sm:grid-cols-2">
-                    {result.items.map((post) => (
-                      <BlogPostCardComponent key={post.id} post={post} />
-                    ))}
-                  </div>
-                  <div className="mt-10">
-                    <BlogPagination
-                      page={result.page}
-                      totalPages={result.totalPages}
-                      basePath="/blog"
-                      searchParams={searchParamsRecord}
-                    />
-                  </div>
-                </>
-              )}
-            </div>
-
-            <BlogSidebar
-              categories={categories}
-              tags={tags}
-              activeCategory={params.category}
-              activeTag={params.tag}
-            />
-          </div>
+          <Suspense fallback={<BlogContentSkeleton />}>
+            <BlogContent params={params} />
+          </Suspense>
         </div>
       </section>
     </>

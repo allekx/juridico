@@ -57,7 +57,10 @@ export async function clientLoginAction(
     };
   }
 
-  await syncUserRoleMetadata(dbUser.id, dbUser.role, dbUser.officeId);
+  await syncUserRoleMetadata(dbUser.id, dbUser.role, dbUser.officeId, {
+    name: dbUser.name,
+    avatarUrl: dbUser.avatarUrl,
+  });
 
   await prisma.user.update({
     where: { id: dbUser.id },

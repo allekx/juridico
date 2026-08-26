@@ -1,13 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Almeida e Associados">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Escritório">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="100%" stop-color="#1e293b"/>
+      <stop offset="0%" stop-color="#152536"/>
+      <stop offset="100%" stop-color="#0f1a28"/>
     </linearGradient>
   </defs>
   <rect width="1200" height="630" fill="url(#bg)"/>
-  <rect x="80" y="80" width="6" height="470" fill="#c9a227"/>
-  <text x="120" y="260" fill="#f8fafc" font-family="Georgia, serif" font-size="64" font-weight="600">Almeida &amp; Associados</text>
-  <text x="120" y="330" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="34">Advocacia Estrat�gica em S�o Paulo</text>
-  <text x="120" y="500" fill="#94a3b8" font-family="Arial, sans-serif" font-size="24">Consulta gratuita � Mais de 25 anos de experi�ncia</text>
+  <rect x="80" y="80" width="4" height="470" fill="#b8924a"/>
+  <rect x="120" y="120" width="72" height="72" fill="none" stroke="#b8924a" stroke-width="1"/>
+  <text x="156" y="172" fill="#b8924a" font-family="Georgia, serif" font-size="42" font-weight="600" text-anchor="middle">E</text>
+  <text x="120" y="280" fill="#f8fafc" font-family="Georgia, serif" font-size="72" font-weight="600">Escritório</text>
+  <text x="120" y="350" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="32">Advocacia de Excelência · São Paulo</text>
+  <text x="120" y="500" fill="#94a3b8" font-family="Arial, sans-serif" font-size="24">Consulta inicial · Mais de 25 anos de experiência</text>
 </svg>

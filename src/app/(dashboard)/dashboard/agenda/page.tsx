@@ -30,7 +30,9 @@ export default async function AgendaPage({
   const canWrite = hasPermission(user.role, "agenda:write");
   const params = await searchParams;
 
-  await processDueReminders(user.officeId);
+  void processDueReminders(user.officeId).catch((error) => {
+    console.error("[agenda] processDueReminders:", error);
+  });
 
   const view = (["day", "week", "month"].includes(params.view ?? "")
     ? params.view

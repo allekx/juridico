@@ -1,5 +1,17 @@
+import dynamic from "next/dynamic";
 import { CrmNav } from "@/components/modules/crm/crm-nav";
-import { GlobalSearch } from "@/components/modules/crm/global-search";
+
+const GlobalSearch = dynamic(
+  () =>
+    import("@/components/modules/crm/global-search").then(
+      (mod) => mod.GlobalSearch
+    ),
+  {
+    loading: () => (
+      <div className="h-9 w-full max-w-md animate-pulse rounded-md bg-muted" />
+    ),
+  }
+);
 
 export default function CrmLayout({
   children,

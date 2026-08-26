@@ -28,7 +28,7 @@ const buttonVariants = cva(
         link:
           "text-primary underline-offset-4 hover:underline",
         premium:
-          "bg-gold text-gold-foreground shadow-xs hover:bg-gold/90 active:scale-[0.98]",
+          "bg-gold text-gold-foreground shadow-xs hover:bg-gold/90 active:scale-[0.98] rounded-none",
         subtle:
           "bg-muted text-foreground hover:bg-muted/80",
       },

@@ -24,16 +24,33 @@ export function createAdminClient() {
   });
 }
 
+interface UserAuthProfile {
+  name?: string;
+  avatarUrl?: string | null;
+}
+
 export async function syncUserRoleMetadata(
   userId: string,
   role: UserRole,
-  officeId: string
+  officeId: string,
+  profile?: UserAuthProfile
 ): Promise<void> {
   try {
     const admin = createAdminClient();
 
+    const userMetadata: Record<string, string> = {};
+    if (profile?.name?.trim()) {
+      userMetadata.name = profile.name.trim();
+    }
+    if (profile?.avatarUrl) {
+      userMetadata.avatar_url = profile.avatarUrl;
+    }
+
     const { error } = await admin.auth.admin.updateUserById(userId, {
       app_metadata: { role, office_id: officeId },
+      ...(Object.keys(userMetadata).length > 0
+        ? { user_metadata: userMetadata }
+        : {}),
     });
 
     if (error) {

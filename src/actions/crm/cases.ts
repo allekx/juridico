@@ -4,22 +4,11 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma/client";
 import { withPermission } from "@/lib/auth/guards";
 import { createCaseSchema, updateCaseStatusSchema } from "@/schemas/crm";
+import { revalidateCrmCaches } from "@/lib/crm/cache-tags";
 import { createLegalCase } from "@/lib/kanban/create-case";
 import { logCreate } from "@/lib/audit/service";
 import { notifyStatusChanged } from "@/lib/notifications/service";
 import type { ActionResult } from "@/types/auth";
-
-function revalidateCrm() {
-  revalidatePath("/dashboard/kanban");
-  revalidatePath("/dashboard/crm");
-  revalidatePath("/dashboard/crm/casos");
-  revalidatePath("/dashboard/crm/kanban");
-  revalidatePath("/dashboard/crm/historico");
-  revalidatePath("/dashboard");
-  revalidatePath("/portal");
-  revalidatePath("/portal/processos");
-  revalidatePath("/portal/timeline");
-}
 
 export async function createCaseAction(data: {
   clientName: string;
@@ -54,7 +43,7 @@ export async function createCaseAction(data: {
     });
 
     if (result.clientCreated) {
-      await logCreate(
+      void logCreate(
         user,
         "client",
         result.clientId,
@@ -63,7 +52,7 @@ export async function createCaseAction(data: {
       );
     }
 
-    await logCreate(
+    void logCreate(
       user,
       "case",
       result.caseId,
@@ -71,7 +60,10 @@ export async function createCaseAction(data: {
       { clientId: result.clientId }
     );
 
-    revalidateCrm();
+    revalidatePath("/dashboard/kanban");
+    revalidatePath("/dashboard/crm/casos");
+    revalidateCrmCaches(user.officeId, ["kanban-board", "stats", "history"]);
+
     return {
       success: true,
       data: { caseId: result.caseId, clientId: result.clientId },
@@ -84,7 +76,8 @@ export async function createCaseAction(data: {
 export async function updateCaseStatusAction(
   caseId: string,
   statusId: string,
-  notes?: string
+  notes?: string,
+  options?: { fromKanban?: boolean }
 ): Promise<ActionResult> {
   const user = await withPermission("crm:write");
   const parsed = updateCaseStatusSchema.safeParse({ caseId, statusId, notes });
@@ -129,7 +122,7 @@ export async function updateCaseStatusAction(
       }),
     ]);
 
-    await notifyStatusChanged(
+    void notifyStatusChanged(
       user.officeId,
       {
         caseId: caseRecord.id,
@@ -142,7 +135,13 @@ export async function updateCaseStatusAction(
       user.id
     );
 
-    revalidateCrm();
+    if (options?.fromKanban) {
+      revalidateCrmCaches(user.officeId, ["kanban-board", "stats", "history"]);
+    } else {
+      revalidatePath("/dashboard/crm/casos");
+      revalidateCrmCaches(user.officeId, ["kanban-board", "stats", "history"]);
+    }
+
     return { success: true };
   } catch {
     return { success: false, error: "Erro ao atualizar caso" };

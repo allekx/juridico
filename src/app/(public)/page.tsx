@@ -22,16 +22,18 @@ export const metadata = buildMetadata({
   keywords: [...SEO_DEFAULTS.defaultKeywords],
 });
 
+export const revalidate = 3600;
+
 export default function HomePage() {
   return (
     <>
       <JsonLd data={buildFaqSchema(FAQ_ITEMS)} />
       <HeroSection />
+      <StatsSection />
       <DifferentialsSection />
       <PracticeAreasSection />
       <TeamSection />
       <TestimonialsSection />
-      <StatsSection />
       <CtaSection />
       <FaqSection />
       <ContactSection />

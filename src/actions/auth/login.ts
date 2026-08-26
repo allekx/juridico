@@ -126,13 +126,20 @@ export async function loginAction(
       };
     }
 
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser();
+
     let dbUser;
     try {
       dbUser = await prisma.user.findFirst({
         where: {
-          email,
           deletedAt: null,
           isActive: true,
+          OR: [
+            { email: email.toLowerCase() },
+            ...(authUser?.id ? [{ id: authUser.id }] : []),
+          ],
         },
       });
     } catch (error) {
@@ -151,11 +158,24 @@ export async function loginAction(
       return {
         success: false,
         error:
-          "Usuário autenticado, mas não cadastrado no banco. Execute npm run db:push e npm run db:seed.",
+          "Conta encontrada no Supabase, mas não vinculada ao sistema. No terminal do projeto, execute: npm run db:sync-user -- seu@email.com ADMIN",
       };
     }
 
-    await syncUserRoleMetadata(dbUser.id, dbUser.role, dbUser.officeId);
+    if (authUser && dbUser.id !== authUser.id) {
+      await safeSignOut(supabase);
+      void logLoginFailed(email, "ID Supabase diverge do banco", "dashboard");
+      return {
+        success: false,
+        error:
+          "E-mail cadastrado com outro ID no banco. Execute npm run db:sync-user -- seu@email.com ADMIN para corrigir.",
+      };
+    }
+
+    await syncUserRoleMetadata(dbUser.id, dbUser.role, dbUser.officeId, {
+      name: dbUser.name,
+      avatarUrl: dbUser.avatarUrl,
+    });
 
     try {
       await supabase.auth.refreshSession();

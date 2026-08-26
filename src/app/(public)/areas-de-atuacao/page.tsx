@@ -23,6 +23,8 @@ export const metadata = buildMetadata({
   ],
 });
 
+export const revalidate = 3600;
+
 export default function PracticeAreasPage() {
   const areas = getAllPracticeAreas();
 

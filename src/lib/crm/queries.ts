@@ -1,4 +1,5 @@
-import { prisma } from "@/lib/prisma/client";
+import { unstable_cache } from "next/cache";
+import { prisma, withDbRetry } from "@/lib/prisma/client";
 import type {
   CasePriority,
   LeadSource,
@@ -20,6 +21,7 @@ import type {
   CrmTeamMember,
 } from "@/types/crm";
 import { LEAD_KANBAN_STATUSES } from "@/constants/crm";
+import { crmKanbanLeadsTag } from "@/lib/crm/cache-tags";
 import { findLegalCaseForLead } from "@/lib/kanban/create-case";
 
 function dateRange(
@@ -40,22 +42,28 @@ function dateRange(
 export async function getCrmTeamMembers(
   officeId: string
 ): Promise<CrmTeamMember[]> {
-  const users = await prisma.user.findMany({
-    where: {
-      officeId,
-      deletedAt: null,
-      isActive: true,
-      role: { in: ["ADMIN", "LAWYER", "ASSISTANT"] },
-    },
-    select: { id: true, name: true, role: true },
-    orderBy: { name: "asc" },
-  });
+  return unstable_cache(
+    async () => {
+      const users = await prisma.user.findMany({
+        where: {
+          officeId,
+          deletedAt: null,
+          isActive: true,
+          role: { in: ["ADMIN", "LAWYER", "ASSISTANT"] },
+        },
+        select: { id: true, name: true, role: true },
+        orderBy: { name: "asc" },
+      });
 
-  return users.map((u) => ({
-    id: u.id,
-    name: u.name,
-    role: u.role,
-  }));
+      return users.map((u) => ({
+        id: u.id,
+        name: u.name,
+        role: u.role,
+      }));
+    },
+    ["crm-team-members", officeId],
+    { revalidate: 300 }
+  )();
 }
 
 export async function getCaseStatuses(
@@ -74,7 +82,7 @@ export async function getCaseStatuses(
   });
 }
 
-export async function getCrmDashboardStats(
+async function fetchCrmDashboardStats(
   officeId: string
 ): Promise<CrmDashboardStats> {
   const [
@@ -86,37 +94,39 @@ export async function getCrmDashboardStats(
     urgentCases,
     pendingTasks,
     convertedLeads,
-  ] = await Promise.all([
-    prisma.lead.count({ where: { officeId, deletedAt: null } }),
-    prisma.lead.count({
-      where: { officeId, deletedAt: null, status: "NEW" },
-    }),
-    prisma.client.count({ where: { officeId, deletedAt: null } }),
-    prisma.client.count({
-      where: { officeId, deletedAt: null, isActive: true },
-    }),
-    prisma.case.count({
-      where: { officeId, deletedAt: null, closedAt: null },
-    }),
-    prisma.case.count({
-      where: {
-        officeId,
-        deletedAt: null,
-        closedAt: null,
-        priority: "URGENT",
-      },
-    }),
-    prisma.task.count({
-      where: {
-        officeId,
-        deletedAt: null,
-        status: { in: ["PENDING", "IN_PROGRESS"] },
-      },
-    }),
-    prisma.lead.count({
-      where: { officeId, deletedAt: null, status: "CONVERTED" },
-    }),
-  ]);
+  ] = await withDbRetry(() =>
+    Promise.all([
+      prisma.lead.count({ where: { officeId, deletedAt: null } }),
+      prisma.lead.count({
+        where: { officeId, deletedAt: null, status: "NEW" },
+      }),
+      prisma.client.count({ where: { officeId, deletedAt: null } }),
+      prisma.client.count({
+        where: { officeId, deletedAt: null, isActive: true },
+      }),
+      prisma.case.count({
+        where: { officeId, deletedAt: null, closedAt: null },
+      }),
+      prisma.case.count({
+        where: {
+          officeId,
+          deletedAt: null,
+          closedAt: null,
+          priority: "URGENT",
+        },
+      }),
+      prisma.task.count({
+        where: {
+          officeId,
+          deletedAt: null,
+          status: { in: ["PENDING", "IN_PROGRESS"] },
+        },
+      }),
+      prisma.lead.count({
+        where: { officeId, deletedAt: null, status: "CONVERTED" },
+      }),
+    ])
+  );
 
   const conversionRate =
     totalLeads > 0 ? Math.round((convertedLeads / totalLeads) * 100) : 0;
@@ -131,6 +141,16 @@ export async function getCrmDashboardStats(
     pendingTasks,
     conversionRate,
   };
+}
+
+export function getCrmDashboardStats(
+  officeId: string
+): Promise<CrmDashboardStats> {
+  return unstable_cache(
+    () => fetchCrmDashboardStats(officeId),
+    ["crm-dashboard-stats", officeId],
+    { revalidate: 45, tags: [`crm-stats-${officeId}`] }
+  )();
 }
 
 export async function getCrmLeads(
@@ -349,7 +369,7 @@ export async function getCrmCases(
   }));
 }
 
-export async function getCrmKanbanLeads(
+async function fetchCrmKanbanLeads(
   officeId: string
 ): Promise<Record<LeadStatus, CrmKanbanLeadCard[]>> {
   const leads = await prisma.lead.findMany({
@@ -358,7 +378,15 @@ export async function getCrmKanbanLeads(
       deletedAt: null,
       status: { not: "CONVERTED" },
     },
-    include: { assignedTo: { select: { name: true } } },
+    select: {
+      id: true,
+      name: true,
+      interestArea: true,
+      source: true,
+      status: true,
+      createdAt: true,
+      assignedTo: { select: { name: true } },
+    },
     orderBy: { updatedAt: "desc" },
   });
 
@@ -378,6 +406,16 @@ export async function getCrmKanbanLeads(
   }
 
   return board;
+}
+
+export function getCrmKanbanLeads(
+  officeId: string
+): Promise<Record<LeadStatus, CrmKanbanLeadCard[]>> {
+  return unstable_cache(
+    () => fetchCrmKanbanLeads(officeId),
+    ["crm-kanban-leads", officeId],
+    { revalidate: 30, tags: [crmKanbanLeadsTag(officeId)] }
+  )();
 }
 
 export async function getCrmKanbanCases(
@@ -409,7 +447,18 @@ export async function getCrmKanbanCases(
   };
 }
 
-export async function getCrmHistory(
+export function getCrmHistory(
+  officeId: string,
+  limit = 50
+): Promise<CrmHistoryItem[]> {
+  return unstable_cache(
+    () => fetchCrmHistory(officeId, limit),
+    ["crm-history", officeId, String(limit)],
+    { revalidate: 45, tags: [`crm-history-${officeId}`] }
+  )();
+}
+
+async function fetchCrmHistory(
   officeId: string,
   limit = 50
 ): Promise<CrmHistoryItem[]> {
@@ -549,12 +598,57 @@ export async function getRecentLeadsForDashboard(
   officeId: string,
   limit = 5
 ): Promise<CrmLeadRow[]> {
-  return getCrmLeads(officeId, {}).then((leads) => leads.slice(0, limit));
+  const leads = await prisma.lead.findMany({
+    where: { officeId, deletedAt: null },
+    include: { assignedTo: { select: { name: true } } },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+  });
+
+  return leads.map((lead) => ({
+    id: lead.id,
+    name: lead.name,
+    email: lead.email,
+    phone: lead.phone,
+    source: lead.source,
+    status: lead.status,
+    interestArea: lead.interestArea,
+    notes: lead.notes,
+    assignedToId: lead.assignedToId,
+    assignedToName: lead.assignedTo?.name ?? null,
+    createdAt: lead.createdAt,
+    updatedAt: lead.updatedAt,
+  }));
 }
 
 export async function getRecentCasesForDashboard(
   officeId: string,
   limit = 5
 ): Promise<CrmCaseRow[]> {
-  return getCrmCases(officeId, {}).then((cases) => cases.slice(0, limit));
+  const cases = await prisma.case.findMany({
+    where: { officeId, deletedAt: null },
+    include: {
+      client: { select: { name: true } },
+      lawyer: { select: { name: true } },
+      status: { select: { name: true, color: true, slug: true } },
+    },
+    orderBy: { updatedAt: "desc" },
+    take: limit,
+  });
+
+  return cases.map((c) => ({
+    id: c.id,
+    title: c.title,
+    caseNumber: c.caseNumber,
+    caseType: c.caseType,
+    priority: c.priority,
+    clientName: c.client.name,
+    lawyerName: c.lawyer.name,
+    statusId: c.statusId,
+    statusName: c.status.name,
+    statusColor: c.status.color,
+    statusSlug: c.status.slug,
+    openedAt: c.openedAt,
+    updatedAt: c.updatedAt,
+  }));
 }

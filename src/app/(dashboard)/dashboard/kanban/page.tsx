@@ -16,10 +16,10 @@ export default async function LegalKanbanPage() {
   const user = await withPermission("crm:read");
   const canWrite = hasPermission(user.role, "crm:write");
 
-  const board = await getLegalKanbanBoard(user.officeId);
-  const teamMembers = canWrite
-    ? await getCrmTeamMembers(user.officeId)
-    : [];
+  const [board, teamMembers] = await Promise.all([
+    getLegalKanbanBoard(user.officeId),
+    canWrite ? getCrmTeamMembers(user.officeId) : Promise.resolve([]),
+  ]);
 
   return (
     <div className="space-y-6">

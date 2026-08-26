@@ -124,7 +124,8 @@ export async function recordCookieConsentAction(): Promise<ActionResult> {
     });
 
     return { success: true };
-  } catch {
+  } catch (error) {
+    console.error("[recordCookieConsentAction]", error);
     return { success: false, error: "Erro ao registrar consentimento" };
   }
 }

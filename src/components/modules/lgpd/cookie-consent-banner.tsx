@@ -1,15 +1,29 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { recordCookieConsentAction } from "@/actions/lgpd";
 
 const STORAGE_KEY = "lgpd-cookie-consent-v1";
 
+async function persistCookieConsent() {
+  try {
+    const response = await fetch("/api/lgpd/cookie-consent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+    });
+
+    if (!response.ok) {
+      console.warn("[cookies] Falha ao registrar consentimento no servidor");
+    }
+  } catch {
+    console.warn("[cookies] Registro de consentimento indisponível");
+  }
+}
+
 export function CookieConsentBanner() {
   const [visible, setVisible] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const accepted = localStorage.getItem(STORAGE_KEY);
@@ -19,9 +33,8 @@ export function CookieConsentBanner() {
   function accept() {
     localStorage.setItem(STORAGE_KEY, new Date().toISOString());
     setVisible(false);
-    startTransition(async () => {
-      await recordCookieConsentAction();
-    });
+    setSaving(true);
+    void persistCookieConsent().finally(() => setSaving(false));
   }
 
   if (!visible) return null;
@@ -43,8 +56,8 @@ export function CookieConsentBanner() {
           .
         </p>
         <div className="flex shrink-0 gap-2">
-          <Button size="sm" onClick={accept} disabled={isPending}>
-            Aceitar
+          <Button size="sm" onClick={accept} disabled={saving}>
+            {saving ? "Salvando..." : "Aceitar"}
           </Button>
           <Button size="sm" variant="outline" asChild>
             <Link href="/privacidade">Saiba mais</Link>

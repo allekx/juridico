@@ -6,7 +6,7 @@ interface DocumentTemplate {
   content: string;
 }
 
-const OFFICE_NAME = "Almeida & Associados";
+const OFFICE_NAME = "Escritório";
 
 export const LEGAL_DOCUMENT_TEMPLATES: Record<LegalDocumentType, DocumentTemplate> = {
   PRIVACY_POLICY: {

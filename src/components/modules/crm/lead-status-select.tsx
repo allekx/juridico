@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Select } from "@/components/ui/select";
 import { updateLeadStatusAction } from "@/actions/crm/leads";
 import { LEAD_STATUS_LABELS } from "@/constants/crm";
@@ -17,6 +17,7 @@ export function LeadStatusSelect({
   currentStatus,
   canWrite = true,
 }: LeadStatusSelectProps) {
+  const [status, setStatus] = useState(currentStatus);
   const [isPending, startTransition] = useTransition();
 
   if (!canWrite) {
@@ -27,13 +28,19 @@ export function LeadStatusSelect({
 
   return (
     <Select
-      value={currentStatus}
+      value={status}
       disabled={isPending}
       className="h-8 min-w-[130px] text-xs"
       onChange={(e) => {
-        const status = e.target.value as LeadStatus;
+        const nextStatus = e.target.value as LeadStatus;
+        const previousStatus = status;
+        setStatus(nextStatus);
+
         startTransition(async () => {
-          await updateLeadStatusAction(leadId, status);
+          const result = await updateLeadStatusAction(leadId, nextStatus);
+          if (!result.success) {
+            setStatus(previousStatus);
+          }
         });
       }}
     >

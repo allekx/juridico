@@ -51,7 +51,10 @@ export async function GET(request: Request) {
       return loginRedirect(origin, "user_not_registered");
     }
 
-    await syncUserRoleMetadata(dbUser.id, dbUser.role, dbUser.officeId);
+    await syncUserRoleMetadata(dbUser.id, dbUser.role, dbUser.officeId, {
+      name: dbUser.name,
+      avatarUrl: dbUser.avatarUrl,
+    });
 
     if (type === "recovery") {
       return NextResponse.redirect(`${origin}${next}`);

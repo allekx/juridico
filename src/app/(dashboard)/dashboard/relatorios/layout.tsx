@@ -3,7 +3,7 @@ import {
   canAccessReports,
   getVisibleReportTypes,
 } from "@/lib/reports/permissions";
-import { getSessionUser } from "@/lib/auth/session";
+import { getCurrentUser } from "@/lib/auth/session";
 import { ReportsNav } from "@/components/modules/reports/reports-nav";
 import { DEFAULT_REDIRECT } from "@/constants/roles";
 
@@ -12,7 +12,7 @@ export default async function RelatoriosLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const sessionUser = await getSessionUser();
+  const sessionUser = await getCurrentUser();
 
   if (!sessionUser || !canAccessReports(sessionUser.role)) {
     redirect(sessionUser ? DEFAULT_REDIRECT[sessionUser.role] : "/login");

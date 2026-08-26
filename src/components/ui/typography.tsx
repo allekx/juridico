@@ -133,7 +133,7 @@ export function Overline({
   return (
     <span
       className={cn(
-        "text-xs font-semibold uppercase tracking-[0.15em] text-gold",
+        "text-[0.65rem] font-semibold uppercase tracking-[0.28em] text-gold",
         className
       )}
       {...props}

@@ -8,6 +8,8 @@ export const metadata: Metadata = {
     "Consulte a etapa atual do seu processo com CPF ou CNPJ e o número informado pelo escritório.",
 };
 
+export const revalidate = 3600;
+
 export default function ConsultaAndamentoPage() {
   return (
     <section className="ds-section">

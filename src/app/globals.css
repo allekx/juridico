@@ -10,29 +10,29 @@
 @layer base {
   :root {
     /* --- Superfícies --- */
-    --background: 40 20% 98%;
-    --foreground: 220 28% 12%;
+    --background: 40 33% 97%;
+    --foreground: 220 30% 10%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 220 28% 12%;
+    --card: 40 40% 99%;
+    --card-foreground: 220 30% 10%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 220 28% 12%;
+    --popover: 40 40% 99%;
+    --popover-foreground: 220 30% 10%;
 
-    /* --- Marca: Navy (autoridade) --- */
-    --primary: 215 42% 22%;
-    --primary-foreground: 40 20% 98%;
+    /* --- Marca: Navy profundo --- */
+    --primary: 215 45% 13%;
+    --primary-foreground: 40 30% 96%;
 
-    /* --- Acento: Bronze suave (premium, sem exagero) --- */
-    --secondary: 38 28% 88%;
-    --secondary-foreground: 215 42% 22%;
+    /* --- Acento: Champagne / bronze --- */
+    --secondary: 38 32% 90%;
+    --secondary-foreground: 215 45% 13%;
 
-    --accent: 215 18% 94%;
-    --accent-foreground: 215 42% 22%;
+    --accent: 40 25% 94%;
+    --accent-foreground: 215 45% 13%;
 
     /* --- Neutros --- */
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 10% 46%;
+    --muted: 40 20% 94%;
+    --muted-foreground: 220 12% 42%;
 
     /* --- Semânticos (tons contidos) --- */
     --destructive: 0 45% 42%;
@@ -48,27 +48,29 @@
     --info-foreground: 0 0% 100%;
 
     /* --- Bordas e inputs --- */
-    --border: 220 14% 90%;
-    --input: 220 14% 90%;
-    --ring: 215 42% 22%;
+    --border: 40 18% 88%;
+    --input: 40 18% 88%;
+    --ring: 215 45% 13%;
 
-    /* --- Bronze accent (detalhes premium) --- */
-    --gold: 38 42% 48%;
-    --gold-foreground: 40 20% 98%;
-    --gold-muted: 38 30% 92%;
+    /* --- Bronze accent --- */
+    --gold: 36 52% 54%;
+    --gold-foreground: 215 45% 10%;
+    --gold-muted: 38 35% 91%;
+
+    /* --- Site premium --- */
+    --site-dark: 215 48% 9%;
+    --site-dark-foreground: 40 25% 94%;
 
     /* --- Raios --- */
-    --radius: 0.375rem;
+    --radius: 0.25rem;
 
     /* --- Sombras --- */
     --shadow-xs: 0 1px 2px 0 hsl(220 28% 12% / 0.04);
-    --shadow-sm: 0 1px 3px 0 hsl(220 28% 12% / 0.06),
+    --shadow-sm: 0 1px 3px 0 hsl(220 28% 12% / 0.05),
       0 1px 2px -1px hsl(220 28% 12% / 0.04);
-    --shadow-md: 0 4px 6px -1px hsl(220 28% 12% / 0.06),
-      0 2px 4px -2px hsl(220 28% 12% / 0.04);
-    --shadow-lg: 0 10px 15px -3px hsl(220 28% 12% / 0.07),
-      0 4px 6px -4px hsl(220 28% 12% / 0.04);
-    --shadow-premium: 0 20px 40px -12px hsl(215 42% 22% / 0.12);
+    --shadow-md: 0 8px 24px -6px hsl(215 45% 13% / 0.08);
+    --shadow-lg: 0 16px 40px -12px hsl(215 45% 13% / 0.12);
+    --shadow-premium: 0 24px 64px -16px hsl(215 45% 13% / 0.18);
 
     /* --- Sidebar --- */
     --sidebar: 215 38% 16%;
@@ -132,7 +134,7 @@
   }
 
   html {
-    @apply scroll-smooth scroll-pt-20 antialiased;
+    @apply scroll-smooth scroll-pt-24 antialiased;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -281,6 +283,156 @@
   .ds-page-description {
     @apply text-sm text-muted-foreground md:text-base;
   }
+
+  /* --- Site público premium --- */
+  .site-premium .ds-section {
+    @apply py-16 md:py-24 lg:py-28;
+  }
+
+  .site-premium .ds-section-sm {
+    @apply py-12 md:py-16;
+  }
+
+  .site-dark {
+    @apply bg-[hsl(var(--site-dark))] text-[hsl(var(--site-dark-foreground))];
+  }
+
+  .site-ivory {
+    @apply bg-background;
+  }
+
+  .site-grain {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  }
+
+  .site-gold-line {
+    @apply h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent;
+  }
+
+  .site-editorial-title {
+    @apply font-display text-4xl font-medium leading-[1.12] tracking-tight md:text-5xl lg:text-[3.25rem];
+  }
+
+  .site-label {
+    @apply text-[0.65rem] font-semibold uppercase tracking-[0.28em] text-gold;
+  }
+
+  /* --- Animações de surgimento --- */
+  .motion-reveal {
+    opacity: 0;
+    transition-property: opacity, transform;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  .motion-reveal-up {
+    transform: translateY(28px);
+  }
+
+  .motion-reveal-fade {
+    transform: none;
+  }
+
+  .motion-reveal-left {
+    transform: translateX(-24px);
+  }
+
+  .motion-reveal-right {
+    transform: translateX(24px);
+  }
+
+  .motion-reveal-scale {
+    transform: scale(0.96);
+  }
+
+  .motion-reveal-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .motion-stagger-group .motion-stagger-item {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+      opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  .motion-stagger-visible .motion-stagger-item {
+    opacity: 1;
+    transform: none;
+  }
+
+  .site-hero-in {
+    animation: site-hero-reveal 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    opacity: 0;
+  }
+
+  .site-hero-in-delay-1 {
+    animation-delay: 0.1s;
+  }
+
+  .site-hero-in-delay-2 {
+    animation-delay: 0.22s;
+  }
+
+  .site-hero-in-delay-3 {
+    animation-delay: 0.34s;
+  }
+
+  .site-hero-in-delay-4 {
+    animation-delay: 0.46s;
+  }
+
+  .site-hero-in-delay-5 {
+    animation-delay: 0.58s;
+  }
+
+  .site-scroll-hint {
+    animation: site-scroll-pulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes site-hero-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes site-scroll-pulse {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 0.7;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .motion-reveal,
+    .motion-stagger-group .motion-stagger-item {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+      animation: none !important;
+    }
+
+    .site-hero-in {
+      opacity: 1 !important;
+      animation: none !important;
+    }
+
+    .site-scroll-hint {
+      animation: none !important;
+      opacity: 0.5 !important;
+    }
+  }
 }
 
 @layer utilities {
@@ -301,6 +453,10 @@
   }
 
   .transition-premium {
-    @apply transition-all duration-300 ease-out;
+    @apply transition-all duration-500 ease-out;
+  }
+
+  .tracking-luxury {
+    letter-spacing: 0.22em;
   }
 }

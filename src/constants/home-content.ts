@@ -6,28 +6,21 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { getPracticeAreaSummaries } from "@/lib/practice-areas";
+import { NAV_LINKS, OFFICE_INFO } from "@/constants/office-info";
 
-export const OFFICE_INFO = {
-  name: "Almeida & Associados",
-  tagline: "Advocacia Estratégica",
-  phone: "(11) 3456-7890",
-  whatsapp: "551134567890",
-  email: "contato@almeidaassociados.com.br",
-  address: "Av. Paulista, 1000, Bela Vista, São Paulo, SP",
-  hours: "Segunda a sexta, 9h às 18h",
-} as const;
+export { OFFICE_INFO, NAV_LINKS };
 
 export const HERO_CONTENT = {
-  overline: "Escritório de Advocacia Premium",
-  title: "Defendemos seus interesses com excelência e estratégia",
+  overline: "Boutique Jurídica · São Paulo",
+  title: "Advocacia de excelência para quem exige precisão e discrição",
   subtitle:
-    "Há mais de 25 anos, unimos tradição jurídica e visão moderna para entregar resultados em casos complexos, com atendimento personalizado e transparência.",
-  ctaPrimary: "Agendar consulta gratuita",
-  ctaSecondary: "Conheça nossas áreas",
+    "Conduzimos casos complexos com rigor técnico, estratégia refinada e atendimento reservado. Cada cliente é acompanhado por um advogado especialista, do primeiro contato à conclusão.",
+  ctaPrimary: "Agendar consulta",
+  ctaSecondary: "Especialidades",
   trustBadges: [
-    "Primeira consulta sem compromisso",
-    "Atendimento em até 24h",
-    "Mais de 3.000 clientes atendidos",
+    "Atendimento confidencial",
+    "Resposta em 24h",
+    "3.000+ clientes",
   ],
 } as const;
 
@@ -76,11 +69,11 @@ export interface TeamMember {
 
 export const TEAM_MEMBERS: TeamMember[] = [
   {
-    name: "Dr. Ricardo Almeida",
+    name: "Dr. Ricardo Mendes",
     role: "Sócio Fundador",
     oab: "OAB/SP 123.456",
     specialty: "Direito Empresarial e Societário",
-    initials: "RA",
+    initials: "RM",
   },
   {
     name: "Dra. Camila Ferreira",
@@ -173,14 +166,4 @@ export const FAQ_ITEMS = [
     answer:
       "Após a consulta inicial e assinatura do contrato, iniciamos as providências em até 48 horas úteis. Em urgências, atuamos no mesmo dia.",
   },
-] as const;
-
-export const NAV_LINKS = [
-  { label: "Diferenciais", href: "/#diferenciais" },
-  { label: "Áreas", href: "/areas-de-atuacao" },
-  { label: "Triagem", href: "/triagem" },
-  { label: "Equipe", href: "/#equipe" },
-  { label: "Blog", href: "/blog" },
-  { label: "FAQ", href: "/#faq" },
-  { label: "Contato", href: "/#contato" },
 ] as const;

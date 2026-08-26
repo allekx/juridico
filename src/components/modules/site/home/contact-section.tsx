@@ -8,9 +8,14 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { FormField } from "@/components/shared/forms/form-field";
-import { OFFICE_INFO, PRACTICE_AREAS } from "@/constants/home-content";
+import { OFFICE_INFO } from "@/constants/office-info";
+import {
+  PRACTICE_AREA_SLUGS,
+  PRACTICE_AREAS_DATA,
+} from "@/constants/practice-areas";
 import { ConsentCheckbox } from "@/components/modules/lgpd/consent-checkbox";
 import { SectionHeader } from "./section-header";
+import { Reveal } from "@/components/shared/motion";
 import type { ActionResult } from "@/types/auth";
 
 const CONTACT_INFO = [
@@ -46,7 +51,7 @@ export function ContactSection() {
 
   if (state?.success) {
     return (
-      <section id="contato" className="ds-section scroll-mt-20">
+      <section id="contato" className="ds-section scroll-mt-24">
         <div className="ds-container">
           <Card variant="premium" className="mx-auto max-w-lg text-center">
             <CardContent className="p-10">
@@ -67,35 +72,41 @@ export function ContactSection() {
   }
 
   return (
-    <section id="contato" className="ds-section scroll-mt-20">
+    <section id="contato" className="site-dark site-grain ds-section scroll-mt-24">
       <div className="ds-container">
-        <SectionHeader
-          overline="Fale conosco"
-          title="Entre em contato"
-          description="Preencha o formulário e nossa equipe retornará em até 24 horas úteis."
-        />
+        <Reveal variant="fade-up">
+          <SectionHeader
+            dark
+            number="06"
+            overline="Fale conosco"
+            title="Entre em contato"
+            description="Preencha o formulário e nossa equipe retornará em até 24 horas úteis."
+          />
+        </Reveal>
 
-        <div className="grid gap-10 lg:grid-cols-5 lg:gap-16">
-          <div className="space-y-6 lg:col-span-2">
+        <div className="grid gap-12 lg:grid-cols-5 lg:gap-20">
+          <Reveal className="space-y-8 lg:col-span-2" variant="fade-left" delay={100}>
             {CONTACT_INFO.map((info) => (
-              <div key={info.label} className="flex gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/5">
+              <div key={info.label} className="flex gap-5">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-white/10">
                   <info.icon
-                    className="h-4 w-4 text-primary"
-                    strokeWidth={1.5}
+                    className="h-4 w-4 text-gold"
+                    strokeWidth={1.25}
                   />
                 </div>
                 <div>
-                  <p className="text-sm font-medium">{info.label}</p>
+                  <p className="text-[0.68rem] font-medium uppercase tracking-[0.16em] text-[hsl(var(--site-dark-foreground)/0.45)]">
+                    {info.label}
+                  </p>
                   {info.href ? (
                     <a
                       href={info.href}
-                      className="mt-0.5 text-sm text-muted-foreground transition-colors hover:text-primary"
+                      className="mt-1 block text-sm leading-relaxed text-[hsl(var(--site-dark-foreground)/0.75)] transition-colors hover:text-gold"
                     >
                       {info.value}
                     </a>
                   ) : (
-                    <p className="mt-0.5 text-sm text-muted-foreground">
+                    <p className="mt-1 text-sm leading-relaxed text-[hsl(var(--site-dark-foreground)/0.75)]">
                       {info.value}
                     </p>
                   )}
@@ -103,17 +114,22 @@ export function ContactSection() {
               </div>
             ))}
 
-            <div className="rounded-lg border border-border bg-muted/30 p-5">
-              <p className="text-sm font-medium">Consulta gratuita</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Primeira consulta sem compromisso. Presencial ou por
-                videoconferência.
+            <div className="border border-white/[0.08] bg-white/[0.02] p-6">
+              <p className="text-sm font-medium text-[hsl(var(--site-dark-foreground))]">
+                Consulta inicial
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-[hsl(var(--site-dark-foreground)/0.55)]">
+                Presencial ou por videoconferência, com total confidencialidade.
               </p>
             </div>
-          </div>
+          </Reveal>
 
-          <Card variant="elevated" className="lg:col-span-3">
-            <CardContent className="p-6 md:p-8">
+          <Reveal variant="fade-right" delay={180} className="lg:col-span-3">
+          <Card
+            variant="elevated"
+            className="rounded-none border-white/[0.08] bg-[hsl(var(--site-dark))] shadow-none"
+          >
+            <CardContent className="p-8 md:p-10">
               <form action={formAction} className="space-y-5">
                 {state?.error && (
                   <div
@@ -174,9 +190,12 @@ export function ContactSection() {
                     <option value="" disabled>
                       Selecione uma área
                     </option>
-                    {PRACTICE_AREAS.map((area) => (
-                      <option key={area.slug} value={area.title}>
-                        {area.title}
+                    {PRACTICE_AREA_SLUGS.map((slug) => (
+                      <option
+                        key={slug}
+                        value={PRACTICE_AREAS_DATA[slug].title}
+                      >
+                        {PRACTICE_AREAS_DATA[slug].title}
                       </option>
                     ))}
                     <option value="Outra">Outra</option>
@@ -204,7 +223,8 @@ export function ContactSection() {
                 <Button
                   type="submit"
                   size="lg"
-                  className="w-full sm:w-auto"
+                  variant="premium"
+                  className="w-full rounded-none uppercase tracking-[0.12em] sm:w-auto"
                   disabled={isPending}
                 >
                   {isPending ? "Enviando..." : "Enviar mensagem"}
@@ -212,6 +232,7 @@ export function ContactSection() {
               </form>
             </CardContent>
           </Card>
+          </Reveal>
         </div>
       </div>
     </section>

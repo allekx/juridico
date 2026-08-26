@@ -29,22 +29,26 @@ export function GlobalSearch() {
     return () => document.removeEventListener("mousedown", handleClick);
   }, []);
 
-  function handleSearch(value: string) {
-    setQuery(value);
-    if (value.trim().length < 2) {
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
       setResults(null);
       setOpen(false);
       return;
     }
 
-    startTransition(async () => {
-      const res = await globalSearchAction(value);
-      if (res.success && res.data) {
-        setResults(res.data);
-        setOpen(true);
-      }
-    });
-  }
+    const timer = window.setTimeout(() => {
+      startTransition(async () => {
+        const res = await globalSearchAction(trimmed);
+        if (res.success && res.data) {
+          setResults(res.data);
+          setOpen(true);
+        }
+      });
+    }, 300);
+
+    return () => window.clearTimeout(timer);
+  }, [query]);
 
   const total =
     (results?.leads.length ?? 0) +
@@ -57,7 +61,7 @@ export function GlobalSearch() {
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={query}
-          onChange={(e) => handleSearch(e.target.value)}
+          onChange={(e) => setQuery(e.target.value)}
           onFocus={() => results && setOpen(true)}
           placeholder="Buscar leads, clientes, casos..."
           className="pl-9 pr-9"

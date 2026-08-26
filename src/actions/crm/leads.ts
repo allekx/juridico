@@ -7,6 +7,7 @@ import {
   createLeadSchema,
   updateLeadStatusSchema,
 } from "@/schemas/crm";
+import { revalidateCrmCaches } from "@/lib/crm/cache-tags";
 import { logCreate, logUpdate } from "@/lib/audit/service";
 import {
   notifyLeadConverted,
@@ -17,11 +18,13 @@ import {
 } from "@/lib/kanban/create-case";
 import type { ActionResult } from "@/types/auth";
 
-function revalidateCrm() {
+function revalidateLeadPages(leadId?: string) {
   revalidatePath("/dashboard/crm");
   revalidatePath("/dashboard/crm/leads");
   revalidatePath("/dashboard/crm/kanban");
-  revalidatePath("/dashboard/crm/historico");
+  if (leadId) {
+    revalidatePath(`/dashboard/crm/leads/${leadId}`);
+  }
 }
 
 export async function sendLeadToLegalKanbanAction(
@@ -59,7 +62,7 @@ export async function sendLeadToLegalKanbanAction(
     });
 
     if (result.created) {
-      await logCreate(
+      void logCreate(
         user,
         "case",
         result.caseId,
@@ -68,9 +71,9 @@ export async function sendLeadToLegalKanbanAction(
       );
     }
 
-    revalidateCrm();
-    revalidatePath(`/dashboard/crm/leads/${leadId}`);
+    revalidateLeadPages(leadId);
     revalidatePath("/dashboard/kanban");
+    revalidateCrmCaches(user.officeId, ["kanban-board", "stats"]);
 
     return { success: true, data: result };
   } catch {
@@ -98,7 +101,7 @@ export async function sendLeadToKanbanAction(
         data: { status: nextStatus },
       });
 
-      await logUpdate(
+      void logUpdate(
         user,
         "lead",
         lead.id,
@@ -107,8 +110,8 @@ export async function sendLeadToKanbanAction(
       );
     }
 
-    revalidateCrm();
-    revalidatePath(`/dashboard/crm/leads/${leadId}`);
+    revalidateLeadPages(leadId);
+    revalidateCrmCaches(user.officeId, ["kanban-leads", "stats"]);
 
     return { success: true, data: { status: nextStatus } };
   } catch {
@@ -118,7 +121,8 @@ export async function sendLeadToKanbanAction(
 
 export async function updateLeadStatusAction(
   leadId: string,
-  status: string
+  status: string,
+  options?: { fromKanban?: boolean }
 ): Promise<ActionResult> {
   const user = await withPermission("crm:write");
   const parsed = updateLeadStatusSchema.safeParse({ leadId, status });
@@ -136,6 +140,7 @@ export async function updateLeadStatusAction(
     });
 
     if (!lead) return { success: false, error: "Lead não encontrado" };
+    if (lead.status === parsed.data.status) return { success: true };
 
     const updated = await prisma.lead.update({
       where: { id: lead.id },
@@ -148,7 +153,7 @@ export async function updateLeadStatusAction(
       include: { convertedClient: { select: { name: true } } },
     });
 
-    await logUpdate(
+    void logUpdate(
       user,
       "lead",
       lead.id,
@@ -157,7 +162,7 @@ export async function updateLeadStatusAction(
     );
 
     if (parsed.data.status === "CONVERTED" && lead.status !== "CONVERTED") {
-      await notifyLeadConverted(
+      void notifyLeadConverted(
         user.officeId,
         {
           id: updated.id,
@@ -168,8 +173,13 @@ export async function updateLeadStatusAction(
       );
     }
 
-    revalidateCrm();
-    revalidatePath(`/dashboard/crm/leads/${lead.id}`);
+    if (options?.fromKanban) {
+      revalidateCrmCaches(user.officeId, ["kanban-leads", "stats", "history"]);
+    } else {
+      revalidateLeadPages(lead.id);
+      revalidateCrmCaches(user.officeId, ["kanban-leads", "stats", "history"]);
+    }
+
     return { success: true };
   } catch {
     return { success: false, error: "Erro ao atualizar lead" };
@@ -208,7 +218,7 @@ export async function createLeadAction(
       },
     });
 
-    await notifyNewLead(user.officeId, {
+    void notifyNewLead(user.officeId, {
       id: lead.id,
       name: lead.name,
       source: lead.source,
@@ -216,11 +226,13 @@ export async function createLeadAction(
       assignedToId: lead.assignedToId,
     });
 
-    await logCreate(user, "lead", lead.id, `Lead criado: ${lead.name}`, {
+    void logCreate(user, "lead", lead.id, `Lead criado: ${lead.name}`, {
       source: lead.source,
     });
 
-    revalidateCrm();
+    revalidateLeadPages();
+    revalidateCrmCaches(user.officeId, ["kanban-leads", "stats"]);
+
     return { success: true, data: { id: lead.id } };
   } catch {
     return { success: false, error: "Erro ao criar lead" };

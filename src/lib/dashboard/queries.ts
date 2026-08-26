@@ -1,4 +1,5 @@
-import { prisma } from "@/lib/prisma/client";
+import { unstable_cache } from "next/cache";
+import { prisma, withDbRetry } from "@/lib/prisma/client";
 import {
   LEAD_STATUS_CHART_COLORS,
   LEAD_STATUS_CHART_LABELS,
@@ -59,9 +60,7 @@ function decimalToNumber(value: { toNumber(): number } | null | undefined): numb
   return value.toNumber();
 }
 
-export async function getDashboardData(
-  officeId: string
-): Promise<DashboardData> {
+async function fetchDashboardData(officeId: string): Promise<DashboardData> {
   const now = new Date();
   const thirtyDaysAgo = new Date(now);
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
@@ -86,7 +85,8 @@ export async function getDashboardData(
     leadsByStatus,
     casesGrouped,
     caseStatuses,
-  ] = await Promise.all([
+  ] = await withDbRetry(() =>
+    Promise.all([
     prisma.client.count({
       where: {
         officeId,
@@ -183,7 +183,7 @@ export async function getDashboardData(
       where: { officeId, isActive: true },
       select: { id: true, name: true, color: true },
     }),
-  ]);
+  ]));
 
   const revenue = decimalToNumber(revenueTotal._sum.amount);
   const revenueThisMonth = decimalToNumber(revenueMonth._sum.amount);
@@ -239,5 +239,13 @@ export async function getDashboardData(
   };
 
   return { kpis, charts };
+}
+
+export function getDashboardData(officeId: string): Promise<DashboardData> {
+  return unstable_cache(
+    () => fetchDashboardData(officeId),
+    ["dashboard-data", officeId],
+    { revalidate: 45, tags: [`dashboard-${officeId}`] }
+  )();
 }
 

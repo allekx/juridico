@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma/client";
 import { getPublicOfficeId } from "@/lib/blog/office";
 import type {
@@ -38,12 +39,12 @@ const publishedWhere = (officeId: string): Prisma.BlogPostWhereInput => ({
   publishedAt: { lte: new Date() },
 });
 
-export async function getPublishedPosts(
-  params: BlogSearchParams = {}
+async function fetchPublishedPosts(
+  officeId: string,
+  params: BlogSearchParams,
+  page: number,
+  perPage: number
 ): Promise<PaginatedResult<BlogPostCard>> {
-  const officeId = await getPublicOfficeId();
-  const page = Math.max(1, params.page ?? 1);
-  const perPage = Math.min(24, Math.max(1, params.perPage ?? 9));
   const skip = (page - 1) * perPage;
 
   const where: Prisma.BlogPostWhereInput = {
@@ -84,6 +85,27 @@ export async function getPublishedPosts(
     perPage,
     totalPages: Math.ceil(total / perPage),
   };
+}
+
+export async function getPublishedPosts(
+  params: BlogSearchParams = {}
+): Promise<PaginatedResult<BlogPostCard>> {
+  const officeId = await getPublicOfficeId();
+  const page = Math.max(1, params.page ?? 1);
+  const perPage = Math.min(24, Math.max(1, params.perPage ?? 9));
+  const cacheKey = [
+    page,
+    perPage,
+    params.q ?? "",
+    params.category ?? "",
+    params.tag ?? "",
+  ].join(":");
+
+  return unstable_cache(
+    () => fetchPublishedPosts(officeId, params, page, perPage),
+    ["blog-posts", officeId, cacheKey],
+    { revalidate: 120, tags: [`blog-posts-${officeId}`] }
+  )();
 }
 
 export async function getPublishedPostBySlug(
@@ -194,48 +216,58 @@ export async function getRelatedPosts(
 export async function getPublishedCategories() {
   const officeId = await getPublicOfficeId();
 
-  return prisma.blogCategory.findMany({
-    where: {
-      officeId,
-      posts: { some: publishedWhere(officeId) },
-    },
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      description: true,
-      _count: {
-        select: {
-          posts: { where: publishedWhere(officeId) },
+  return unstable_cache(
+    () =>
+      prisma.blogCategory.findMany({
+        where: {
+          officeId,
+          posts: { some: publishedWhere(officeId) },
         },
-      },
-    },
-    orderBy: { name: "asc" },
-  });
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          description: true,
+          _count: {
+            select: {
+              posts: { where: publishedWhere(officeId) },
+            },
+          },
+        },
+        orderBy: { name: "asc" },
+      }),
+    ["blog-categories", officeId],
+    { revalidate: 120, tags: [`blog-categories-${officeId}`] }
+  )();
 }
 
 export async function getPublishedTags() {
   const officeId = await getPublicOfficeId();
 
-  return prisma.blogTag.findMany({
-    where: {
-      officeId,
-      posts: {
-        some: { post: publishedWhere(officeId) },
-      },
-    },
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      _count: {
-        select: {
-          posts: { where: { post: publishedWhere(officeId) } },
+  return unstable_cache(
+    () =>
+      prisma.blogTag.findMany({
+        where: {
+          officeId,
+          posts: {
+            some: { post: publishedWhere(officeId) },
+          },
         },
-      },
-    },
-    orderBy: { name: "asc" },
-  });
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          _count: {
+            select: {
+              posts: { where: { post: publishedWhere(officeId) } },
+            },
+          },
+        },
+        orderBy: { name: "asc" },
+      }),
+    ["blog-tags", officeId],
+    { revalidate: 120, tags: [`blog-tags-${officeId}`] }
+  )();
 }
 
 export async function getCategoryBySlug(slug: string) {

@@ -66,6 +66,14 @@ export function isPublicRoute(pathname: string): boolean {
   );
 }
 
+/** Rotas que não precisam renovar sessão no middleware (site, API, callback). */
+export function isSessionlessRoute(pathname: string): boolean {
+  if (pathname.startsWith("/api/")) return true;
+  if (pathname === AUTH_CALLBACK_ROUTE) return true;
+  if (isAuthRoute(pathname)) return false;
+  return isPublicRoute(pathname);
+}
+
 export function isAuthRoute(pathname: string): boolean {
   return AUTH_ROUTES.includes(pathname);
 }

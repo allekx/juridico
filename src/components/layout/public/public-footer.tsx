@@ -1,35 +1,38 @@
 import Link from "next/link";
-import { Scale, MapPin, Phone, Mail } from "lucide-react";
-import { OFFICE_INFO, NAV_LINKS, PRACTICE_AREAS } from "@/constants/home-content";
+import { MapPin, Phone, Mail } from "lucide-react";
+import { OFFICE_INFO, NAV_LINKS } from "@/constants/office-info";
+import {
+  PRACTICE_AREA_SLUGS,
+  PRACTICE_AREAS_DATA,
+} from "@/constants/practice-areas";
+import { OfficeLogo } from "@/components/layout/public/office-logo";
 
 export function PublicFooter() {
   return (
-    <footer className="border-t border-border/60 bg-primary text-primary-foreground">
-      <div className="ds-container py-12 md:py-16">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+    <footer className="site-dark border-t border-white/[0.06]">
+      <div className="site-gold-line" />
+
+      <div className="ds-container py-16 md:py-20">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4 lg:gap-16">
           <div className="lg:col-span-1">
-            <Link href="/" className="flex items-center gap-2.5">
-              <Scale className="h-6 w-6 text-gold" strokeWidth={1.5} />
-              <span className="font-display text-lg font-semibold">
-                {OFFICE_INFO.name}
-              </span>
-            </Link>
-            <p className="mt-3 text-sm text-primary-foreground/70">
-              Advocacia estratégica com mais de 25 anos de experiência em casos
-              complexos.
+            <OfficeLogo variant="light" />
+            <p className="mt-6 max-w-xs text-sm leading-[1.85] text-[hsl(var(--site-dark-foreground)/0.55)]">
+              Boutique jurídica com atuação estratégica em demandas complexas,
+              combinando rigor técnico e atendimento reservado.
             </p>
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-gold">
+            <h4 className="text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-gold">
               Navegação
             </h4>
-            <ul className="mt-4 space-y-2">
+            <ul className="mt-6 space-y-3">
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-primary-foreground/70 transition-colors hover:text-primary-foreground"
+                    prefetch={false}
+                    className="text-sm text-[hsl(var(--site-dark-foreground)/0.55)] transition-colors hover:text-[hsl(var(--site-dark-foreground))]"
                   >
                     {link.label}
                   </Link>
@@ -38,7 +41,8 @@ export function PublicFooter() {
               <li>
                 <Link
                   href="/consulta"
-                  className="text-sm text-primary-foreground/70 transition-colors hover:text-primary-foreground"
+                  prefetch={false}
+                  className="text-sm text-[hsl(var(--site-dark-foreground)/0.55)] transition-colors hover:text-[hsl(var(--site-dark-foreground))]"
                 >
                   Consulta de andamento
                 </Link>
@@ -47,17 +51,18 @@ export function PublicFooter() {
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-gold">
-              Áreas de Atuação
+            <h4 className="text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-gold">
+              Especialidades
             </h4>
-            <ul className="mt-4 space-y-2">
-              {PRACTICE_AREAS.map((area) => (
-                <li key={area.slug}>
+            <ul className="mt-6 space-y-3">
+              {PRACTICE_AREA_SLUGS.map((slug) => (
+                <li key={slug}>
                   <Link
-                    href={`/areas-de-atuacao/${area.slug}`}
-                    className="text-sm text-primary-foreground/70 transition-colors hover:text-primary-foreground"
+                    href={`/areas-de-atuacao/${slug}`}
+                    prefetch={false}
+                    className="text-sm text-[hsl(var(--site-dark-foreground)/0.55)] transition-colors hover:text-[hsl(var(--site-dark-foreground))]"
                   >
-                    {area.title}
+                    {PRACTICE_AREAS_DATA[slug].title}
                   </Link>
                 </li>
               ))}
@@ -65,29 +70,32 @@ export function PublicFooter() {
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-gold">
+            <h4 className="text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-gold">
               Contato
             </h4>
-            <ul className="mt-4 space-y-3">
-              <li className="flex items-start gap-2.5 text-sm text-primary-foreground/70">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" strokeWidth={1.5} />
+            <ul className="mt-6 space-y-4">
+              <li className="flex items-start gap-3 text-sm text-[hsl(var(--site-dark-foreground)/0.55)]">
+                <MapPin
+                  className="mt-0.5 h-4 w-4 shrink-0 text-gold"
+                  strokeWidth={1.25}
+                />
                 {OFFICE_INFO.address}
               </li>
               <li>
                 <a
                   href={`tel:${OFFICE_INFO.phone.replace(/\D/g, "")}`}
-                  className="flex items-center gap-2.5 text-sm text-primary-foreground/70 transition-colors hover:text-primary-foreground"
+                  className="flex items-center gap-3 text-sm text-[hsl(var(--site-dark-foreground)/0.55)] transition-colors hover:text-[hsl(var(--site-dark-foreground))]"
                 >
-                  <Phone className="h-4 w-4 text-gold" strokeWidth={1.5} />
+                  <Phone className="h-4 w-4 text-gold" strokeWidth={1.25} />
                   {OFFICE_INFO.phone}
                 </a>
               </li>
               <li>
                 <a
                   href={`mailto:${OFFICE_INFO.email}`}
-                  className="flex items-center gap-2.5 text-sm text-primary-foreground/70 transition-colors hover:text-primary-foreground"
+                  className="flex items-center gap-3 text-sm text-[hsl(var(--site-dark-foreground)/0.55)] transition-colors hover:text-[hsl(var(--site-dark-foreground))]"
                 >
-                  <Mail className="h-4 w-4 text-gold" strokeWidth={1.5} />
+                  <Mail className="h-4 w-4 text-gold" strokeWidth={1.25} />
                   {OFFICE_INFO.email}
                 </a>
               </li>
@@ -95,31 +103,34 @@ export function PublicFooter() {
           </div>
         </div>
 
-        <div className="ds-divider mt-10 opacity-20" />
+        <div className="my-12 h-px bg-white/[0.06]" />
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 text-center text-sm text-primary-foreground/50 sm:flex-row sm:text-left">
+        <div className="flex flex-col items-center justify-between gap-4 text-center text-xs uppercase tracking-[0.12em] text-[hsl(var(--site-dark-foreground)/0.35)] sm:flex-row sm:text-left">
           <p>
             © {new Date().getFullYear()} {OFFICE_INFO.name}. Todos os direitos
             reservados.
           </p>
-          <div className="flex flex-wrap justify-center gap-4 sm:justify-end">
+          <div className="flex flex-wrap justify-center gap-6 sm:justify-end">
             <Link
               href="/privacidade"
-              className="transition-colors hover:text-primary-foreground"
+              prefetch={false}
+              className="transition-colors hover:text-[hsl(var(--site-dark-foreground))]"
             >
               Privacidade
             </Link>
             <Link
               href="/termos"
-              className="transition-colors hover:text-primary-foreground"
+              prefetch={false}
+              className="transition-colors hover:text-[hsl(var(--site-dark-foreground))]"
             >
-              Termos de uso
+              Termos
             </Link>
             <Link
               href="/lgpd/exclusao-dados"
-              className="transition-colors hover:text-primary-foreground"
+              prefetch={false}
+              className="transition-colors hover:text-[hsl(var(--site-dark-foreground))]"
             >
-              Exclusão de dados
+              LGPD
             </Link>
           </div>
         </div>

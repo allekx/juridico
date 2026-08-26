@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma/client";
 import {
   FINANCIAL_CHART_COLORS,
@@ -596,6 +597,16 @@ async function buildFinancialCharts(
 }
 
 export async function getFinancialDashboard(
+  officeId: string
+): Promise<FinancialDashboardData> {
+  return unstable_cache(
+    () => fetchFinancialDashboard(officeId),
+    ["financial-dashboard", officeId],
+    { revalidate: 45, tags: [`financial-${officeId}`] }
+  )();
+}
+
+async function fetchFinancialDashboard(
   officeId: string
 ): Promise<FinancialDashboardData> {
   const now = new Date();

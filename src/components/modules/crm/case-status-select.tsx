@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Select } from "@/components/ui/select";
 import { updateCaseStatusAction } from "@/actions/crm/cases";
 import type { CrmCaseStatusOption } from "@/types/crm";
@@ -22,6 +22,7 @@ export function CaseStatusSelect({
   currentStatusName,
   currentStatusColor,
 }: CaseStatusSelectProps) {
+  const [statusId, setStatusId] = useState(currentStatusId);
   const [isPending, startTransition] = useTransition();
 
   if (!canWrite) {
@@ -40,13 +41,19 @@ export function CaseStatusSelect({
 
   return (
     <Select
-      value={currentStatusId}
+      value={statusId}
       disabled={isPending}
       className="h-8 min-w-[140px] text-xs"
       onChange={(e) => {
-        const statusId = e.target.value;
+        const nextStatusId = e.target.value;
+        const previousStatusId = statusId;
+        setStatusId(nextStatusId);
+
         startTransition(async () => {
-          await updateCaseStatusAction(caseId, statusId);
+          const result = await updateCaseStatusAction(caseId, nextStatusId);
+          if (!result.success) {
+            setStatusId(previousStatusId);
+          }
         });
       }}
     >

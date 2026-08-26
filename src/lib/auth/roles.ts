@@ -23,6 +23,26 @@ export function extractRoleFromUser(user: User): UserRole | null {
   return null;
 }
 
+export function extractOfficeIdFromUser(user: User): string | null {
+  const officeId = user.app_metadata?.office_id;
+  return typeof officeId === "string" && officeId.length > 0 ? officeId : null;
+}
+
+export function extractNameFromUser(user: User): string {
+  const name = user.user_metadata?.name;
+  if (typeof name === "string" && name.trim()) {
+    return name.trim();
+  }
+
+  const email = user.email?.split("@")[0];
+  return email?.trim() || "Usuário";
+}
+
+export function extractAvatarFromUser(user: User): string | null {
+  const avatar = user.user_metadata?.avatar_url;
+  return typeof avatar === "string" && avatar.length > 0 ? avatar : null;
+}
+
 export function isAdmin(role: UserRole): boolean {
   return role === "ADMIN";
 }

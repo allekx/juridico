@@ -5,6 +5,7 @@ import {
   isAuthRoute,
   isProtectedRoute,
   isPublicRoute,
+  isSessionlessRoute,
 } from "@/lib/auth/routes";
 import { extractRoleFromUser } from "@/lib/auth/roles";
 import { updateSession } from "@/lib/supabase/middleware";
@@ -17,6 +18,10 @@ export async function middleware(request: NextRequest) {
     redirectUrl.pathname = "/consulta";
     redirectUrl.search = "";
     return NextResponse.redirect(redirectUrl);
+  }
+
+  if (isSessionlessRoute(pathname)) {
+    return NextResponse.next();
   }
 
   const { supabaseResponse, user } = await updateSession(request);
@@ -71,6 +76,11 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/dashboard/:path*",
+    "/portal/:path*",
+    "/login",
+    "/recuperar-senha",
+    "/redefinir-senha",
+    "/auth/callback",
   ],
 };

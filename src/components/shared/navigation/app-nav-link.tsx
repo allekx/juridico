@@ -63,7 +63,7 @@ export function AppNavLink({
   return (
     <Link
       href={href}
-      prefetch={true}
+      prefetch={false}
       onClick={onClick}
       className={cn(
         "ds-sidebar-item",
@@ -105,7 +105,7 @@ export function AppTabNavLink({ href, label, exact = false }: AppTabNavLinkProps
   return (
     <Link
       href={href}
-      prefetch={true}
+      prefetch={false}
       className={cn(
         "shrink-0 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors",
         isActive

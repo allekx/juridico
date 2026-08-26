@@ -1,6 +1,6 @@
-import { prisma } from "@/lib/prisma/client";
+import { unstable_cache } from "next/cache";
+import { prisma, withDbRetry } from "@/lib/prisma/client";
 import type { NotificationEvent } from "@/constants/notifications";
-
 export interface NotificationItem {
   id: string;
   type: string;
@@ -40,11 +40,13 @@ export async function getUserNotifications(
   userId: string,
   limit = 20
 ): Promise<NotificationItem[]> {
-  const items = await prisma.notification.findMany({
-    where: { userId },
-    orderBy: { createdAt: "desc" },
-    take: limit,
-  });
+  const items = await withDbRetry(() =>
+    prisma.notification.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      take: limit,
+    })
+  );
 
   return items.map(mapNotification);
 }
@@ -77,7 +79,24 @@ export async function getUserNotificationsHistory(
 }
 
 export async function getUnreadNotificationCount(userId: string): Promise<number> {
-  return prisma.notification.count({
-    where: { userId, readAt: null },
-  });
+  return withDbRetry(() =>
+    prisma.notification.count({
+      where: { userId, readAt: null },
+    })
+  );
+}
+
+export function getNotificationBellData(userId: string) {
+  return unstable_cache(
+    async () => {
+      const [notifications, unreadCount] = await Promise.all([
+        getUserNotifications(userId, 15),
+        getUnreadNotificationCount(userId),
+      ]);
+
+      return { notifications, unreadCount };
+    },
+    ["notification-bell", userId],
+    { revalidate: 30, tags: [`notifications-${userId}`] }
+  )();
 }

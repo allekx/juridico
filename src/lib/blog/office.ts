@@ -1,6 +1,7 @@
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma/client";
 
-export async function getPublicOfficeId(): Promise<string> {
+async function resolvePublicOfficeId(): Promise<string> {
   const slug = process.env.DEFAULT_OFFICE_SLUG;
 
   if (slug) {
@@ -18,8 +19,17 @@ export async function getPublicOfficeId(): Promise<string> {
   });
 
   if (!office) {
-    throw new Error("Nenhum escritório configurado para o blog público.");
+    throw new Error("Nenhum escritório configurado para o site público.");
   }
 
   return office.id;
+}
+
+export async function getPublicOfficeId(): Promise<string> {
+  const slug = process.env.DEFAULT_OFFICE_SLUG ?? "default";
+
+  return unstable_cache(resolvePublicOfficeId, ["public-office-id", slug], {
+    revalidate: 600,
+    tags: ["public-office"],
+  })();
 }

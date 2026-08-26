@@ -4,21 +4,10 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma/client";
 import { withPermission } from "@/lib/auth/guards";
 import { updateCaseStatusSchema } from "@/schemas/crm";
+import { revalidateCrmCaches } from "@/lib/crm/cache-tags";
 import { logUpdate } from "@/lib/audit/service";
 import { notifyStatusChanged } from "@/lib/notifications/service";
 import type { ActionResult } from "@/types/auth";
-
-function revalidateKanban() {
-  revalidatePath("/dashboard/kanban");
-  revalidatePath("/dashboard/crm/kanban");
-  revalidatePath("/dashboard/crm/casos");
-  revalidatePath("/dashboard/crm/historico");
-  revalidatePath("/dashboard/crm");
-  revalidatePath("/dashboard");
-  revalidatePath("/portal");
-  revalidatePath("/portal/processos");
-  revalidatePath("/portal/timeline");
-}
 
 export async function moveKanbanCaseAction(
   caseId: string,
@@ -67,7 +56,7 @@ export async function moveKanbanCaseAction(
       }),
     ]);
 
-    await notifyStatusChanged(
+    void notifyStatusChanged(
       user.officeId,
       {
         caseId: caseRecord.id,
@@ -80,7 +69,7 @@ export async function moveKanbanCaseAction(
       user.id
     );
 
-    await logUpdate(
+    void logUpdate(
       user,
       "case",
       caseRecord.id,
@@ -88,7 +77,8 @@ export async function moveKanbanCaseAction(
       { statusName: status.name }
     );
 
-    revalidateKanban();
+    revalidateCrmCaches(user.officeId, ["kanban-board", "stats", "history"]);
+
     return { success: true };
   } catch {
     return { success: false, error: "Erro ao mover card" };

@@ -6,32 +6,41 @@ import {
 } from "@/components/ui/accordion";
 import { FAQ_ITEMS } from "@/constants/home-content";
 import { SectionHeader } from "./section-header";
+import { Reveal } from "@/components/shared/motion";
 
 export function FaqSection() {
   return (
-    <section
-      id="faq"
-      className="ds-section scroll-mt-20 border-t border-border/40 bg-muted/20"
-    >
+    <section id="faq" className="site-ivory ds-section scroll-mt-24">
       <div className="ds-container">
-        <SectionHeader
-          overline="Dúvidas frequentes"
-          title="Perguntas e respostas"
-          description="Esclarecemos as principais dúvidas antes da sua consulta."
-        />
+        <Reveal variant="fade-up">
+          <SectionHeader
+            number="05"
+            overline="Dúvidas frequentes"
+            title="Perguntas e respostas"
+            description="Esclarecemos as principais dúvidas antes da sua consulta."
+          />
+        </Reveal>
 
-        <div className="mx-auto max-w-3xl">
-          <Accordion type="single" collapsible className="w-full">
-            {FAQ_ITEMS.map((item, index) => (
-              <AccordionItem key={item.question} value={`item-${index}`}>
-                <AccordionTrigger className="font-display text-base font-medium text-foreground">
-                  {item.question}
-                </AccordionTrigger>
-                <AccordionContent>{item.answer}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </div>
+        <Reveal variant="fade-up" delay={120}>
+          <div className="mx-auto max-w-3xl border border-border/70 bg-card">
+            <Accordion type="single" collapsible className="w-full">
+              {FAQ_ITEMS.map((item, index) => (
+                <AccordionItem
+                  key={item.question}
+                  value={`item-${index}`}
+                  className="border-border/60 px-6 transition-colors hover:bg-muted/20 md:px-8"
+                >
+                  <AccordionTrigger className="py-6 font-display text-base font-medium text-foreground transition-premium hover:no-underline md:text-lg">
+                    {item.question}
+                  </AccordionTrigger>
+                  <AccordionContent className="pb-6 text-sm leading-[1.85] text-muted-foreground md:text-base">
+                    {item.answer}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
