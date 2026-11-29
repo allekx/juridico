@@ -3,36 +3,36 @@
 @tailwind utilities;
 
 /* =============================================================================
-   DESIGN SYSTEM | Sistema Jurídico
-   Visual: Jurídico · Sofisticado · Moderno · Premium
+   DESIGN SYSTEM | Gurgel Advogados
+   Regal Blue #082E6C · Light Coral #E97377 · Crema #FBF7F4
    ============================================================================= */
 
 @layer base {
   :root {
-    /* --- Superfícies --- */
-    --background: 40 33% 97%;
-    --foreground: 220 30% 10%;
+    /* --- Superfícies: Crema --- */
+    --background: 26 47% 97%;
+    --foreground: 217 86% 16%;
 
-    --card: 40 40% 99%;
-    --card-foreground: 220 30% 10%;
+    --card: 26 40% 99%;
+    --card-foreground: 217 86% 16%;
 
-    --popover: 40 40% 99%;
-    --popover-foreground: 220 30% 10%;
+    --popover: 26 40% 99%;
+    --popover-foreground: 217 86% 16%;
 
-    /* --- Marca: Navy profundo --- */
-    --primary: 215 45% 13%;
-    --primary-foreground: 40 30% 96%;
+    /* --- Marca: Regal Blue --- */
+    --primary: 217 86% 23%;
+    --primary-foreground: 26 47% 97%;
 
-    /* --- Acento: Champagne / bronze --- */
-    --secondary: 38 32% 90%;
-    --secondary-foreground: 215 45% 13%;
+    /* --- Acento suave --- */
+    --secondary: 358 42% 94%;
+    --secondary-foreground: 217 86% 23%;
 
-    --accent: 40 25% 94%;
-    --accent-foreground: 215 45% 13%;
+    --accent: 26 35% 94%;
+    --accent-foreground: 217 86% 23%;
 
     /* --- Neutros --- */
-    --muted: 40 20% 94%;
-    --muted-foreground: 220 12% 42%;
+    --muted: 26 28% 93%;
+    --muted-foreground: 217 18% 38%;
 
     /* --- Semânticos (tons contidos) --- */
     --destructive: 0 45% 42%;
@@ -48,35 +48,35 @@
     --info-foreground: 0 0% 100%;
 
     /* --- Bordas e inputs --- */
-    --border: 40 18% 88%;
-    --input: 40 18% 88%;
-    --ring: 215 45% 13%;
+    --border: 217 22% 86%;
+    --input: 217 22% 86%;
+    --ring: 217 86% 23%;
 
-    /* --- Bronze accent --- */
-    --gold: 36 52% 54%;
-    --gold-foreground: 215 45% 10%;
-    --gold-muted: 38 35% 91%;
+    /* --- Light Coral (token histórico: gold) --- */
+    --gold: 358 73% 68%;
+    --gold-foreground: 217 86% 18%;
+    --gold-muted: 358 55% 94%;
 
-    /* --- Site premium --- */
-    --site-dark: 215 48% 9%;
-    --site-dark-foreground: 40 25% 94%;
+    /* --- Site: Regal Blue --- */
+    --site-dark: 217 86% 23%;
+    --site-dark-foreground: 26 47% 97%;
 
     /* --- Raios --- */
     --radius: 0.25rem;
 
     /* --- Sombras --- */
-    --shadow-xs: 0 1px 2px 0 hsl(220 28% 12% / 0.04);
-    --shadow-sm: 0 1px 3px 0 hsl(220 28% 12% / 0.05),
-      0 1px 2px -1px hsl(220 28% 12% / 0.04);
-    --shadow-md: 0 8px 24px -6px hsl(215 45% 13% / 0.08);
-    --shadow-lg: 0 16px 40px -12px hsl(215 45% 13% / 0.12);
-    --shadow-premium: 0 24px 64px -16px hsl(215 45% 13% / 0.18);
+    --shadow-xs: 0 1px 2px 0 hsl(217 86% 16% / 0.04);
+    --shadow-sm: 0 1px 3px 0 hsl(217 86% 16% / 0.05),
+      0 1px 2px -1px hsl(217 86% 16% / 0.04);
+    --shadow-md: 0 8px 24px -6px hsl(217 86% 23% / 0.08);
+    --shadow-lg: 0 16px 40px -12px hsl(217 86% 23% / 0.12);
+    --shadow-premium: 0 24px 64px -16px hsl(217 86% 23% / 0.18);
 
     /* --- Sidebar --- */
-    --sidebar: 215 38% 16%;
-    --sidebar-foreground: 220 14% 85%;
-    --sidebar-accent: 215 35% 22%;
-    --sidebar-border: 215 30% 24%;
+    --sidebar: 217 86% 20%;
+    --sidebar-foreground: 26 30% 92%;
+    --sidebar-accent: 217 55% 28%;
+    --sidebar-border: 217 40% 30%;
   }
 
   .dark {
@@ -89,8 +89,8 @@
     --popover: 220 26% 11%;
     --popover-foreground: 40 15% 95%;
 
-    --primary: 40 15% 95%;
-    --primary-foreground: 215 42% 18%;
+    --primary: 26 47% 97%;
+    --primary-foreground: 217 86% 18%;
 
     --secondary: 215 25% 18%;
     --secondary-foreground: 40 15% 95%;
@@ -117,9 +117,9 @@
     --input: 220 18% 18%;
     --ring: 40 15% 80%;
 
-    --gold: 38 38% 55%;
-    --gold-foreground: 220 28% 8%;
-    --gold-muted: 38 20% 16%;
+    --gold: 358 62% 70%;
+    --gold-foreground: 217 86% 14%;
+    --gold-muted: 358 25% 18%;
 
     --sidebar: 220 28% 6%;
     --sidebar-foreground: 220 14% 75%;
@@ -323,7 +323,7 @@
   }
 
   .site-gold-line {
-    @apply h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent;
+    @apply h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent;
   }
 
   .site-editorial-title {

@@ -13,11 +13,11 @@ export function TeamSection() {
             number="03"
             overline="Corpo jurídico"
             title="Advogados especialistas"
-            description="Profissionais com sólida formação acadêmica e experiência prática nos principais tribunais do país."
+            description="Equipe do escritório inscrita na OAB/AM, com atendimento próximo e atuação em Manaus e em todo o Brasil, inclusive por videoconferência."
           />
         </Reveal>
 
-        <StaggerGroup className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <StaggerGroup className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {TEAM_MEMBERS.map((member, index) => (
             <StaggerItem key={member.name} index={index}>
               <article className="group border border-border/70 bg-card p-8 transition-premium hover:border-gold/30 hover:shadow-premium hover:-translate-y-1">

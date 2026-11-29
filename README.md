@@ -16,6 +16,7 @@ Plataforma completa para escritórios de advocacia: site institucional, triagem 
 - [Autenticação](#autenticação)
 - [CRM vs Kanban](#crm-vs-kanban)
 - [Performance](#performance)
+- [Identidade visual](#identidade-visual)
 - [Deploy (Vercel)](#deploy-vercel)
 - [Próximos passos](#próximos-passos)
 - [Problemas conhecidos](#problemas-conhecidos)
@@ -101,7 +102,7 @@ Acesse `http://localhost:3000` (ou a porta exibida no terminal).
 | Variável | Obrigatória | Descrição |
 |----------|-------------|-----------|
 | `NEXT_PUBLIC_APP_URL` | Sim | URL base da aplicação |
-| `DEFAULT_OFFICE_SLUG` | Sim | Slug do escritório (`almeida-associados`) |
+| `DEFAULT_OFFICE_SLUG` | Sim | Slug do escritório (`gurgel-advogados`) |
 | `NEXT_PUBLIC_SUPABASE_URL` | Sim | URL do projeto Supabase |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Sim | Chave pública (ou `NEXT_PUBLIC_SUPABASE_ANON_KEY`) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Sim | Service role (sync de usuários, admin API) |
@@ -210,6 +211,39 @@ Use sempre a **porta exibida no terminal** (ex.: `3002` se `3000` estiver ocupad
 
 ---
 
+## Identidade visual
+
+Escritório: **Gurgel Advogados**.
+
+| Cor | Hex | Papel |
+|-----|-----|--------|
+| Regal Blue | `#082E6C` | Autoridade, confiança e segurança. Cor principal: cabeçalho, sidebar, botões e textos. |
+| Light Coral | `#E97377` | Humanidade, expressão e proximidade. Acento: destaques, links e estados ativos. |
+| Crema | `#FBF7F4` | Clareza, equilíbrio e sofisticação. Fundo das páginas. |
+
+Os arquivos originais ficam em `assets/imagens/`. O site usa as cópias em `public/brand/`:
+
+| Arquivo | Uso |
+|---------|-----|
+| `logo-gurgel.png` | Logo principal (nome + brasão) no cabeçalho, no rodapé e no SEO |
+| `logotipo-gurgel.png` | Logotipo tipográfico, sem o brasão |
+| `brasao.png` | Símbolo: favicon, sidebar, login e demais marcas reduzidas |
+| `public/images/hero-consulta-juridica.png` | Hero da home (cópia de `assets/imagens/Consulta Jurídica em Escritório Elegante.png`) |
+| `brasao-ornamental-coral.png` | Detalhe de identidade (filigrana coral) no fundo do hero |
+
+As logos usam as cores originais dos PNG. O **menu/cabeçalho** do site é branco para contraste com a logo; o rodapé permanece em Regal Blue. Tokens em `src/app/globals.css` e `src/constants/brand.ts`.
+
+**Contato oficial** (fonte: `src/constants/office-info.ts`):
+
+| Canal | Valor |
+|-------|--------|
+| E-mail | contato@gurgeladvogados.com |
+| Telefone / WhatsApp | (92) 98454-0588 |
+| Instagram | [@gurgeladvogados_](https://www.instagram.com/gurgeladvogados_/) |
+| Endereço | R. Cássio Dantas, 12 — Petrópolis, Manaus/AM, 69067-369 |
+
+---
+
 ## Deploy (Vercel)
 
 1. Conecte o repositório na Vercel
@@ -237,7 +271,10 @@ Itens sugeridos para continuar o desenvolvimento:
 - [ ] Paginação/virtual scroll no kanban com muitos cards
 - [ ] Invalidar cache de notificações ao marcar como lida
 - [ ] Monitoramento de performance em produção (Vercel Analytics / logs Supabase)
-- [ ] Revisar copy/branding final do site (“Escritório” vs nome definitivo)
+- [x] Identidade visual Gurgel Advogados (Regal Blue, Light Coral, Crema, brasão e logo)
+- [x] Dados reais do escritório (contato, Manaus, Instagram, slug `gurgel-advogados`)
+- [x] Equipe real (Luciana, Rafaela e Gabriel — OAB/AM)
+- [ ] Revisar copy institucional restante (depoimentos, KPIs e textos de demonstração no seed)
 
 ---
 

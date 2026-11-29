@@ -6,7 +6,7 @@ interface DocumentTemplate {
   content: string;
 }
 
-const OFFICE_NAME = "Escritório";
+const OFFICE_NAME = "Gurgel Advogados";
 
 export const LEGAL_DOCUMENT_TEMPLATES: Record<LegalDocumentType, DocumentTemplate> = {
   PRIVACY_POLICY: {
@@ -60,7 +60,7 @@ Você pode solicitar:
 
 ## 8. Encarregado (DPO)
 
-Para exercer seus direitos ou esclarecer dúvidas sobre privacidade, entre em contato pelo e-mail **privacidade@almeidaassociados.com.br**.
+Para exercer seus direitos ou esclarecer dúvidas sobre privacidade, entre em contato pelo e-mail **contato@gurgeladvogados.com**.
 
 ## 9. Alterações
 
@@ -114,6 +114,6 @@ Estes termos podem ser atualizados a qualquer momento. O uso continuado após pu
 
 ## 9. Foro
 
-Fica eleito o foro da comarca de São Paulo/SP para dirimir controvérsias, com renúncia a qualquer outro, salvo disposição legal em contrário.`,
+Fica eleito o foro da comarca de Manaus/AM para dirimir controvérsias, com renúncia a qualquer outro, salvo disposição legal em contrário.`,
   },
 };

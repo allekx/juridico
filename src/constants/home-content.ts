@@ -11,10 +11,8 @@ import { NAV_LINKS, OFFICE_INFO } from "@/constants/office-info";
 export { OFFICE_INFO, NAV_LINKS };
 
 export const HERO_CONTENT = {
-  overline: "Boutique Jurídica · São Paulo",
+  overline: "Boutique Jurídica · Manaus",
   title: "Advocacia de excelência para quem exige precisão e discrição",
-  subtitle:
-    "Conduzimos casos complexos com rigor técnico, estratégia refinada e atendimento reservado. Cada cliente é acompanhado por um advogado especialista, do primeiro contato à conclusão.",
   ctaPrimary: "Agendar consulta",
   ctaSecondary: "Especialidades",
   trustBadges: [
@@ -69,32 +67,28 @@ export interface TeamMember {
 
 export const TEAM_MEMBERS: TeamMember[] = [
   {
-    name: "Dr. Ricardo Mendes",
-    role: "Sócio Fundador",
-    oab: "OAB/SP 123.456",
-    specialty: "Direito Empresarial e Societário",
-    initials: "RM",
+    name: "Dra. Luciana Cláudia Maia de Oliveira Gurgel",
+    role: "Advogada",
+    oab: "OAB/AM 13.292",
+    specialty:
+      "Atuação consultiva e contenciosa em demandas cíveis, empresariais, familiares e consumeristas.",
+    initials: "LG",
   },
   {
-    name: "Dra. Camila Ferreira",
-    role: "Sócia",
-    oab: "OAB/SP 234.567",
-    specialty: "Direito Trabalhista e Previdenciário",
-    initials: "CF",
+    name: "Dra. Rafaela de Medeiros Pinto Gurgel",
+    role: "Advogada",
+    oab: "OAB/AM 16.745",
+    specialty:
+      "Atuação consultiva e contenciosa em demandas cíveis, empresariais, familiares e consumeristas.",
+    initials: "RG",
   },
   {
-    name: "Dr. Eduardo Martins",
-    role: "Advogado Sênior",
-    oab: "OAB/SP 345.678",
-    specialty: "Direito Criminal e Penal Empresarial",
-    initials: "EM",
-  },
-  {
-    name: "Dra. Beatriz Nogueira",
-    role: "Advogada Sênior",
-    oab: "OAB/SP 456.789",
-    specialty: "Direito de Família e Sucessões",
-    initials: "BN",
+    name: "Dr. Gabriel Maia de Oliveira Gurgel",
+    role: "Advogado",
+    oab: "OAB/AM 20.705",
+    specialty:
+      "Atuação consultiva e contenciosa em demandas cíveis, empresariais, familiares e consumeristas.",
+    initials: "GG",
   },
 ];
 
@@ -119,7 +113,7 @@ export const TESTIMONIALS: Testimonial[] = [
     name: "Ana Paula Ribeiro",
     role: "Empresária",
     content:
-      "Fui atendida com respeito e clareza em um momento muito difícil. A Dra. Beatriz explicou cada etapa do processo e me manteve informada o tempo todo.",
+      "Fui atendida com respeito e clareza em um momento muito difícil. A equipe explicou cada etapa do processo e me manteve informada o tempo todo.",
     rating: 5,
     caseType: "Direito de Família",
   },
@@ -137,7 +131,7 @@ export const STATS = [
   { value: "25+", label: "Anos de experiência" },
   { value: "3.200+", label: "Clientes atendidos" },
   { value: "94%", label: "Taxa de êxito" },
-  { value: "18", label: "Advogados especialistas" },
+  { value: "3", label: "Advogados" },
 ] as const;
 
 export const FAQ_ITEMS = [

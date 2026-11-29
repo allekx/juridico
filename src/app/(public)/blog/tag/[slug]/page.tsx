@@ -28,7 +28,7 @@ export async function generateMetadata({
 
   return buildMetadata({
     title: `#${tag.name} | Blog Jurídico`,
-    description: `Artigos jurídicos marcados com ${tag.name}. Conteúdo especializado do escritório Almeida & Associados.`,
+    description: `Artigos jurídicos marcados com ${tag.name}. Conteúdo especializado do escritório Gurgel Advogados.`,
     path: `/blog/tag/${slug}`,
     keywords: [tag.name, "blog jurídico", "advocacia"],
   });

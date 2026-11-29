@@ -9,7 +9,7 @@ import { buildMetadata } from "@/lib/seo/metadata";
 export const metadata = buildMetadata({
   title: "Termos de Uso",
   description:
-    "Termos e condições de uso do site e serviços digitais do escritório Almeida & Associados.",
+    "Termos e condições de uso do site e serviços digitais do escritório Gurgel Advogados.",
   path: "/termos",
   keywords: ["termos de uso", "condições de uso", "serviços jurídicos"],
 });

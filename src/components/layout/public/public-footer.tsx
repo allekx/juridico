@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin, Phone, Mail } from "lucide-react";
+import { MapPin, Phone, Mail, Instagram } from "lucide-react";
 import { OFFICE_INFO, NAV_LINKS } from "@/constants/office-info";
 import {
   PRACTICE_AREA_SLUGS,
@@ -15,7 +15,7 @@ export function PublicFooter() {
       <div className="ds-container py-16 md:py-20">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4 lg:gap-16">
           <div className="lg:col-span-1">
-            <OfficeLogo variant="light" />
+            <OfficeLogo />
             <p className="mt-6 max-w-xs text-sm leading-[1.85] text-[hsl(var(--site-dark-foreground)/0.55)]">
               Boutique jurídica com atuação estratégica em demandas complexas,
               combinando rigor técnico e atendimento reservado.
@@ -97,6 +97,17 @@ export function PublicFooter() {
                 >
                   <Mail className="h-4 w-4 text-gold" strokeWidth={1.25} />
                   {OFFICE_INFO.email}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={OFFICE_INFO.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 text-sm text-[hsl(var(--site-dark-foreground)/0.55)] transition-colors hover:text-[hsl(var(--site-dark-foreground))]"
+                >
+                  <Instagram className="h-4 w-4 text-gold" strokeWidth={1.25} />
+                  @{OFFICE_INFO.instagram}
                 </a>
               </li>
             </ul>

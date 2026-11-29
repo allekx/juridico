@@ -5,12 +5,14 @@ export const SEO_DEFAULTS = {
   tagline: OFFICE_INFO.tagline,
   defaultTitle: `${OFFICE_INFO.name} | ${OFFICE_INFO.tagline}`,
   defaultDescription:
-    "Escritório de advocacia em São Paulo com mais de 25 anos de experiência. Atuação em Direito Trabalhista, Empresarial, Família, Criminal, Tributário e mais. Consulta gratuita.",
+    "Gurgel Advogados, escritório de advocacia em Manaus/AM. Atuação em Direito Trabalhista, Empresarial, Família, Criminal, Tributário e mais. Consulta gratuita.",
   locale: "pt_BR" as const,
   language: "pt-BR",
   defaultOgImage: "/og-default.svg",
   defaultKeywords: [
-    "advogado são paulo",
+    "gurgel advogados",
+    "advogado manaus",
+    "advogado amazonas",
     "escritório de advocacia",
     "advocacia estratégica",
     "consulta jurídica gratuita",
@@ -22,8 +24,8 @@ export const SEO_DEFAULTS = {
     "advogado tributário",
   ],
   geo: {
-    region: "BR-SP",
-    placename: "São Paulo",
-    position: "-23.5505;-46.6333",
+    region: "BR-AM",
+    placename: "Manaus",
+    position: "-3.1190;-60.0217",
   },
 } as const;

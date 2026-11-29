@@ -9,7 +9,7 @@ import { buildMetadata } from "@/lib/seo/metadata";
 export const metadata = buildMetadata({
   title: "Política de Privacidade",
   description:
-    "Política de privacidade e proteção de dados pessoais conforme a LGPD. Saiba como o escritório Almeida & Associados trata suas informações.",
+    "Política de privacidade e proteção de dados pessoais conforme a LGPD. Saiba como o escritório Gurgel Advogados trata suas informações.",
   path: "/privacidade",
   keywords: ["política de privacidade", "LGPD", "proteção de dados"],
 });

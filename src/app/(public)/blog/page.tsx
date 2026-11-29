@@ -16,7 +16,7 @@ import {
 export const metadata = buildMetadata({
   title: "Blog Jurídico",
   description:
-    "Artigos, análises e orientações jurídicas do escritório Almeida & Associados. Conteúdo sobre direito trabalhista, empresarial, família, criminal e mais.",
+    "Artigos, análises e orientações jurídicas do escritório Gurgel Advogados. Conteúdo sobre direito trabalhista, empresarial, família, criminal e mais.",
   path: "/blog",
   keywords: [
     "blog jurídico",

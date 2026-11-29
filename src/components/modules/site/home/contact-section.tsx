@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { MapPin, Phone, Mail, Clock } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, Instagram } from "lucide-react";
 import { contactAction } from "@/actions/contact";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,6 +35,12 @@ const CONTACT_INFO = [
     label: "E-mail",
     value: OFFICE_INFO.email,
     href: `mailto:${OFFICE_INFO.email}`,
+  },
+  {
+    icon: Instagram,
+    label: "Instagram",
+    value: `@${OFFICE_INFO.instagram}`,
+    href: OFFICE_INFO.instagramUrl,
   },
   {
     icon: Clock,
@@ -101,6 +107,14 @@ export function ContactSection() {
                   {info.href ? (
                     <a
                       href={info.href}
+                      target={
+                        info.href.startsWith("http") ? "_blank" : undefined
+                      }
+                      rel={
+                        info.href.startsWith("http")
+                          ? "noopener noreferrer"
+                          : undefined
+                      }
                       className="mt-1 block text-sm leading-relaxed text-[hsl(var(--site-dark-foreground)/0.75)] transition-colors hover:text-gold"
                     >
                       {info.value}

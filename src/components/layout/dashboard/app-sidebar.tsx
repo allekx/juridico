@@ -12,13 +12,13 @@ import {
   FileBarChart,
   Settings,
   Newspaper,
-  Scale,
   Menu,
   X,
 } from "lucide-react";
 import { ROLE_LABELS } from "@/constants/roles";
 import { hasPermission } from "@/lib/auth/permissions";
 import { AppNavLink } from "@/components/shared/navigation/app-nav-link";
+import { BrandMark } from "@/components/layout/brand-mark";
 import { LogoutButton } from "@/components/shared/auth/logout-button";
 import { Separator } from "@/components/ui/separator";
 import { useOverlayMenu } from "@/hooks/use-overlay-menu";
@@ -161,9 +161,9 @@ export function AppSidebar({ user }: AppSidebarProps) {
         )}
       >
         <div className="flex h-16 items-center gap-2.5 border-b border-sidebar-border px-6">
-          <Scale className="h-5 w-5 text-gold" strokeWidth={1.5} />
+          <BrandMark className="h-8" title="Gurgel Advogados" />
           <span className="font-display text-lg font-semibold tracking-tight">
-            Jurídico
+            Gurgel
           </span>
         </div>
 

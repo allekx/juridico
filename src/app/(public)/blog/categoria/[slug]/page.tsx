@@ -28,7 +28,7 @@ export async function generateMetadata({
 
   const description =
     category.description ||
-    `Artigos e orientações sobre ${category.name} publicados pelo escritório Almeida & Associados.`;
+    `Artigos e orientações sobre ${category.name} publicados pelo escritório Gurgel Advogados.`;
 
   return buildMetadata({
     title: `${category.name} | Blog Jurídico`,

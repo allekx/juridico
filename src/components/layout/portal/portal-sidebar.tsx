@@ -10,10 +10,10 @@ import {
   MessageSquare,
   FileText,
   User,
-  Scale,
   Menu,
   X,
 } from "lucide-react";
+import { BrandMark } from "@/components/layout/brand-mark";
 import { LogoutButton } from "@/components/shared/auth/logout-button";
 import { Separator } from "@/components/ui/separator";
 import { useOverlayMenu } from "@/hooks/use-overlay-menu";
@@ -99,7 +99,7 @@ export function PortalSidebar({ user }: PortalSidebarProps) {
         )}
       >
         <div className="flex h-16 items-center gap-2.5 border-b border-sidebar-border px-6">
-          <Scale className="h-5 w-5 text-gold" strokeWidth={1.5} />
+          <BrandMark className="h-8" title="Gurgel Advogados" />
           <span className="font-display text-lg font-semibold tracking-tight">
             Área do Cliente
           </span>

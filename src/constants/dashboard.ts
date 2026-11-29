@@ -1,8 +1,8 @@
 import type { LeadStatus } from "@prisma/client";
 
 export const CHART_COLORS = {
-  primary: "#2c4a6e",
-  gold: "#a8844a",
+  primary: "#082E6C",
+  gold: "#E97377",
   success: "#3d7a5c",
   warning: "#b8860b",
   info: "#4a6fa5",

@@ -11,7 +11,7 @@ import { getAllPracticeAreas } from "@/lib/practice-areas";
 export const metadata = buildMetadata({
   title: "Áreas de Atuação",
   description:
-    "Conheça as áreas de atuação do escritório Almeida & Associados. Trabalhista, Previdenciário, Família, Consumidor, Empresarial, Imobiliário, Tributário e Criminal.",
+    "Conheça as áreas de atuação do escritório Gurgel Advogados. Trabalhista, Previdenciário, Família, Consumidor, Empresarial, Imobiliário, Tributário e Criminal.",
   path: "/areas-de-atuacao",
   keywords: [
     "áreas de atuação advocacia",
@@ -35,7 +35,7 @@ export default function PracticeAreasPage() {
           buildWebPageSchema({
             title: "Áreas de Atuação",
             description:
-              "Especialidades jurídicas do escritório Almeida & Associados em São Paulo.",
+              "Especialidades jurídicas do escritório Gurgel Advogados em Manaus.",
             path: "/areas-de-atuacao",
           }),
           buildBreadcrumbSchema([

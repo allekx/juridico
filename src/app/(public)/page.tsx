@@ -4,7 +4,6 @@ import {
   PracticeAreasSection,
   TeamSection,
   TestimonialsSection,
-  StatsSection,
   CtaSection,
   FaqSection,
   ContactSection,
@@ -16,7 +15,7 @@ import { buildMetadata } from "@/lib/seo/metadata";
 import { buildFaqSchema } from "@/lib/seo/json-ld";
 
 export const metadata = buildMetadata({
-  title: SEO_DEFAULTS.defaultTitle,
+  title: SEO_DEFAULTS.tagline,
   description: SEO_DEFAULTS.defaultDescription,
   path: "/",
   keywords: [...SEO_DEFAULTS.defaultKeywords],
@@ -29,7 +28,6 @@ export default function HomePage() {
     <>
       <JsonLd data={buildFaqSchema(FAQ_ITEMS)} />
       <HeroSection />
-      <StatsSection />
       <DifferentialsSection />
       <PracticeAreasSection />
       <TeamSection />

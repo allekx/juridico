@@ -1,36 +1,38 @@
 /**
- * Design System | Sistema Jurídico
+ * Design System | Gurgel Advogados
  * Tokens centralizados para uso em JS/TS (gráficos, PDFs, temas dinâmicos)
+ * Regal Blue #082E6C · Light Coral #E97377 · Crema #FBF7F4
  */
 
 export const colors = {
   navy: {
-    50: "#f4f6f8",
-    100: "#e8ecf0",
-    200: "#c5d0db",
-    300: "#9aafc4",
-    400: "#6b87a3",
-    500: "#4a6580",
-    600: "#354d66",
-    700: "#283d52",
-    800: "#1e3248",
-    900: "#152535",
-    950: "#0d1824",
+    50: "#eef3f9",
+    100: "#d5e2f1",
+    200: "#abc4e3",
+    300: "#7599cc",
+    400: "#3d67a8",
+    500: "#1a4588",
+    600: "#082E6C",
+    700: "#072656",
+    800: "#061e44",
+    900: "#041530",
+    950: "#020c1c",
   },
-  bronze: {
-    50: "#f9f6f1",
-    100: "#f0ebe0",
-    200: "#e0d4c0",
-    300: "#c9b896",
-    400: "#b39a6f",
-    500: "#9a8058",
-    600: "#7d6645",
-    700: "#645139",
-    800: "#524330",
-    900: "#45382a",
+  coral: {
+    50: "#fdf2f2",
+    100: "#fbe4e5",
+    200: "#f7c9cb",
+    300: "#f2a8ab",
+    400: "#ee8e92",
+    500: "#E97377",
+    600: "#d4555a",
+    700: "#b13e43",
+    800: "#8c3337",
+    900: "#6b2a2d",
   },
+  crema: "#FBF7F4",
   neutral: {
-    50: "#fafaf9",
+    50: "#FBF7F4",
     100: "#f5f5f4",
     200: "#e7e5e4",
     300: "#d6d3d1",
@@ -113,11 +115,11 @@ export const radius = {
 } as const;
 
 export const shadows = {
-  xs: "0 1px 2px 0 rgba(21, 37, 53, 0.04)",
-  sm: "0 1px 3px 0 rgba(21, 37, 53, 0.06)",
-  md: "0 4px 6px -1px rgba(21, 37, 53, 0.06)",
-  lg: "0 10px 15px -3px rgba(21, 37, 53, 0.07)",
-  premium: "0 20px 40px -12px rgba(30, 50, 72, 0.12)",
+  xs: "0 1px 2px 0 rgba(8, 46, 108, 0.04)",
+  sm: "0 1px 3px 0 rgba(8, 46, 108, 0.06)",
+  md: "0 4px 6px -1px rgba(8, 46, 108, 0.06)",
+  lg: "0 10px 15px -3px rgba(8, 46, 108, 0.07)",
+  premium: "0 20px 40px -12px rgba(8, 46, 108, 0.14)",
 } as const;
 
 export const breakpoints = {

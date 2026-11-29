@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SEO_DEFAULTS } from "@/constants/seo";
+import { BRAND } from "@/constants/brand";
 import { absoluteUrl } from "@/lib/seo/site-url";
 
 export interface BuildMetadataOptions {
@@ -105,6 +106,10 @@ export function buildRootMetadata(): Metadata {
     authors: [{ name: SEO_DEFAULTS.siteName }],
     creator: SEO_DEFAULTS.siteName,
     publisher: SEO_DEFAULTS.siteName,
+    icons: {
+      icon: BRAND.assets.symbol,
+      apple: BRAND.assets.symbol,
+    },
     formatDetection: {
       email: false,
       address: false,

@@ -1,0 +1,27 @@
+/**
+ * Identidade visual | Gurgel Advogados
+ * Regal Blue — autoridade, confiança e segurança
+ * Light Coral — humanidade, expressão e proximidade
+ * Crema — clareza, equilíbrio e sofisticação
+ */
+
+export const BRAND = {
+  name: "Gurgel Advogados",
+  colors: {
+    regalBlue: "#082E6C",
+    lightCoral: "#E97377",
+    crema: "#FBF7F4",
+  },
+  assets: {
+    /** Logo oficial (wordmark + brasão). Cabeçalho, rodapé e compartilhamento. */
+    logo: "/brand/logo-gurgel.png",
+    /** Wordmark sem o brasão. */
+    wordmark: "/brand/logotipo-gurgel.png",
+    /** Símbolo e marca reduzida: favicon, sidebar, login. */
+    symbol: "/brand/brasao.png",
+    /** Hero — consulta no escritório (home). */
+    heroConsulta: "/images/hero-consulta-juridica.png",
+    /** Detalhe ornamental (coral) — hero e fundos editoriais. */
+    brasaoOrnamentalCoral: "/brand/brasao-ornamental-coral.png",
+  },
+} as const;

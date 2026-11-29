@@ -1,5 +1,6 @@
 import { OFFICE_INFO } from "@/constants/home-content";
 import { SEO_DEFAULTS } from "@/constants/seo";
+import { BRAND } from "@/constants/brand";
 import type { BlogPostDetail } from "@/types/blog";
 import type { PracticeAreaDetail } from "@/types/practice-area";
 import { absoluteUrl } from "@/lib/seo/site-url";
@@ -17,15 +18,16 @@ export function buildOrganizationSchema() {
     name: OFFICE_INFO.name,
     description: SEO_DEFAULTS.defaultDescription,
     url: absoluteUrl("/"),
-    logo: absoluteUrl(SEO_DEFAULTS.defaultOgImage),
+    logo: absoluteUrl(BRAND.assets.logo),
     image: absoluteUrl(SEO_DEFAULTS.defaultOgImage),
     telephone: OFFICE_INFO.phone,
     email: OFFICE_INFO.email,
     address: {
       "@type": "PostalAddress",
-      streetAddress: OFFICE_INFO.address,
-      addressLocality: "São Paulo",
-      addressRegion: "SP",
+      streetAddress: OFFICE_INFO.streetAddress,
+      addressLocality: OFFICE_INFO.city,
+      addressRegion: OFFICE_INFO.state,
+      postalCode: OFFICE_INFO.postalCode,
       addressCountry: "BR",
     },
     openingHoursSpecification: {
@@ -39,7 +41,7 @@ export function buildOrganizationSchema() {
       name: "Brasil",
     },
     priceRange: "$$",
-    sameAs: [],
+    sameAs: [OFFICE_INFO.instagramUrl],
   };
 }
 
@@ -114,7 +116,7 @@ export function buildArticleSchema(post: BlogPostDetail, path: string) {
       name: OFFICE_INFO.name,
       logo: {
         "@type": "ImageObject",
-        url: absoluteUrl(SEO_DEFAULTS.defaultOgImage),
+        url: absoluteUrl(BRAND.assets.logo),
       },
     },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },

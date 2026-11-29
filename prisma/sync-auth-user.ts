@@ -18,7 +18,7 @@ const VALID_ROLES: UserRole[] = [
   "CLIENT",
 ];
 
-const OFFICE_SLUG = process.env.DEFAULT_OFFICE_SLUG ?? "almeida-associados";
+const OFFICE_SLUG = process.env.DEFAULT_OFFICE_SLUG ?? "gurgel-advogados";
 
 function isValidRole(role: string): role is UserRole {
   return VALID_ROLES.includes(role as UserRole);
@@ -93,14 +93,26 @@ async function main() {
 
   const office = await prisma.office.upsert({
     where: { slug: OFFICE_SLUG },
-    update: {},
+    update: {
+      name: "Gurgel Advogados",
+      email: "contato@gurgeladvogados.com",
+      phone: "(92) 98454-0588",
+      address:
+        "R. Cássio Dantas, 12 - Petrópolis, Manaus/AM, 69067-369, Brasil",
+      city: "Manaus",
+      state: "AM",
+      zipCode: "69067-369",
+    },
     create: {
-      name: "Escritório",
+      name: "Gurgel Advogados",
       slug: OFFICE_SLUG,
-      email: "contato@escritorio.adv.br",
-      phone: "(11) 3456-7890",
-      city: "São Paulo",
-      state: "SP",
+      email: "contato@gurgeladvogados.com",
+      phone: "(92) 98454-0588",
+      address:
+        "R. Cássio Dantas, 12 - Petrópolis, Manaus/AM, 69067-369, Brasil",
+      city: "Manaus",
+      state: "AM",
+      zipCode: "69067-369",
     },
   });
 

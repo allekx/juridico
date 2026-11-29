@@ -10,19 +10,25 @@ const prisma = new PrismaClient();
 const ADMIN_EMAIL = "juridicoemail9@gmail.com";
 const ADMIN_USER_ID = "00000000-0000-4000-a000-000000000001";
 const ADMIN_PASSWORD = process.env.ADMIN_SEED_PASSWORD ?? "Admin@123";
-const OFFICE_SLUG = process.env.DEFAULT_OFFICE_SLUG ?? "almeida-associados";
+const OFFICE_SLUG = process.env.DEFAULT_OFFICE_SLUG ?? "gurgel-advogados";
+
+const OFFICE_SEED = {
+  name: "Gurgel Advogados",
+  email: "contato@gurgeladvogados.com",
+  phone: "(92) 98454-0588",
+  address: "R. Cássio Dantas, 12 - Petrópolis, Manaus/AM, 69067-369, Brasil",
+  city: "Manaus",
+  state: "AM",
+  zipCode: "69067-369",
+} as const;
 
 async function main() {
   const office = await prisma.office.upsert({
     where: { slug: OFFICE_SLUG },
-    update: {},
+    update: OFFICE_SEED,
     create: {
-      name: "Almeida & Associados",
       slug: OFFICE_SLUG,
-      email: "contato@almeidaassociados.com.br",
-      phone: "(11) 3456-7890",
-      city: "São Paulo",
-      state: "SP",
+      ...OFFICE_SEED,
     },
   });
 
