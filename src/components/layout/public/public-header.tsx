@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useId, useLayoutEffect, useState } from "react";
 import Link from "next/link";
 import { Menu, Phone, X } from "lucide-react";
 import { NAV_LINKS, OFFICE_INFO } from "@/constants/office-info";
@@ -10,7 +10,8 @@ import { PublicNavLink } from "@/components/layout/public/public-nav-link";
 import { useOverlayMenu } from "@/hooks/use-overlay-menu";
 import { cn } from "@/lib/utils";
 
-const SCROLL_COMPACT_AT = 24;
+const SCROLL_COMPACT_ON = 18;
+const SCROLL_COMPACT_OFF = 6;
 
 function MobileNavLink({
   href,
@@ -43,26 +44,19 @@ export function PublicHeader() {
 
   useOverlayMenu(mobileOpen, closeMenu);
 
-  useEffect(() => {
-    let ticking = false;
-    let last = window.scrollY > SCROLL_COMPACT_AT;
-    setCompact(last);
-
-    const apply = () => {
-      const next = window.scrollY > SCROLL_COMPACT_AT;
-      if (next !== last) {
-        last = next;
-        setCompact(next);
-      }
-      ticking = false;
-    };
+  useLayoutEffect(() => {
+    const resolveCompact = (y: number, wasCompact: boolean) =>
+      wasCompact ? y > SCROLL_COMPACT_OFF : y > SCROLL_COMPACT_ON;
 
     const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(apply);
+      setCompact((prev) => {
+        const y = window.scrollY;
+        const next = resolveCompact(y, prev);
+        return next === prev ? prev : next;
+      });
     };
 
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -70,18 +64,14 @@ export function PublicHeader() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 border-b backdrop-blur-md",
-        "transition-[background-color,border-color] duration-200 ease-out motion-reduce:transition-none",
-        compact
-          ? "border-primary/[0.08] bg-[hsl(var(--background)/0.62)]"
-          : "border-border/40 bg-[hsl(var(--background)/0.82)]"
+        "site-header-shell",
+        compact ? "site-header-shell--compact" : "site-header-shell--expanded"
       )}
     >
       <div
         className={cn(
-          "hidden h-10 overflow-hidden border-b border-border/40 md:block",
-          "transition-[height,opacity,border-color] duration-200 ease-out motion-reduce:transition-none",
-          compact && "h-0 border-transparent opacity-0"
+          "site-header-info",
+          compact ? "site-header-info--compact" : "site-header-info--expanded"
         )}
         aria-hidden={compact}
       >

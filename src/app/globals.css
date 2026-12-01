@@ -334,6 +334,57 @@
     @apply text-[0.65rem] font-semibold uppercase tracking-[0.28em] text-gold;
   }
 
+  .site-header-shell {
+    @apply sticky top-0 z-50 border-b backdrop-blur-md;
+    transition:
+      background-color 0.1s ease-out,
+      border-color 0.1s ease-out;
+  }
+
+  .site-header-shell--compact {
+    border-color: hsl(var(--primary) / 0.08);
+    background-color: hsl(var(--background) / 0.62);
+  }
+
+  .site-header-shell--expanded {
+    border-color: hsl(var(--border) / 0.4);
+    background-color: hsl(var(--background) / 0.82);
+  }
+
+  .site-header-info {
+    display: none;
+    overflow: hidden;
+    max-height: 0;
+    border-bottom-width: 1px;
+    border-color: transparent;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      max-height 0.12s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.08s linear,
+      border-color 0.12s ease-out;
+  }
+
+  @media (min-width: 768px) {
+    .site-header-info {
+      display: block;
+    }
+
+    .site-header-info--expanded {
+      max-height: 2.5rem;
+      border-color: hsl(var(--border) / 0.4);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .site-header-info--compact {
+      max-height: 0;
+      border-color: transparent;
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
   .site-hero-overline {
     @apply text-[0.65rem] font-semibold uppercase tracking-[0.28em];
     color: hsl(var(--site-dark-foreground) / 0.9);
@@ -565,6 +616,16 @@
 
     .site-hero-cta-primary::before {
       animation: none !important;
+      opacity: 0 !important;
+    }
+
+    .site-header-shell,
+    .site-header-info {
+      transition: none !important;
+    }
+
+    .site-header-info--compact {
+      max-height: 0 !important;
       opacity: 0 !important;
     }
   }
