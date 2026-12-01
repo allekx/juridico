@@ -21,7 +21,7 @@ export function PracticeAreasSection() {
             number="02"
             overline="Especialidades"
             title="Áreas de atuação"
-            description="Equipe multidisciplinar preparada para demandas complexas, com visão estratégica e foco em resultados mensuráveis."
+            description="Especialidades do Gurgel Advogados em Manaus/AM, com visão estratégica e foco em resultados mensuráveis."
           />
         </Reveal>
 

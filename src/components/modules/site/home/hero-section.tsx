@@ -122,17 +122,20 @@ export function HeroSection() {
       <div className="ds-container relative z-10 py-14 md:py-16 lg:py-16 xl:py-20">
         <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:gap-16 xl:gap-20">
           <div className="relative z-10 flex max-w-2xl flex-col gap-0 lg:gap-12 lg:pb-1 lg:pl-8 xl:max-w-[36rem] xl:pl-12">
-            <div className="relative -mt-14 pt-14 md:-mt-16 md:pt-16 lg:mt-0 lg:pt-0">
+            <div className="relative -mt-20 pt-20 md:-mt-[7.5rem] md:pt-[7.5rem] lg:mt-0 lg:pt-0">
               <HeroOrnamentalBrasao variant="mobile" />
               <div className="relative z-10 flex flex-col gap-6 pb-8 md:gap-7 md:pb-10 lg:gap-8 lg:pb-0">
                 <div className="site-hero-in site-hero-in-delay-1 flex items-center gap-4">
-                  <span className="h-px w-12 bg-gold/70" />
-                  <p className="site-label">{HERO_CONTENT.overline}</p>
+                  <span className="h-px w-12 bg-[hsl(var(--site-dark-foreground)/0.4)]" />
+                  <p className="site-hero-overline">{HERO_CONTENT.overline}</p>
                 </div>
 
                 <h1 className="site-hero-in site-hero-in-delay-2 site-editorial-title text-balance text-[hsl(var(--site-dark-foreground))] leading-[1.2] md:leading-[1.22] lg:leading-[1.28]">
                   {HERO_CONTENT.title}
                 </h1>
+                <p className="site-hero-in site-hero-in-delay-2 max-w-xl text-sm leading-[1.85] text-[hsl(var(--site-dark-foreground)/0.68)] md:text-base">
+                  {HERO_CONTENT.intro}
+                </p>
               </div>
             </div>
 
@@ -145,7 +148,7 @@ export function HeroSection() {
                 href="/triagem"
                 className={cn(
                   buttonVariants({ variant: "premium", size: "xl" }),
-                  "rounded-none px-10 uppercase tracking-[0.14em] transition-premium hover:translate-y-[-1px]"
+                  "site-hero-cta-primary rounded-none px-10 uppercase tracking-[0.14em] transition-premium hover:translate-y-[-1px]"
                 )}
               >
                 {HERO_CONTENT.ctaPrimary}
@@ -167,13 +170,6 @@ export function HeroSection() {
             <HeroImage className="site-hero-in site-hero-in-delay-5" />
             <HeroStats className="site-hero-in site-hero-in-delay-5" />
           </div>
-        </div>
-
-        <div className="site-hero-in site-hero-in-delay-5 relative z-10 mt-12 flex items-center gap-6 lg:mt-10">
-          <span className="site-scroll-hint text-[0.62rem] uppercase tracking-[0.22em] text-[hsl(var(--site-dark-foreground)/0.35)]">
-            Scroll
-          </span>
-          <span className="h-px max-w-32 flex-1 bg-gradient-to-r from-gold/50 to-transparent" />
         </div>
       </div>
     </section>

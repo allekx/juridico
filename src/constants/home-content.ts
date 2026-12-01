@@ -11,8 +11,10 @@ import { NAV_LINKS, OFFICE_INFO } from "@/constants/office-info";
 export { OFFICE_INFO, NAV_LINKS };
 
 export const HERO_CONTENT = {
-  overline: "Boutique Jurídica · Manaus",
-  title: "Advocacia de excelência para quem exige precisão e discrição",
+  overline: OFFICE_INFO.name,
+  title: "Gurgel Advogados — advocacia de excelência em Manaus",
+  intro:
+    "Escritório de advocacia em Manaus/AM. Este é o site oficial do Gurgel Advogados.",
   ctaPrimary: "Agendar consulta",
   ctaSecondary: "Especialidades",
   trustBadges: [

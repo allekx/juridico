@@ -5,21 +5,23 @@ import { Button } from "@/components/ui/button";
 import { SectionHeader } from "@/components/modules/site/home/section-header";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { HOME_BREADCRUMB, LOCAL_SEO_KEYWORDS } from "@/lib/seo/local";
 import { buildBreadcrumbSchema, buildWebPageSchema } from "@/lib/seo/json-ld";
 import { getAllPracticeAreas } from "@/lib/practice-areas";
 
 export const metadata = buildMetadata({
-  title: "Áreas de Atuação",
+  title: "Áreas de Atuação em Manaus",
   description:
-    "Conheça as áreas de atuação do escritório Gurgel Advogados. Trabalhista, Previdenciário, Família, Consumidor, Empresarial, Imobiliário, Tributário e Criminal.",
+    "Áreas de atuação do Gurgel Advogados em Manaus/AM: Trabalhista, Previdenciário, Família, Consumidor, Empresarial, Imobiliário, Tributário e Criminal.",
   path: "/areas-de-atuacao",
   keywords: [
     "áreas de atuação advocacia",
-    "advogado trabalhista",
-    "advogado empresarial",
-    "advogado criminal",
-    "advogado tributário",
-    "advogado de família",
+    "advogado trabalhista manaus",
+    "advogado empresarial manaus",
+    "advogado criminal manaus",
+    "advogado tributário manaus",
+    "advogado de família manaus",
+    ...LOCAL_SEO_KEYWORDS,
   ],
 });
 
@@ -39,7 +41,7 @@ export default function PracticeAreasPage() {
             path: "/areas-de-atuacao",
           }),
           buildBreadcrumbSchema([
-            { name: "Início", path: "/" },
+            HOME_BREADCRUMB,
             { name: "Áreas de Atuação", path: "/areas-de-atuacao" },
           ]),
         ]}

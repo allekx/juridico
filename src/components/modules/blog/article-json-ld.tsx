@@ -4,6 +4,7 @@ import {
   buildBreadcrumbSchema,
 } from "@/lib/seo/json-ld";
 import type { BlogPostDetail } from "@/types/blog";
+import { HOME_BREADCRUMB } from "@/lib/seo/local";
 
 interface ArticleJsonLdProps {
   post: BlogPostDetail;
@@ -13,7 +14,7 @@ interface ArticleJsonLdProps {
 export function ArticleJsonLd({ post, slug }: ArticleJsonLdProps) {
   const path = `/blog/${slug}`;
   const breadcrumbs = [
-    { name: "Início", path: "/" },
+    HOME_BREADCRUMB,
     { name: "Blog", path: "/blog" },
   ];
 

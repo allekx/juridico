@@ -19,6 +19,7 @@ const STATIC_ROUTES: Array<{
   { path: "/areas-de-atuacao", priority: 0.9, changeFrequency: "monthly" },
   { path: "/blog", priority: 0.85, changeFrequency: "daily" },
   { path: "/triagem", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/consulta", priority: 0.65, changeFrequency: "monthly" },
   { path: "/privacidade", priority: 0.3, changeFrequency: "yearly" },
   { path: "/termos", priority: 0.3, changeFrequency: "yearly" },
   { path: "/lgpd/exclusao-dados", priority: 0.4, changeFrequency: "yearly" },

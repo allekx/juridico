@@ -207,7 +207,7 @@ export const PRACTICE_AREAS_DATA: Record<PracticeAreaSlug, PracticeAreaDetail> =
     shortTitle: "Família",
     icon: Users,
     metaDescription:
-      "Advogados de Família em São Paulo. Divórcio, guarda, pensão alimentícia, inventário, união estável e mediação familiar.",
+      "Advogados de Família em Manaus/AM. Divórcio, guarda, pensão alimentícia, inventário, união estável e mediação familiar.",
     banner: {
       overline: "Área de Atuação",
       title: "Direito de Família e Sucessões",

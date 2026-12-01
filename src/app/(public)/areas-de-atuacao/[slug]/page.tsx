@@ -4,6 +4,11 @@ import { PracticeAreaTemplate } from "@/components/modules/site/practice-area";
 import { PracticeAreaSchema } from "@/components/seo/practice-area-schema";
 import { buildMetadata } from "@/lib/seo/metadata";
 import {
+  localMetaDescription,
+  practiceAreaKeywords,
+  practiceAreaPageTitle,
+} from "@/lib/seo/local";
+import {
   getAllPracticeAreaSlugs,
   getPracticeAreaBySlug,
   isValidPracticeAreaSlug,
@@ -29,15 +34,10 @@ export async function generateMetadata({
   const area = getPracticeAreaBySlug(slug)!;
 
   return buildMetadata({
-    title: area.title,
-    description: area.metaDescription,
+    title: practiceAreaPageTitle(area.title),
+    description: localMetaDescription(area.metaDescription),
     path: `/areas-de-atuacao/${slug}`,
-    keywords: [
-      area.shortTitle,
-      `advogado ${area.shortTitle.toLowerCase()}`,
-      "advocacia são paulo",
-      "consulta jurídica",
-    ],
+    keywords: practiceAreaKeywords(area.shortTitle),
   });
 }
 

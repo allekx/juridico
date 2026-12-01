@@ -1,6 +1,7 @@
-import { OFFICE_INFO } from "@/constants/home-content";
+import { OFFICE_INFO, TEAM_MEMBERS } from "@/constants/home-content";
 import { SEO_DEFAULTS } from "@/constants/seo";
 import { BRAND } from "@/constants/brand";
+import { getAllPracticeAreas } from "@/lib/practice-areas";
 import type { BlogPostDetail } from "@/types/blog";
 import type { PracticeAreaDetail } from "@/types/practice-area";
 import { absoluteUrl } from "@/lib/seo/site-url";
@@ -10,17 +11,89 @@ export interface BreadcrumbItem {
   path: string;
 }
 
+export function organizationId() {
+  return absoluteUrl("/#organization");
+}
+
+export function websiteId() {
+  return absoluteUrl("/#website");
+}
+
+export function logoId() {
+  return absoluteUrl("/#logo");
+}
+
+function e164Phone() {
+  return `+${OFFICE_INFO.whatsapp}`;
+}
+
+function buildAreaServed() {
+  return [
+    {
+      "@type": "City",
+      name: OFFICE_INFO.city,
+      containedInPlace: {
+        "@type": "State",
+        name: "Amazonas",
+        containedInPlace: {
+          "@type": "Country",
+          name: "Brasil",
+        },
+      },
+    },
+    { "@type": "Country", name: "Brasil" },
+  ];
+}
+
+function personId(name: string) {
+  const slug = name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return absoluteUrl(`/#${slug}`);
+}
+
+export function buildPersonSchema(member: (typeof TEAM_MEMBERS)[number]) {
+  return {
+    "@type": "Person",
+    "@id": personId(member.name),
+    name: member.name,
+    jobTitle: member.role,
+    description: member.specialty,
+    worksFor: { "@id": organizationId() },
+    hasCredential: {
+      "@type": "EducationalOccupationalCredential",
+      credentialCategory: "OAB",
+      recognizedBy: {
+        "@type": "Organization",
+        name: "Ordem dos Advogados do Brasil — Seccional Amazonas",
+      },
+      identifier: member.oab,
+    },
+  };
+}
+
 export function buildOrganizationSchema() {
+  const practiceAreas = getAllPracticeAreas();
+
   return {
     "@context": "https://schema.org",
-    "@type": "LegalService",
-    "@id": absoluteUrl("/#organization"),
+    "@type": ["LegalService", "Organization"],
+    "@id": organizationId(),
     name: OFFICE_INFO.name,
+    legalName: OFFICE_INFO.name,
     description: SEO_DEFAULTS.defaultDescription,
     url: absoluteUrl("/"),
-    logo: absoluteUrl(BRAND.assets.logo),
-    image: absoluteUrl(SEO_DEFAULTS.defaultOgImage),
-    telephone: OFFICE_INFO.phone,
+    logo: {
+      "@type": "ImageObject",
+      "@id": logoId(),
+      url: absoluteUrl(BRAND.assets.logo),
+      caption: OFFICE_INFO.name,
+    },
+    image: { "@id": logoId() },
+    telephone: e164Phone(),
     email: OFFICE_INFO.email,
     address: {
       "@type": "PostalAddress",
@@ -36,11 +109,17 @@ export function buildOrganizationSchema() {
       opens: "09:00",
       closes: "18:00",
     },
-    areaServed: {
-      "@type": "Country",
-      name: "Brasil",
+    contactPoint: {
+      "@type": "ContactPoint",
+      telephone: e164Phone(),
+      email: OFFICE_INFO.email,
+      contactType: "customer service",
+      availableLanguage: ["Portuguese"],
+      areaServed: "BR",
     },
-    priceRange: "$$",
+    areaServed: buildAreaServed(),
+    knowsAbout: practiceAreas.map((area) => area.title),
+    employee: TEAM_MEMBERS.map(buildPersonSchema),
     sameAs: [OFFICE_INFO.instagramUrl],
   };
 }
@@ -49,11 +128,11 @@ export function buildWebSiteSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "@id": absoluteUrl("/#website"),
+    "@id": websiteId(),
     name: OFFICE_INFO.name,
     url: absoluteUrl("/"),
     description: SEO_DEFAULTS.defaultDescription,
-    publisher: { "@id": absoluteUrl("/#organization") },
+    publisher: { "@id": organizationId() },
     inLanguage: SEO_DEFAULTS.language,
     potentialAction: {
       "@type": "SearchAction",
@@ -104,21 +183,16 @@ export function buildArticleSchema(post: BlogPostDetail, path: string) {
     "@type": "BlogPosting",
     headline: post.title,
     description: post.metaDescription || post.excerpt,
-    image: post.coverImageUrl ? [post.coverImageUrl] : [absoluteUrl(SEO_DEFAULTS.defaultOgImage)],
+    image: post.coverImageUrl
+      ? [post.coverImageUrl]
+      : [absoluteUrl(SEO_DEFAULTS.defaultOgImage)],
     datePublished: post.publishedAt?.toISOString(),
     dateModified: post.updatedAt.toISOString(),
     author: {
       "@type": "Person",
       name: post.author.name,
     },
-    publisher: {
-      "@type": "Organization",
-      name: OFFICE_INFO.name,
-      logo: {
-        "@type": "ImageObject",
-        url: absoluteUrl(BRAND.assets.logo),
-      },
-    },
+    publisher: { "@id": organizationId() },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     url,
     keywords: post.tags.map((tag) => tag.name).join(", "),
@@ -136,7 +210,7 @@ export function buildBlogSchema(posts: { title: string; slug: string }[]) {
     description:
       "Artigos, análises e orientações jurídicas sobre direito trabalhista, empresarial, família e mais.",
     url: absoluteUrl("/blog"),
-    publisher: { "@id": absoluteUrl("/#organization") },
+    publisher: { "@id": organizationId() },
     inLanguage: SEO_DEFAULTS.language,
     blogPost: posts.slice(0, 10).map((post) => ({
       "@type": "BlogPosting",
@@ -156,11 +230,8 @@ export function buildPracticeAreaSchema(area: PracticeAreaDetail) {
     name: area.title,
     description: area.metaDescription,
     url: absoluteUrl(path),
-    provider: { "@id": absoluteUrl("/#organization") },
-    areaServed: {
-      "@type": "Country",
-      name: "Brasil",
-    },
+    provider: { "@id": organizationId() },
+    areaServed: buildAreaServed(),
     serviceType: area.shortTitle,
     offers: {
       "@type": "Offer",
@@ -181,13 +252,20 @@ export function buildWebPageSchema(options: {
   description: string;
   path: string;
 }) {
+  const url = absoluteUrl(options.path);
+  const isHome = options.path === "/";
+
   return {
     "@context": "https://schema.org",
     "@type": "WebPage",
+    "@id": isHome ? absoluteUrl("/#webpage") : `${url}#webpage`,
     name: options.title,
     description: options.description,
-    url: absoluteUrl(options.path),
-    isPartOf: { "@id": absoluteUrl("/#website") },
+    url,
+    isPartOf: { "@id": websiteId() },
+    about: { "@id": organizationId() },
+    primaryImageOfPage: { "@id": logoId() },
     inLanguage: SEO_DEFAULTS.language,
+    publisher: { "@id": organizationId() },
   };
 }

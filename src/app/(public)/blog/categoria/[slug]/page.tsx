@@ -7,6 +7,7 @@ import { SectionHeader } from "@/components/modules/site/home/section-header";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbSchema } from "@/lib/seo/json-ld";
+import { HOME_BREADCRUMB } from "@/lib/seo/local";
 import {
   getPublishedPosts,
   getPublishedCategories,
@@ -59,7 +60,7 @@ export default async function CategoryPage({
     <>
       <JsonLd
         data={buildBreadcrumbSchema([
-          { name: "Início", path: "/" },
+          HOME_BREADCRUMB,
           { name: "Blog", path: "/blog" },
           { name: category.name, path: `/blog/categoria/${slug}` },
         ])}

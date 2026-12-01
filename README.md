@@ -16,7 +16,7 @@ Plataforma completa para escritórios de advocacia: site institucional, triagem 
 - [Autenticação](#autenticação)
 - [CRM vs Kanban](#crm-vs-kanban)
 - [Performance](#performance)
-- [Identidade visual](#identidade-visual)
+- [Identidade visual](#identidade-visual) (cabeçalho, rodapé, hero, contato)
 - [Deploy (Vercel)](#deploy-vercel)
 - [Próximos passos](#próximos-passos)
 - [Problemas conhecidos](#problemas-conhecidos)
@@ -217,7 +217,7 @@ Escritório: **Gurgel Advogados**.
 
 | Cor | Hex | Papel |
 |-----|-----|--------|
-| Regal Blue | `#082E6C` | Autoridade, confiança e segurança. Cor principal: cabeçalho, sidebar, botões e textos. |
+| Regal Blue | `#082E6C` | Autoridade, confiança e segurança. Cor principal: hero, rodapé, sidebar e textos. |
 | Light Coral | `#E97377` | Humanidade, expressão e proximidade. Acento: destaques, links e estados ativos. |
 | Crema | `#FBF7F4` | Clareza, equilíbrio e sofisticação. Fundo das páginas. |
 
@@ -225,13 +225,61 @@ Os arquivos originais ficam em `assets/imagens/`. O site usa as cópias em `publ
 
 | Arquivo | Uso |
 |---------|-----|
-| `logo-gurgel.png` | Logo principal (nome + brasão) no cabeçalho, no rodapé e no SEO |
+| `logo-gurgel.png` | Logo azul (nome + brasão): cabeçalho e SEO; no rodapé, versão crema via classe `brand-logo-crema` (`OfficeLogo onDark`) |
 | `logotipo-gurgel.png` | Logotipo tipográfico, sem o brasão |
 | `brasao.png` | Símbolo: favicon, sidebar, login e demais marcas reduzidas |
-| `public/images/hero-consulta-juridica.png` | Hero da home (cópia de `assets/imagens/Consulta Jurídica em Escritório Elegante.png`) |
-| `brasao-ornamental-coral.png` | Detalhe de identidade (filigrana coral) no fundo do hero |
+| `public/images/hero-consulta-juridica.png` | Foto da consulta no hero da home |
+| `brasao-ornamental-coral.png` | Filigrana coral do hero (arte na metade direita do PNG, 1536×1024) |
 
-As logos usam as cores originais dos PNG. O **menu/cabeçalho** do site é branco para contraste com a logo; o rodapé permanece em Regal Blue. Tokens em `src/app/globals.css` e `src/constants/brand.ts`.
+Tokens em `src/app/globals.css` e `src/constants/brand.ts`.
+
+### Cabeçalho público
+
+Implementação em `src/components/layout/public/public-header.tsx` e `office-logo.tsx`.
+
+| Comportamento | Detalhe |
+|---------------|---------|
+| Faixa superior (desktop) | Horário e telefone (`OFFICE_INFO`); **some ao rolar** (~24px), transição ~200ms |
+| Fundo sticky | Crema **translúcido** com `backdrop-blur` (mais transparente após o scroll) |
+| Logo | Azul original, tamanho maior (`prominence="header"`: até ~64px no desktop, ~56px no mobile) |
+| Navegação | Links institucionais; botão **Consulta** (triagem e andamento) |
+| Site público | Link **Entrar** não aparece no menu |
+
+### Rodapé
+
+Fundo **Regal Blue** (`site-dark`). Logo com `OfficeLogo onDark` (tratamento crema para contraste). Revisar copy institucional residual (ex. texto “boutique” no bloco de apresentação).
+
+### Home — Hero
+
+Implementação em `src/components/modules/site/home/hero-section.tsx`. Copy do overline em `HERO_CONTENT` (`src/constants/home-content.ts`): **Gurgel Advogados** (`OFFICE_INFO.name`).
+
+| Elemento | Desktop (`lg+`) | Celular |
+|----------|-----------------|---------|
+| Overline | Nome do escritório em crema, brilho suave (`site-hero-overline`) | Igual |
+| Brasão ornamental | Coluna esquerda, espelhado, encostado na borda da tela, opacidade 0,30, atrás do texto | Do menu até o topo da foto: o topo do desenho encosta no menu e a ponta final encosta no topo da imagem (opacidade 0,55) |
+| Foto | Coluna direita | Abaixo do título |
+| Métricas | Abaixo da foto, tipografia menor, com contagem crescente (`CountUp`) | Abaixo da foto, mesmo efeito |
+| CTA principal | **Agendar consulta** com halo e reflexo discretos (`site-hero-cta-primary`) | Igual |
+| Luz | Clarão crema no canto superior direito, preenchimento azul e vinheta | O mesmo tratamento, mais contido |
+| Altura | Acompanha o conteúdo; a section termina com o brasão | Acompanha título, foto e métricas |
+
+Sem indicador “Scroll” no rodapé do hero. A faixa de métricas separada foi removida da home (`src/app/(public)/page.tsx`); os números vêm de `STATS` em `home-content.ts`.
+
+### Home — Contato (seção 06)
+
+`src/components/modules/site/home/contact-section.tsx`: fundo escuro com **formulário em painel crema** (contraste legível para labels, select e LGPD). Bloco lateral com canais oficiais.
+
+### SEO local e de marca
+
+| Item | Onde |
+|------|------|
+| Title da home (absoluto) | `Gurgel Advogados \| Escritório de Advocacia em Manaus` |
+| Helpers | `src/lib/seo/local.ts` (`LOCAL_SEO_KEYWORDS`, `HOME_BREADCRUMB`) |
+| Schema | `LegalService` + `Organization` com `@id`, pessoas da equipe, `knowsAbout` das áreas (`src/lib/seo/json-ld.ts`) |
+| Canonical | URL absoluta via `getSiteUrl()` (`HTTPS` fora de localhost) |
+| Sitemap | Inclui `/consulta` (`src/lib/seo/sitemap-data.ts`) |
+
+Prioridade orgânica: **«Gurgel Advogados»** (marca + domínio + Google Business) e **«advogados manaus»** (conteúdo, áreas, blog).
 
 **Contato oficial** (fonte: `src/constants/office-info.ts`):
 
@@ -272,9 +320,16 @@ Itens sugeridos para continuar o desenvolvimento:
 - [ ] Invalidar cache de notificações ao marcar como lida
 - [ ] Monitoramento de performance em produção (Vercel Analytics / logs Supabase)
 - [x] Identidade visual Gurgel Advogados (Regal Blue, Light Coral, Crema, brasão e logo)
+- [x] Home: hero com foto, brasão ornamental, luz de estúdio e métricas sob a imagem
+- [x] Home: overline da marca, CTA com destaque elegante, formulário de contato legível (painel crema)
+- [x] Cabeçalho: logo maior, faixa de horário recolhida no scroll, fundo translúcido
+- [x] Rodapé: logo em tom crema sobre Regal Blue
 - [x] Dados reais do escritório (contato, Manaus, Instagram, slug `gurgel-advogados`)
 - [x] Equipe real (Luciana, Rafaela e Gabriel — OAB/AM)
-- [ ] Revisar copy institucional restante (depoimentos, KPIs e textos de demonstração no seed)
+- [x] SEO de marca: title absoluto, H1/intro institucionais, JSON-LD com equipe e `@id`, breadcrumbs com o nome do escritório
+- [ ] Google Search Console + Google Business Profile (off-page; fora do código)
+- [ ] Logo crema em arquivo dedicado (`public/brand/`) — hoje o rodapé usa filtro CSS `brand-logo-crema`
+- [ ] Revisar copy institucional restante (depoimentos, KPIs, textos de demonstração no seed e rodapé)
 
 ---
 
@@ -301,7 +356,8 @@ src/
 │   └── (portal)/          # Portal do cliente
 ├── actions/               # Server Actions
 ├── components/
-│   ├── layout/            # Header, sidebar, shell
+│   ├── layout/public/     # Header, footer, logo (comportamento no scroll)
+│   ├── layout/            # Sidebar, shell dashboard
 │   └── modules/           # CRM, kanban, financeiro, triage, blog…
 ├── lib/
 │   ├── auth/              # Sessão, guards, permissões

@@ -15,10 +15,11 @@ export function PublicFooter() {
       <div className="ds-container py-16 md:py-20">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4 lg:gap-16">
           <div className="lg:col-span-1">
-            <OfficeLogo />
+            <OfficeLogo onDark />
             <p className="mt-6 max-w-xs text-sm leading-[1.85] text-[hsl(var(--site-dark-foreground)/0.55)]">
-              Boutique jurídica com atuação estratégica em demandas complexas,
-              combinando rigor técnico e atendimento reservado.
+              {OFFICE_INFO.name}, escritório de advocacia em {OFFICE_INFO.city}/
+              {OFFICE_INFO.state}. Atuação estratégica em demandas complexas,
+              com rigor técnico e atendimento reservado.
             </p>
           </div>
 

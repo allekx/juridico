@@ -141,10 +141,10 @@ export function ContactSection() {
           <Reveal variant="fade-right" delay={180} className="lg:col-span-3">
           <Card
             variant="elevated"
-            className="rounded-none border-white/[0.08] bg-[hsl(var(--site-dark))] shadow-none"
+            className="relative overflow-hidden rounded-none border-white/[0.14] bg-[hsl(var(--site-dark-foreground))] text-foreground shadow-[0_28px_72px_-32px_hsl(217_86%_6%/0.65)] before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-gold/45 before:to-transparent"
           >
             <CardContent className="p-8 md:p-10">
-              <form action={formAction} className="space-y-5">
+              <form action={formAction} className="site-contact-form space-y-5">
                 {state?.error && (
                   <div
                     className="rounded-md border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
@@ -198,10 +198,10 @@ export function ContactSection() {
                     name="area"
                     required
                     disabled={isPending}
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background transition-colors hover:border-muted-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground ring-offset-background transition-colors hover:border-primary/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>option]:bg-background [&>option]:text-foreground"
                     defaultValue=""
                   >
-                    <option value="" disabled>
+                    <option value="" disabled className="text-muted-foreground">
                       Selecione uma área
                     </option>
                     {PRACTICE_AREA_SLUGS.map((slug) => (
@@ -232,6 +232,7 @@ export function ContactSection() {
                   name="consent"
                   disabled={isPending}
                   showMarketing
+                  className="border-primary/12 bg-primary/[0.04]"
                 />
 
                 <Button

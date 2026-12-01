@@ -5,6 +5,7 @@ import {
   buildPracticeAreaSchema,
 } from "@/lib/seo/json-ld";
 import type { PracticeAreaDetail } from "@/types/practice-area";
+import { HOME_BREADCRUMB } from "@/lib/seo/local";
 
 interface PracticeAreaSchemaProps {
   area: PracticeAreaDetail;
@@ -12,7 +13,7 @@ interface PracticeAreaSchemaProps {
 
 export function PracticeAreaSchema({ area }: PracticeAreaSchemaProps) {
   const breadcrumbs = buildBreadcrumbSchema([
-    { name: "Início", path: "/" },
+    HOME_BREADCRUMB,
     { name: "Áreas de Atuação", path: "/areas-de-atuacao" },
     { name: area.title, path: `/areas-de-atuacao/${area.slug}` },
   ]);

@@ -4,6 +4,7 @@ import { TriageWizardSkeleton } from "@/components/modules/triage/triage-wizard-
 import { Overline, Display, Lead } from "@/components/ui/typography";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { HOME_BREADCRUMB, LOCAL_SEO_KEYWORDS } from "@/lib/seo/local";
 import { buildBreadcrumbSchema, buildWebPageSchema } from "@/lib/seo/json-ld";
 import type { PracticeAreaSlug } from "@/constants/practice-areas";
 import type { TriageLawyerOption } from "@/types/triage";
@@ -19,13 +20,13 @@ const TriageWizard = dynamic(
 export const metadata = buildMetadata({
   title: "Triagem Jurídica Online",
   description:
-    "Faça sua triagem jurídica online gratuita. Responda perguntas, envie documentos e receba orientação de um advogado especialista em Manaus.",
+    "Triagem jurídica online do Gurgel Advogados em Manaus. Responda perguntas, envie documentos e receba orientação de um advogado do escritório.",
   path: "/triagem",
   keywords: [
     "triagem jurídica",
     "consulta advogado online",
     "orientação jurídica gratuita",
-    "advogado são paulo",
+    ...LOCAL_SEO_KEYWORDS,
   ],
 });
 
@@ -50,7 +51,7 @@ export default async function TriagePage() {
             path: "/triagem",
           }),
           buildBreadcrumbSchema([
-            { name: "Início", path: "/" },
+            HOME_BREADCRUMB,
             { name: "Triagem Jurídica", path: "/triagem" },
           ]),
         ]}

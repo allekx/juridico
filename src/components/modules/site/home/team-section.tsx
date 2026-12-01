@@ -13,7 +13,7 @@ export function TeamSection() {
             number="03"
             overline="Corpo jurídico"
             title="Advogados especialistas"
-            description="Equipe do escritório inscrita na OAB/AM, com atendimento próximo e atuação em Manaus e em todo o Brasil, inclusive por videoconferência."
+            description="Equipe do Gurgel Advogados inscrita na OAB/AM, com atendimento em Manaus e em todo o Brasil, inclusive por videoconferência."
           />
         </Reveal>
 

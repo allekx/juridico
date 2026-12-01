@@ -1,12 +1,15 @@
-import type { Metadata } from "next";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { CaseStatusLookupForm } from "@/components/modules/portal/case-status-lookup-form";
+import { buildMetadata } from "@/lib/seo/metadata";
+import { LOCAL_SEO_KEYWORDS } from "@/lib/seo/local";
 
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: "Consulta de andamento",
   description:
-    "Consulte a etapa atual do seu processo com CPF ou CNPJ e o número informado pelo escritório.",
-};
+    "Consulta de andamento processual do Gurgel Advogados em Manaus/AM. Informe CPF ou CNPJ e o número do caso, sem login.",
+  path: "/consulta",
+  keywords: ["consulta processual", "andamento processo", ...LOCAL_SEO_KEYWORDS],
+});
 
 export const revalidate = 3600;
 

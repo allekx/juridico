@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SEO_DEFAULTS } from "@/constants/seo";
 import { BRAND } from "@/constants/brand";
-import { absoluteUrl } from "@/lib/seo/site-url";
+import { absoluteUrl, getSiteUrl } from "@/lib/seo/site-url";
 
 export interface BuildMetadataOptions {
   title: string;
@@ -15,6 +15,8 @@ export interface BuildMetadataOptions {
   authors?: string[];
   keywords?: string[];
   noIndex?: boolean;
+  /** Evita o template `%s | Gurgel Advogados` (use na home). */
+  absoluteTitle?: boolean;
 }
 
 function resolveImages(
@@ -46,17 +48,21 @@ export function buildMetadata(options: BuildMetadataOptions): Metadata {
     authors,
     keywords,
     noIndex = false,
+    absoluteTitle = false,
   } = options;
 
   const canonical = path.startsWith("/") ? path : `/${path}`;
   const url = absoluteUrl(canonical);
   const images = resolveImages(image, imageAlt ?? title);
+  const resolvedTitle = absoluteTitle
+    ? { absolute: title }
+    : title;
 
   return {
-    title,
+    title: resolvedTitle,
     description,
     keywords,
-    alternates: { canonical },
+    alternates: { canonical: url },
     openGraph: {
       title,
       description,
@@ -94,9 +100,7 @@ export function buildMetadata(options: BuildMetadataOptions): Metadata {
 
 export function buildRootMetadata(): Metadata {
   return {
-    metadataBase: new URL(
-      process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
-    ),
+    metadataBase: new URL(getSiteUrl()),
     title: {
       default: SEO_DEFAULTS.defaultTitle,
       template: `%s | ${SEO_DEFAULTS.siteName}`,
