@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
-import { getSiteUrl } from "@/lib/seo/site-url";
+import { OFFICIAL_SITE_URL } from "@/lib/seo/site-url";
 
 export default function robots(): MetadataRoute.Robots {
-  const base = getSiteUrl();
+  const base = OFFICIAL_SITE_URL;
 
   return {
     rules: [

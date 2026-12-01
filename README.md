@@ -101,7 +101,7 @@ Acesse `http://localhost:3000` (ou a porta exibida no terminal).
 
 | Variável | Obrigatória | Descrição |
 |----------|-------------|-----------|
-| `NEXT_PUBLIC_APP_URL` | Sim | URL base da aplicação |
+| `NEXT_PUBLIC_APP_URL` | Sim | URL pública. Local: `http://localhost:3000`. Produção: `https://gurgeladvogados.com` (não usar `*.vercel.app`) |
 | `DEFAULT_OFFICE_SLUG` | Sim | Slug do escritório (`gurgel-advogados`) |
 | `NEXT_PUBLIC_SUPABASE_URL` | Sim | URL do projeto Supabase |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Sim | Chave pública (ou `NEXT_PUBLIC_SUPABASE_ANON_KEY`) |
