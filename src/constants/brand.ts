@@ -27,5 +27,7 @@ export const BRAND = {
     heroConsulta: "/images/hero-consulta-juridica.png",
     /** Detalhe ornamental (coral) — hero e fundos editoriais. */
     brasaoOrnamentalCoral: "/brand/brasao-ornamental-coral.png",
+    /** Banner curvo oficial (azul + coral + brasão) — página /bio. */
+    bannerCurvo: "/brand/banner-curvo-azul-brasao.png",
   },
 } as const;

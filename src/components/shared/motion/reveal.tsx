@@ -110,17 +110,36 @@ interface StaggerGroupProps {
   children: ReactNode;
   className?: string;
   stagger?: number;
+  immediate?: boolean;
+  /** Atraso antes do stagger (só com `immediate`). */
+  delay?: number;
 }
 
 export function StaggerGroup({
   children,
   className,
   stagger = 90,
+  immediate = false,
+  delay = 0,
 }: StaggerGroupProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(immediate && delay === 0);
 
   useEffect(() => {
+    if (immediate) {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setVisible(true);
+        return;
+      }
+
+      if (delay > 0) {
+        const timer = window.setTimeout(() => setVisible(true), delay);
+        return () => window.clearTimeout(timer);
+      }
+
+      return;
+    }
+
     const element = ref.current;
     if (!element) return;
 
@@ -141,7 +160,7 @@ export function StaggerGroup({
 
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [immediate, delay]);
 
   return (
     <StaggerContext.Provider value={true}>

@@ -19,6 +19,7 @@ export const PUBLIC_ROUTES = [
   "/termos",
   "/lgpd/exclusao-dados",
   "/consulta",
+  "/bio",
 ];
 
 export const PUBLIC_ROUTE_PREFIXES = ["/areas-de-atuacao/", "/blog/"];

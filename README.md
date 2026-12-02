@@ -16,7 +16,7 @@ Plataforma completa para escritórios de advocacia: site institucional, triagem 
 - [Autenticação](#autenticação)
 - [CRM vs Kanban](#crm-vs-kanban)
 - [Performance](#performance)
-- [Identidade visual](#identidade-visual) (cabeçalho, rodapé, hero, contato)
+- [Identidade visual](#identidade-visual) (cabeçalho, rodapé, hero, contato, `/bio`)
 - [Deploy (Vercel)](#deploy-vercel)
 - [Próximos passos](#próximos-passos)
 - [Problemas conhecidos](#problemas-conhecidos)
@@ -27,7 +27,7 @@ Plataforma completa para escritórios de advocacia: site institucional, triagem 
 
 | Área | Rotas | Descrição |
 |------|-------|-----------|
-| **Site público** | `/`, `/areas-de-atuacao`, `/triagem`, `/blog`, `/consulta` | Homepage premium, triagem jurídica, blog, consulta de andamento |
+| **Site público** | `/`, `/areas-de-atuacao`, `/triagem`, `/blog`, `/consulta`, `/bio` | Homepage premium, triagem jurídica, blog, consulta de andamento, **link na bio** (redes sociais) |
 | **Dashboard** | `/dashboard` | KPIs, indicadores e atalhos |
 | **CRM** | `/dashboard/crm/*` | Leads, clientes, casos, histórico, funil comercial |
 | **Kanban Jurídico** | `/dashboard/kanban` | Fluxo operacional dos processos (triagem → protocolado → arquivado) |
@@ -229,6 +229,8 @@ Os arquivos originais ficam em `assets/imagens/`. O site usa as cópias em `publ
 | `logo-gurgel.png` | Logo azul (nome + brasão): cabeçalho e SEO; no rodapé, versão crema via classe `brand-logo-crema` (`OfficeLogo onDark`) |
 | `logotipo-gurgel.png` | Logotipo tipográfico, sem o brasão |
 | `brasao.png` | Símbolo: favicon, sidebar, login e demais marcas reduzidas |
+| `banner-curvo-azul-brasao.png` | Banner curvo oficial (azul + coral + brasão) — topo da página `/bio` |
+| `favicon-48.png`, `favicon-192.png`, `favicon-512.png` | Ícones crema + brasão (aba do navegador, PWA/manifest) |
 | `public/images/hero-consulta-juridica.png` | Foto da consulta no hero da home |
 | `brasao-ornamental-coral.png` | Filigrana coral do hero (arte na metade direita do PNG, 1536×1024) |
 
@@ -270,6 +272,25 @@ Sem indicador “Scroll” no rodapé do hero. A faixa de métricas separada foi
 
 `src/components/modules/site/home/contact-section.tsx`: fundo escuro com **formulário em painel crema** (contraste legível para labels, select e LGPD). Bloco lateral com canais oficiais.
 
+### Link na Bio (`/bio`)
+
+Página dedicada a bio do Instagram e afins: **sem** cabeçalho/rodapé do site nem barra de cookies (`src/app/(bio)/`).
+
+| Item | Detalhe |
+|------|---------|
+| Rota | `/bio` — título SEO `Gurgel Advogados \| Links Oficiais` |
+| Dados | `src/constants/bio.ts` (cards WhatsApp, site, mapa, agenda; copy e redes) |
+| UI | `bio-link-page.tsx` → `bio-link-experience.tsx` (splash + conteúdo), `bio-link-motion.tsx` (entradas) |
+| Layout mobile | Uma coluna, ~27,5rem; **sem scroll vertical** em viewports comuns (390×844, 360×800) |
+
+**Sequência de abertura** (respeita `prefers-reduced-motion: reduce` — pula animações e abre direto):
+
+1. **Splash** — fundo crema, brasão + logotipo centralizados; preload do banner e das logos (mín. ~620ms).
+2. **Posicionamento** — a mesma logo sobe (FLIP) até o lugar do cabeçalho; o banner azul entra com fade; o fundo do splash some.
+3. **Conteúdo** — banner, brasão e logotipo ficam estáticos; tagline, cards, redes e domínio surgem com `Reveal` / `StaggerGroup` (`src/components/shared/motion/reveal.tsx`).
+
+Estilos em `globals.css` (bloco “Link na bio”). Banner e logos também em `BRAND.assets` (`src/constants/brand.ts`).
+
 ### SEO local e de marca
 
 | Item | Onde |
@@ -278,7 +299,8 @@ Sem indicador “Scroll” no rodapé do hero. A faixa de métricas separada foi
 | Helpers | `src/lib/seo/local.ts` (`LOCAL_SEO_KEYWORDS`, `HOME_BREADCRUMB`) |
 | Schema | `LegalService` + `Organization` com `@id`, pessoas da equipe, `knowsAbout` das áreas (`src/lib/seo/json-ld.ts`) |
 | Canonical e Open Graph | `getSiteUrl()` em `src/lib/seo/site-url.ts`. Localhost permanece; host `*.vercel.app` é ignorado. Em produção, o fallback é `https://gurgeladvogados.com` |
-| Sitemap e robots | Sempre `OFFICIAL_SITE_URL` (`src/app/sitemap.ts`, `src/app/robots.ts`). O XML é gerado em `/sitemap.xml` (não há arquivo estático em `public/`). Inclui `/consulta` (`src/lib/seo/sitemap-data.ts`) |
+| Sitemap e robots | Sempre `OFFICIAL_SITE_URL` (`src/app/sitemap.ts`, `src/app/robots.ts`). O XML é gerado em `/sitemap.xml` (não há arquivo estático em `public/`). Rotas estáticas em `src/lib/seo/sitemap-data.ts` (inclui `/consulta` e `/bio`) |
+| Favicon / manifest | Metadados em `src/app/layout.tsx` e `manifest` do Next; ícones em `public/brand/` (evita título “Vercel” na aba em produção) |
 | Search Console / GBP | Conta e perfil configurados. Depois de cada deploy, conferir se `https://gurgeladvogados.com/sitemap.xml` lista só esse domínio |
 
 Prioridade orgânica: **«Gurgel Advogados»** (marca + domínio + Google Business) e **«advogados manaus»** (conteúdo, áreas, blog). Sem reviews falsas no JSON-LD: depoimentos e KPIs da home ainda são demonstração.
@@ -307,6 +329,7 @@ Prioridade orgânica: **«Gurgel Advogados»** (marca + domínio + Google Busine
    ```
 
 5. Supabase Auth → adicionar URL de produção em Redirect URLs
+6. `vercel.json`: redirect **301** de `juridico-chi.vercel.app` → `https://www.gurgeladvogados.com` (não usar o host `*.vercel.app` como URL canônica)
 
 ---
 
@@ -331,6 +354,8 @@ Itens sugeridos para continuar o desenvolvimento:
 - [x] SEO de marca: title absoluto, H1/intro institucionais, JSON-LD com equipe e `@id`, breadcrumbs com o nome do escritório
 - [x] Sitemap e `robots.txt` fixos em `https://gurgeladvogados.com` (não herdam `*.vercel.app`)
 - [x] Google Search Console e Google Business Profile configurados
+- [x] Página `/bio` (link na bio): banner oficial, cards oficiais, splash com logo, transição FLIP e animação de conteúdo
+- [x] Redirect do domínio legado `juridico-chi.vercel.app` para o site oficial (`vercel.json`)
 - [ ] Logo crema em arquivo dedicado (`public/brand/`) — hoje o rodapé usa filtro CSS `brand-logo-crema`
 - [ ] Revisar copy institucional restante (depoimentos e KPIs de demonstração; seed)
 
@@ -347,6 +372,7 @@ Itens sugeridos para continuar o desenvolvimento:
 | Build ignora erros TS | `typescript.ignoreBuildErrors: true` em `next.config.ts` — `npm run typecheck` ainda falha em pontos antigos do dashboard |
 | `next lint` abre assistente | Não há config do ESLint no projeto; não usar `next lint` como validação até existir config |
 | Sitemap com `*.vercel.app` | Código já força o domínio oficial. Se o Search Console ainda mostrar o host da Vercel, o deploy dessa alteração ainda não está no ar |
+| Splash da `/bio` não aparece ou logo não sobe | Hard refresh; conferir se `prefers-reduced-motion` está ativo no SO/navegador; assets em `public/brand/` (banner + logos) |
 
 ---
 
@@ -356,6 +382,7 @@ Itens sugeridos para continuar o desenvolvimento:
 src/
 ├── app/
 │   ├── (public)/          # Site institucional
+│   ├── (bio)/             # Link na bio (/bio) — layout isolado
 │   ├── (auth)/            # Login, recuperar senha
 │   ├── (dashboard)/       # Painel interno
 │   └── (portal)/          # Portal do cliente
@@ -363,14 +390,14 @@ src/
 ├── components/
 │   ├── layout/public/     # Header, footer, logo (comportamento no scroll)
 │   ├── layout/            # Sidebar, shell dashboard
-│   └── modules/           # CRM, kanban, financeiro, triage, blog…
+│   └── modules/           # CRM, kanban, financeiro, triage, blog, site/bio…
 ├── lib/
 │   ├── auth/              # Sessão, guards, permissões
 │   ├── crm/               # Queries, cache tags
 │   ├── kanban/            # Board jurídico
 │   ├── prisma/            # Cliente Prisma + retry
 │   └── supabase/          # Client, middleware, admin
-└── constants/             # Roles, kanban, office-info, SEO
+└── constants/             # Roles, kanban, office-info, brand, bio, SEO
 prisma/
 ├── schema.prisma
 ├── seed.ts
