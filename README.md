@@ -122,6 +122,7 @@ Acesse `http://localhost:3000` (ou a porta exibida no terminal).
 | `npm run dev:clean` | Limpa `.next` e inicia dev (use se houver erros 404/500 estranhos) |
 | `npm run build` | Build de produção |
 | `npm run start` | Servidor de produção |
+| `npm run typecheck` | `tsc --noEmit` (há erros antigos fora do site público; o build da Vercel ainda ignora TypeScript) |
 | `npm run db:push` | Sincroniza schema Prisma → PostgreSQL |
 | `npm run db:seed` | Seed completo de demonstração |
 | `npm run db:seed:admin` | Cria/atualiza admin padrão |
@@ -239,15 +240,15 @@ Implementação em `src/components/layout/public/public-header.tsx` e `office-lo
 
 | Comportamento | Detalhe |
 |---------------|---------|
-| Faixa superior (desktop) | Horário e telefone (`OFFICE_INFO`); **some ao rolar** (~24px), transição ~200ms |
-| Fundo sticky | Crema **translúcido** com `backdrop-blur` (mais transparente após o scroll) |
+| Faixa superior (desktop, `md+`) | Horário e telefone (`OFFICE_INFO`); some ao passar de 18px e volta abaixo de 6px (`SCROLL_COMPACT_ON` / `SCROLL_COMPACT_OFF`). Recolhimento por `max-height` (~120ms), classes `site-header-info--expanded` / `--compact` |
+| Fundo sticky | Crema **translúcido** com `backdrop-blur` (mais transparente no estado compacto) |
 | Logo | Azul original, tamanho maior (`prominence="header"`: até ~64px no desktop, ~56px no mobile) |
 | Navegação | Links institucionais; botão **Consulta** (triagem e andamento) |
 | Site público | Link **Entrar** não aparece no menu |
 
 ### Rodapé
 
-Fundo **Regal Blue** (`site-dark`). Logo com `OfficeLogo onDark` (tratamento crema para contraste). Revisar copy institucional residual (ex. texto “boutique” no bloco de apresentação).
+Fundo **Regal Blue** (`site-dark`). Logo com `OfficeLogo onDark` (tratamento crema para contraste). Copy: nome do escritório, Manaus/AM e atuação estratégica.
 
 ### Home — Hero
 
@@ -276,10 +277,11 @@ Sem indicador “Scroll” no rodapé do hero. A faixa de métricas separada foi
 | Title da home (absoluto) | `Gurgel Advogados \| Escritório de Advocacia em Manaus` |
 | Helpers | `src/lib/seo/local.ts` (`LOCAL_SEO_KEYWORDS`, `HOME_BREADCRUMB`) |
 | Schema | `LegalService` + `Organization` com `@id`, pessoas da equipe, `knowsAbout` das áreas (`src/lib/seo/json-ld.ts`) |
-| Canonical | URL absoluta via `getSiteUrl()` (`HTTPS` fora de localhost) |
-| Sitemap | Inclui `/consulta` (`src/lib/seo/sitemap-data.ts`) |
+| Canonical e Open Graph | `getSiteUrl()` em `src/lib/seo/site-url.ts`. Localhost permanece; host `*.vercel.app` é ignorado. Em produção, o fallback é `https://gurgeladvogados.com` |
+| Sitemap e robots | Sempre `OFFICIAL_SITE_URL` (`src/app/sitemap.ts`, `src/app/robots.ts`). O XML é gerado em `/sitemap.xml` (não há arquivo estático em `public/`). Inclui `/consulta` (`src/lib/seo/sitemap-data.ts`) |
+| Search Console / GBP | Conta e perfil configurados. Depois de cada deploy, conferir se `https://gurgeladvogados.com/sitemap.xml` lista só esse domínio |
 
-Prioridade orgânica: **«Gurgel Advogados»** (marca + domínio + Google Business) e **«advogados manaus»** (conteúdo, áreas, blog).
+Prioridade orgânica: **«Gurgel Advogados»** (marca + domínio + Google Business) e **«advogados manaus»** (conteúdo, áreas, blog). Sem reviews falsas no JSON-LD: depoimentos e KPIs da home ainda são demonstração.
 
 **Contato oficial** (fonte: `src/constants/office-info.ts`):
 
@@ -322,14 +324,15 @@ Itens sugeridos para continuar o desenvolvimento:
 - [x] Identidade visual Gurgel Advogados (Regal Blue, Light Coral, Crema, brasão e logo)
 - [x] Home: hero com foto, brasão ornamental, luz de estúdio e métricas sob a imagem
 - [x] Home: overline da marca, CTA com destaque elegante, formulário de contato legível (painel crema)
-- [x] Cabeçalho: logo maior, faixa de horário recolhida no scroll, fundo translúcido
-- [x] Rodapé: logo em tom crema sobre Regal Blue
+- [x] Cabeçalho: logo maior, faixa de horário recolhida no scroll (~120ms), fundo translúcido
+- [x] Rodapé: logo em tom crema sobre Regal Blue; copy sem “boutique”
 - [x] Dados reais do escritório (contato, Manaus, Instagram, slug `gurgel-advogados`)
 - [x] Equipe real (Luciana, Rafaela e Gabriel — OAB/AM)
 - [x] SEO de marca: title absoluto, H1/intro institucionais, JSON-LD com equipe e `@id`, breadcrumbs com o nome do escritório
-- [ ] Google Search Console + Google Business Profile (off-page; fora do código)
+- [x] Sitemap e `robots.txt` fixos em `https://gurgeladvogados.com` (não herdam `*.vercel.app`)
+- [x] Google Search Console e Google Business Profile configurados
 - [ ] Logo crema em arquivo dedicado (`public/brand/`) — hoje o rodapé usa filtro CSS `brand-logo-crema`
-- [ ] Revisar copy institucional restante (depoimentos, KPIs, textos de demonstração no seed e rodapé)
+- [ ] Revisar copy institucional restante (depoimentos e KPIs de demonstração; seed)
 
 ---
 
@@ -341,7 +344,9 @@ Itens sugeridos para continuar o desenvolvimento:
 | Lentidão extrema no localhost | `npm run dev:clean`; verificar `DATABASE_URL` com pooler |
 | `ConnectionReset` no Prisma | Conexão Supabase instável; retry já implementado; confirmar pooler |
 | Primeira visita lenta | Compilação on-demand do Next.js em dev — normal |
-| Build ignora erros TS | `typescript.ignoreBuildErrors: true` em `next.config.ts` — corrigir gradualmente |
+| Build ignora erros TS | `typescript.ignoreBuildErrors: true` em `next.config.ts` — `npm run typecheck` ainda falha em pontos antigos do dashboard |
+| `next lint` abre assistente | Não há config do ESLint no projeto; não usar `next lint` como validação até existir config |
+| Sitemap com `*.vercel.app` | Código já força o domínio oficial. Se o Search Console ainda mostrar o host da Vercel, o deploy dessa alteração ainda não está no ar |
 
 ---
 

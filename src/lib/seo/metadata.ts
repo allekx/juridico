@@ -99,8 +99,13 @@ export function buildMetadata(options: BuildMetadataOptions): Metadata {
 }
 
 export function buildRootMetadata(): Metadata {
+  const icon48 = absoluteUrl(BRAND.assets.favicon48);
+  const icon192 = absoluteUrl(BRAND.assets.favicon192);
+  const icon512 = absoluteUrl(BRAND.assets.favicon512);
+
   return {
     metadataBase: new URL(getSiteUrl()),
+    applicationName: SEO_DEFAULTS.siteName,
     title: {
       default: SEO_DEFAULTS.defaultTitle,
       template: `%s | ${SEO_DEFAULTS.siteName}`,
@@ -111,8 +116,13 @@ export function buildRootMetadata(): Metadata {
     creator: SEO_DEFAULTS.siteName,
     publisher: SEO_DEFAULTS.siteName,
     icons: {
-      icon: BRAND.assets.symbol,
-      apple: BRAND.assets.symbol,
+      icon: [
+        { url: icon48, sizes: "48x48", type: "image/png" },
+        { url: icon192, sizes: "192x192", type: "image/png" },
+        { url: icon512, sizes: "512x512", type: "image/png" },
+      ],
+      apple: [{ url: absoluteUrl("/apple-icon.png"), sizes: "180x180", type: "image/png" }],
+      shortcut: icon48,
     },
     formatDetection: {
       email: false,

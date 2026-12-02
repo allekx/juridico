@@ -1,5 +1,6 @@
 /** Domínio oficial indexável — sitemap, canonical e Open Graph. */
-export const OFFICIAL_SITE_URL = "https://gurgeladvogados.com";
+/** Host canônico após redirect do domínio raiz → www na Vercel. */
+export const OFFICIAL_SITE_URL = "https://www.gurgeladvogados.com";
 
 const LOCAL_FALLBACK = "http://localhost:3000";
 
@@ -26,6 +27,20 @@ function isLocalHost(hostname: string) {
 
 function isEphemeralVercelHost(hostname: string) {
   return hostname.endsWith(".vercel.app");
+}
+
+const OFFICIAL_HOST_APEX = "gurgeladvogados.com";
+
+/** Alinha canonical ao host servido pela Vercel (www). */
+function preferCanonicalOfficialHost(url: string) {
+  const hostname = hostnameOf(url);
+  if (hostname === OFFICIAL_HOST_APEX) {
+    return url.replace(
+      `https://${OFFICIAL_HOST_APEX}`,
+      OFFICIAL_SITE_URL.replace(/\/$/, "")
+    );
+  }
+  return url;
 }
 
 function normalizePublicUrl(raw: string) {
@@ -55,7 +70,7 @@ export function getSiteUrl(): string {
     }
 
     if (!isEphemeralVercelHost(hostname)) {
-      return normalized;
+      return preferCanonicalOfficialHost(normalized);
     }
   }
 

@@ -130,9 +130,11 @@ export function buildWebSiteSchema() {
     "@type": "WebSite",
     "@id": websiteId(),
     name: OFFICE_INFO.name,
+    alternateName: ["Gurgel Advogados Manaus", "gurgeladvogados.com"],
     url: absoluteUrl("/"),
     description: SEO_DEFAULTS.defaultDescription,
     publisher: { "@id": organizationId() },
+    image: { "@id": logoId() },
     inLanguage: SEO_DEFAULTS.language,
     potentialAction: {
       "@type": "SearchAction",

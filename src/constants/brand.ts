@@ -17,8 +17,12 @@ export const BRAND = {
     logo: "/brand/logo-gurgel.png",
     /** Wordmark sem o brasão. */
     wordmark: "/brand/logotipo-gurgel.png",
-    /** Símbolo e marca reduzida: favicon, sidebar, login. */
+    /** Símbolo e marca reduzida: sidebar, login. */
     symbol: "/brand/brasao.png",
+    /** Favicons quadrados (crema + brasão) para aba do navegador e Google. */
+    favicon48: "/brand/favicon-48.png",
+    favicon192: "/brand/favicon-192.png",
+    favicon512: "/brand/favicon-512.png",
     /** Hero — consulta no escritório (home). */
     heroConsulta: "/images/hero-consulta-juridica.png",
     /** Detalhe ornamental (coral) — hero e fundos editoriais. */
