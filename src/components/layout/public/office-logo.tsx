@@ -24,7 +24,7 @@ export function OfficeLogo({
     <Link
       href="/"
       prefetch={false}
-      aria-label={`${OFFICE_INFO.name} — página inicial`}
+      aria-label={`${OFFICE_INFO.name}, página inicial`}
       className={cn(
         "group inline-flex items-center transition-opacity hover:opacity-90",
         className

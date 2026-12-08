@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { getAllPracticeAreas } from "@/lib/practice-areas";
+import { PRIMARY_PRACTICE_AREA_SLUG } from "@/constants/practice-areas";
+import { getHomeFeaturedPracticeAreas } from "@/lib/practice-areas";
 import { SectionHeader } from "./section-header";
 import { Reveal, StaggerGroup, StaggerItem, CountUp } from "@/components/shared/motion";
 import { cn } from "@/lib/utils";
 
 export function PracticeAreasSection() {
-  const areas = getAllPracticeAreas();
+  const areas = getHomeFeaturedPracticeAreas();
 
   return (
     <section
@@ -21,29 +22,49 @@ export function PracticeAreasSection() {
             number="02"
             overline="Especialidades"
             title="Áreas de atuação"
-            description="Especialidades do Gurgel Advogados em Manaus/AM, com visão estratégica e foco em resultados mensuráveis."
+            description="Direito Previdenciário como carro-chefe, com atuação estratégica também em Família, Criminal e Trabalhista, em Manaus/AM e em todo o Brasil."
           />
         </Reveal>
 
-        <StaggerGroup className="grid gap-px bg-white/[0.06] sm:grid-cols-2 lg:grid-cols-4">
+        <StaggerGroup className="grid gap-px bg-white/[0.06] sm:grid-cols-2">
           {areas.map((area, index) => {
             const Icon = area.icon;
+            const isPrimary = area.slug === PRIMARY_PRACTICE_AREA_SLUG;
+
             return (
               <StaggerItem key={area.slug} index={index}>
                 <Link
                   href={`/areas-de-atuacao/${area.slug}`}
-                  className="group flex min-h-[15rem] flex-col bg-[hsl(var(--site-dark))] p-8 transition-premium hover:bg-white/[0.03]"
+                  className={cn(
+                    "group flex min-h-[15rem] flex-col bg-[hsl(var(--site-dark))] p-8 transition-premium hover:bg-white/[0.03]",
+                    isPrimary &&
+                      "min-h-[16.5rem] ring-1 ring-inset ring-gold/30 bg-white/[0.035] sm:col-span-2 lg:min-h-[15.5rem]"
+                  )}
                 >
-                  <CountUp
-                    value={String(index + 1).padStart(2, "0")}
-                    padLength={2}
-                    className="font-mono text-xs tracking-[0.2em] text-gold/50"
-                  />
+                  {isPrimary ? (
+                    <span className="font-mono text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-gold">
+                      Carro-chefe
+                    </span>
+                  ) : (
+                    <CountUp
+                      value={String(index).padStart(2, "0")}
+                      padLength={2}
+                      className="font-mono text-xs tracking-[0.2em] text-gold/50"
+                    />
+                  )}
                   <Icon
-                    className="mt-8 h-5 w-5 text-gold/80 transition-premium group-hover:scale-110 group-hover:text-gold"
+                    className={cn(
+                      "mt-8 h-5 w-5 text-gold/80 transition-premium group-hover:scale-110 group-hover:text-gold",
+                      isPrimary && "mt-6 h-6 w-6"
+                    )}
                     strokeWidth={1.25}
                   />
-                  <h3 className="mt-6 font-display text-xl font-medium text-[hsl(var(--site-dark-foreground))]">
+                  <h3
+                    className={cn(
+                      "mt-6 font-display text-xl font-medium text-[hsl(var(--site-dark-foreground))]",
+                      isPrimary && "text-2xl"
+                    )}
+                  >
                     {area.shortTitle}
                   </h3>
                   <p className="mt-3 line-clamp-3 flex-1 text-sm leading-[1.75] text-[hsl(var(--site-dark-foreground)/0.5)]">

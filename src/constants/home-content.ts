@@ -5,18 +5,16 @@ import {
   Handshake,
   type LucideIcon,
 } from "lucide-react";
-import { getPracticeAreaSummaries } from "@/lib/practice-areas";
+import { getHomeFeaturedPracticeAreaSummaries } from "@/lib/practice-areas";
 import { NAV_LINKS, OFFICE_INFO } from "@/constants/office-info";
 
 export { OFFICE_INFO, NAV_LINKS };
 
 export const HERO_CONTENT = {
-  overline: OFFICE_INFO.name,
-  title: "Gurgel Advogados — advocacia de excelência em Manaus",
+  title: "A força da palavra a serviço do Direito.",
   intro:
-    "Escritório de advocacia em Manaus/AM. Este é o site oficial do Gurgel Advogados.",
+    "Com sede em Manaus, a Gurgel Advogados une conhecimento jurídico, precisão na argumentação e firmeza na defesa dos interesses de seus clientes, com ética, responsabilidade e compromisso.",
   ctaPrimary: "Agendar consulta",
-  ctaSecondary: "Especialidades",
   trustBadges: [
     "Atendimento confidencial",
     "Resposta em 24h",
@@ -57,7 +55,7 @@ export const DIFFERENTIALS: Differential[] = [
   },
 ];
 
-export const PRACTICE_AREAS = getPracticeAreaSummaries();
+export const PRACTICE_AREAS = getHomeFeaturedPracticeAreaSummaries();
 
 export interface TeamMember {
   name: string;

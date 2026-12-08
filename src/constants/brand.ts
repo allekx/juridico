@@ -25,7 +25,9 @@ export const BRAND = {
     favicon512: "/brand/favicon-512.png",
     /** Hero — consulta no escritório (home). */
     heroConsulta: "/images/hero-consulta-juridica.png",
-    /** Detalhe ornamental (coral) — hero e fundos editoriais. */
+    /** Grafismo oficial azul (300ppi, pasta DRIVE GURGEL ADV / GRAFISMO). */
+    grafismoAzul: "/brand/gurgeladv-grafismo-azul.png",
+    /** Legado — ornamental coral (substituído pelo grafismo azul no hero). */
     brasaoOrnamentalCoral: "/brand/brasao-ornamental-coral.png",
     /** Banner curvo oficial (azul + coral + brasão) — página /bio. */
     bannerCurvo: "/brand/banner-curvo-azul-brasao.png",

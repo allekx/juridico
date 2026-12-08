@@ -12,7 +12,7 @@ import { getAllPracticeAreas } from "@/lib/practice-areas";
 export const metadata = buildMetadata({
   title: "Áreas de Atuação em Manaus",
   description:
-    "Áreas de atuação do Gurgel Advogados em Manaus/AM: Trabalhista, Previdenciário, Família, Consumidor, Empresarial, Imobiliário, Tributário e Criminal.",
+    "Áreas de atuação do Gurgel Advogados em Manaus/AM, com foco em Direito Previdenciário, Família, Criminal e Trabalhista. Também atuamos em Consumidor, Empresarial, Imobiliário e Tributário.",
   path: "/areas-de-atuacao",
   keywords: [
     "áreas de atuação advocacia",
@@ -51,7 +51,7 @@ export default function PracticeAreasPage() {
           <SectionHeader
             overline="Especialidades"
             title="Áreas de atuação"
-            description="Equipe multidisciplinar com expertise em oito áreas do direito, preparada para demandas simples e complexas."
+            description="Carro-chefe em Direito Previdenciário, com equipe multidisciplinar em Família, Criminal, Trabalhista e demais especialidades, para demandas simples e complexas."
             align="center"
           />
         </div>

@@ -2,73 +2,49 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { CountUp } from "@/components/shared/motion";
 import { BRAND } from "@/constants/brand";
-import { HERO_CONTENT, STATS } from "@/constants/home-content";
+import { HERO_CONTENT } from "@/constants/home-content";
 import { cn } from "@/lib/utils";
 
 const HERO_IMAGE_ALT =
-  "Advogada conduzindo consulta jurídica presencial em escritório elegante — Gurgel Advogados";
+  "Advogada conduzindo consulta jurídica presencial em escritório elegante, Gurgel Advogados";
 
 /**
- * Mobile: do menu até o topo da foto — topo e ponta do brasão encostam nessas bordas.
- * Desktop: coluna esquerda espelhada.
+ * Grafismo oficial GURGELadv — AZUL (300ppi), atrás do texto no hero.
  */
 function HeroOrnamentalBrasao({ variant }: { variant: "mobile" | "desktop" }) {
-  if (variant === "mobile") {
-    return (
-      <div
-        className="pointer-events-none absolute inset-y-0 -right-4 z-0 aspect-[3/2] w-auto sm:-right-6 lg:hidden"
-        aria-hidden
-      >
-        <Image
-          src={BRAND.assets.brasaoOrnamentalCoral}
-          alt=""
-          fill
-          sizes="100vw"
-          className="object-fill opacity-[0.55] mix-blend-lighten"
-        />
-      </div>
-    );
-  }
+  const isMobile = variant === "mobile";
 
   return (
     <div
-      className="pointer-events-none absolute bottom-0 left-0 top-0 z-[2] hidden aspect-[3/2] h-full max-h-full w-auto lg:block"
+      className={cn(
+        "site-hero-grafismo",
+        isMobile
+          ? "site-hero-grafismo--mobile lg:hidden"
+          : "site-hero-grafismo--desktop hidden lg:block"
+      )}
       aria-hidden
     >
-      <Image
-        src={BRAND.assets.brasaoOrnamentalCoral}
-        alt=""
-        fill
-        sizes="80vh"
-        className="-scale-x-100 object-cover object-left-bottom opacity-[0.30] mix-blend-lighten"
-      />
+      <div
+        className={cn(
+          "absolute inset-0",
+          !isMobile && "site-hero-grafismo__mirror"
+        )}
+      >
+        <Image
+          src={BRAND.assets.grafismoAzul}
+          alt=""
+          fill
+          priority
+          sizes={
+            isMobile
+              ? "(max-width: 1023px) 80vw, 0px"
+              : "(min-width: 1024px) 56vw, 0px"
+          }
+          className="site-hero-grafismo__img"
+        />
+      </div>
     </div>
-  );
-}
-
-/** Métricas discretas — alinhadas sob a foto do hero. */
-function HeroStats({ className }: { className?: string }) {
-  return (
-    <ul
-      className={cn(
-        "grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/[0.08] pt-5 sm:grid-cols-4 sm:gap-x-4",
-        className
-      )}
-    >
-      {STATS.map((stat) => (
-        <li key={stat.label} className="min-w-0">
-          <CountUp
-            value={stat.value}
-            className="font-display text-xl font-medium tracking-tight text-gold/75 md:text-[1.35rem]"
-          />
-          <p className="mt-1.5 text-[0.58rem] uppercase leading-snug tracking-[0.16em] text-[hsl(var(--site-dark-foreground)/0.38)]">
-            {stat.label}
-          </p>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -93,7 +69,13 @@ function HeroImage({ className }: { className?: string }) {
         className="pointer-events-none absolute -left-3 top-0 h-full w-full border border-gold/30 lg:-top-3"
         aria-hidden
       />
-      <div className="relative aspect-[16/10] overflow-hidden bg-primary/20 shadow-premium">
+      <div
+        className={cn(
+          "relative aspect-[16/10] w-full overflow-hidden bg-primary/20 shadow-premium",
+          "lg:max-h-[min(42vh,25.5rem)]",
+          "xl:max-h-[min(44vh,27rem)]"
+        )}
+      >
         <Image
           src={BRAND.assets.heroConsulta}
           alt={HERO_IMAGE_ALT}
@@ -101,7 +83,7 @@ function HeroImage({ className }: { className?: string }) {
           height={941}
           priority
           className="h-full w-full object-cover object-[center_35%]"
-          sizes="(max-width: 1024px) 100vw, (max-width: 1280px) 45vw, 560px"
+          sizes="(max-width: 1023px) 100vw, (max-width: 1280px) 46vw, 600px"
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[hsl(var(--site-dark))] via-transparent to-transparent opacity-50" />
       </div>
@@ -117,20 +99,15 @@ export function HeroSection() {
       <div className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-full max-w-[min(92%,52rem)] bg-gradient-to-r from-[hsl(var(--site-dark))] via-[hsl(var(--site-dark)/0.92)] to-transparent sm:max-w-[min(88%,48rem)] lg:hidden" />
       <div className="pointer-events-none absolute inset-y-0 right-0 z-[1] hidden w-[22%] bg-gradient-to-l from-[hsl(217_86%_10%/0.45)] to-transparent lg:block" />
       <HeroOrnamentalBrasao variant="desktop" />
+      <HeroOrnamentalBrasao variant="mobile" />
       <div className="pointer-events-none absolute bottom-0 left-0 top-0 z-[3] w-px bg-gradient-to-b from-transparent via-gold/30 to-transparent" />
 
       <div className="ds-container relative z-10 py-14 md:py-16 lg:py-16 xl:py-20">
-        <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:gap-16 xl:gap-20">
+        <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:gap-14 xl:gap-16">
           <div className="relative z-10 flex max-w-2xl flex-col gap-0 lg:gap-12 lg:pb-1 lg:pl-8 xl:max-w-[36rem] xl:pl-12">
             <div className="relative -mt-20 pt-20 md:-mt-[7.5rem] md:pt-[7.5rem] lg:mt-0 lg:pt-0">
-              <HeroOrnamentalBrasao variant="mobile" />
               <div className="relative z-10 flex flex-col gap-6 pb-8 md:gap-7 md:pb-10 lg:gap-8 lg:pb-0">
-                <div className="site-hero-in site-hero-in-delay-1 flex items-center gap-4">
-                  <span className="h-px w-12 bg-[hsl(var(--site-dark-foreground)/0.4)]" />
-                  <p className="site-hero-overline">{HERO_CONTENT.overline}</p>
-                </div>
-
-                <h1 className="site-hero-in site-hero-in-delay-2 site-editorial-title text-balance text-[hsl(var(--site-dark-foreground))] leading-[1.2] md:leading-[1.22] lg:leading-[1.28]">
+                <h1 className="site-hero-in site-hero-in-delay-1 site-editorial-title text-balance text-[hsl(var(--site-dark-foreground))] leading-[1.2] md:leading-[1.22] lg:leading-[1.28]">
                   {HERO_CONTENT.title}
                 </h1>
                 <p className="site-hero-in site-hero-in-delay-2 max-w-xl text-sm leading-[1.85] text-[hsl(var(--site-dark-foreground)/0.68)] md:text-base">
@@ -141,9 +118,7 @@ export function HeroSection() {
 
             <HeroImage className="site-hero-in site-hero-in-delay-3 relative z-10 lg:hidden" />
 
-            <HeroStats className="site-hero-in site-hero-in-delay-4 mt-8 lg:hidden" />
-
-            <div className="site-hero-in site-hero-in-delay-4 mt-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-5 lg:mt-0">
+            <div className="site-hero-in site-hero-in-delay-4 mt-8 lg:mt-0">
               <Link
                 href="/triagem"
                 className={cn(
@@ -154,21 +129,11 @@ export function HeroSection() {
                 {HERO_CONTENT.ctaPrimary}
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link
-                href="#areas"
-                className={cn(
-                  buttonVariants({ variant: "outline", size: "xl" }),
-                  "rounded-none border-white/15 bg-transparent px-10 uppercase tracking-[0.14em] text-[hsl(var(--site-dark-foreground))] transition-premium hover:bg-white/5 hover:text-[hsl(var(--site-dark-foreground))]"
-                )}
-              >
-                {HERO_CONTENT.ctaSecondary}
-              </Link>
             </div>
           </div>
 
-          <div className="relative z-10 hidden flex-col gap-6 lg:flex">
-            <HeroImage className="site-hero-in site-hero-in-delay-5" />
-            <HeroStats className="site-hero-in site-hero-in-delay-5" />
+          <div className="relative z-10 hidden w-full min-w-0 lg:block">
+            <HeroImage className="site-hero-in site-hero-in-delay-5 w-full" />
           </div>
         </div>
       </div>

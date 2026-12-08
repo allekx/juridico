@@ -12,17 +12,27 @@ import {
 import type { PracticeAreaDetail } from "@/types/practice-area";
 
 export const PRACTICE_AREA_SLUGS = [
-  "trabalhista",
   "previdenciario",
   "familia",
+  "criminal",
+  "trabalhista",
   "consumidor",
   "empresarial",
   "imobiliario",
   "tributario",
-  "criminal",
 ] as const;
 
 export type PracticeAreaSlug = (typeof PRACTICE_AREA_SLUGS)[number];
+
+/** Destaque na home — previdenciário é o carro-chefe. */
+export const PRIMARY_PRACTICE_AREA_SLUG = "previdenciario" as const satisfies PracticeAreaSlug;
+
+export const HOME_FEATURED_PRACTICE_AREA_SLUGS = [
+  "previdenciario",
+  "familia",
+  "criminal",
+  "trabalhista",
+] as const satisfies readonly PracticeAreaSlug[];
 
 const sharedBenefits = {
   consultoria: {

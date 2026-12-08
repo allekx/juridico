@@ -335,54 +335,81 @@
   }
 
   .site-header-shell {
-    @apply sticky top-0 z-50 border-b backdrop-blur-md;
+    @apply sticky top-0 z-50 h-20 border-b backdrop-blur-md;
     transition:
-      background-color 0.1s ease-out,
-      border-color 0.1s ease-out;
+      background-color 0.2s ease-out,
+      border-color 0.2s ease-out;
+  }
+
+  .site-header-info {
+    @apply absolute bottom-full left-0 right-0 hidden border-b border-border/40 backdrop-blur-md md:block;
+    background-color: hsl(var(--background) / 0.82);
+    transition:
+      opacity 0.2s ease-out,
+      transform 0.2s ease-out;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .site-header-info--hidden {
+    opacity: 0;
+    transform: translateY(0.25rem);
+    pointer-events: none;
   }
 
   .site-header-shell--compact {
     border-color: hsl(var(--primary) / 0.08);
-    background-color: hsl(var(--background) / 0.62);
+    background-color: hsl(var(--background) / 0.72);
   }
 
-  .site-header-shell--expanded {
+  .site-header-shell--rest {
     border-color: hsl(var(--border) / 0.4);
     background-color: hsl(var(--background) / 0.82);
   }
 
-  .site-header-info {
-    display: none;
-    overflow: hidden;
-    max-height: 0;
-    border-bottom-width: 1px;
-    border-color: transparent;
-    opacity: 0;
+  .site-hero-grafismo {
     pointer-events: none;
-    transition:
-      max-height 0.12s cubic-bezier(0.4, 0, 0.2, 1),
-      opacity 0.08s linear,
-      border-color 0.12s ease-out;
+    position: absolute;
+    z-index: 4;
   }
 
-  @media (min-width: 768px) {
-    .site-header-info {
-      display: block;
-    }
+  /**
+   * Grafismo AZUL (traços em fundo preto no PNG).
+   * Screen “remove” o preto no hero escuro; brilho deixa o traço legível.
+   */
+  .site-hero-grafismo__img {
+    opacity: 0.92;
+    mix-blend-mode: screen;
+    filter: brightness(1.45) contrast(1.05);
+  }
 
-    .site-header-info--expanded {
-      max-height: 2.5rem;
-      border-color: hsl(var(--border) / 0.4);
-      opacity: 1;
-      pointer-events: auto;
-    }
+  .site-hero-grafismo--desktop {
+    top: 0;
+    bottom: 0;
+    left: clamp(-3rem, -7.5vw, -1.25rem);
+    width: min(56vw, 42rem);
+  }
 
-    .site-header-info--compact {
-      max-height: 0;
-      border-color: transparent;
-      opacity: 0;
-      pointer-events: none;
-    }
+  .site-hero-grafismo__mirror {
+    transform: scaleX(-1);
+  }
+
+  .site-hero-grafismo--desktop .site-hero-grafismo__img {
+    object-fit: contain;
+    /* Com o espelho, right bottom vira canto inferior esquerdo na tela. */
+    object-position: right bottom;
+  }
+
+  .site-hero-grafismo--mobile {
+    top: 3.5rem;
+    bottom: 0;
+    right: -1rem;
+    width: min(88vw, 26rem);
+  }
+
+  .site-hero-grafismo--mobile .site-hero-grafismo__img {
+    object-fit: contain;
+    object-position: right top;
   }
 
   .site-hero-overline {
@@ -624,8 +651,7 @@
       transition: none !important;
     }
 
-    .site-header-info--compact {
-      max-height: 0 !important;
+    .site-header-info--hidden {
       opacity: 0 !important;
     }
   }

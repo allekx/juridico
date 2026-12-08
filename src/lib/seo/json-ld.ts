@@ -68,7 +68,7 @@ export function buildPersonSchema(member: (typeof TEAM_MEMBERS)[number]) {
       credentialCategory: "OAB",
       recognizedBy: {
         "@type": "Organization",
-        name: "Ordem dos Advogados do Brasil — Seccional Amazonas",
+        name: "Ordem dos Advogados do Brasil, Seccional Amazonas",
       },
       identifier: member.oab,
     },
