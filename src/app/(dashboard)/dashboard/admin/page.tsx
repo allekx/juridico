@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Shield, Settings, ScrollText } from "lucide-react";
+import { Shield, Settings, ScrollText, Users } from "lucide-react";
 import { ADMIN_ROLES } from "@/constants/roles";
 import { withRole } from "@/lib/auth/guards";
 import { PageHeader } from "@/components/ui/typography";
@@ -11,6 +11,13 @@ export const metadata: Metadata = {
 };
 
 const ADMIN_LINKS = [
+  {
+    href: "/dashboard/admin/usuarios",
+    title: "Usuários",
+    description:
+      "Criar logins da equipe (Supabase Auth + perfil no escritório) e ver contas ativas",
+    icon: Users,
+  },
   {
     href: "/dashboard/admin/auditoria",
     title: "Auditoria",

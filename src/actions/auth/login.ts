@@ -153,7 +153,29 @@ export async function loginAction(
     }
 
     if (!dbUser) {
+      const inactiveUser = await prisma.user.findFirst({
+        where: {
+          deletedAt: null,
+          isActive: false,
+          OR: [
+            { email: email.toLowerCase() },
+            ...(authUser?.id ? [{ id: authUser.id }] : []),
+          ],
+        },
+        select: { id: true },
+      });
+
       await safeSignOut(supabase);
+
+      if (inactiveUser) {
+        void logLoginFailed(email, "Conta desativada", "dashboard");
+        return {
+          success: false,
+          error:
+            "Esta conta está desativada. Solicite reativação a um administrador do escritório.",
+        };
+      }
+
       void logLoginFailed(email, "Usuário não cadastrado", "dashboard");
       return {
         success: false,

@@ -27,7 +27,7 @@ Plataforma completa para escritórios de advocacia: site institucional, triagem 
 
 | Área | Rotas | Descrição |
 |------|-------|-----------|
-| **Site público** | `/`, `/areas-de-atuacao`, `/triagem`, `/blog`, `/consulta`, `/bio` | Homepage premium, triagem jurídica, blog, consulta de andamento, **link na bio** (redes sociais) |
+| **Site público** | `/`, `/areas-de-atuacao`, `/triagem`, `/blog`, `/consulta`, `/bio` | Home institucional (hero + 4 áreas em destaque), 8 landings de áreas, triagem, blog, consulta de andamento, **link na bio** |
 | **Dashboard** | `/dashboard` | KPIs, indicadores e atalhos |
 | **CRM** | `/dashboard/crm/*` | Leads, clientes, casos, histórico, funil comercial |
 | **Kanban Jurídico** | `/dashboard/kanban` | Fluxo operacional dos processos (triagem → protocolado → arquivado) |
@@ -129,9 +129,13 @@ Acesse `http://localhost:3000` (ou a porta exibida no terminal).
 | `npm run db:sync-user` | Vincula usuário Supabase → banco Prisma |
 | `npm run db:studio` | Prisma Studio |
 
-### Sincronizar usuário criado no Supabase
+### Criar usuário pela administração (recomendado)
 
-Criar usuário só no painel Supabase **não basta** — é preciso registro na tabela `users` do Prisma:
+Com perfil **Administrador**, acesse **Dashboard → Administração → Usuários** (`/dashboard/admin/usuarios`). O formulário cria o login no Supabase Auth e o registro em `users` no mesmo passo; na lista é possível **redefinir senha** e **desativar/reativar** acessos (requer `SUPABASE_SERVICE_ROLE_KEY` no servidor).
+
+### Sincronizar usuário criado só no Supabase
+
+Criar usuário só no painel Supabase **não basta**: é preciso registro na tabela `users` do Prisma:
 
 ```bash
 npm run db:sync-user -- email@exemplo.com ADMIN
@@ -149,8 +153,8 @@ npm run db:sync-user -- email@exemplo.com ADMIN
 
 Fluxo em duas camadas:
 
-1. **Supabase Auth** — login/senha, sessão JWT
-2. **Prisma (`users`)** — perfil, role, escritório, permissões
+1. **Supabase Auth:** login/senha, sessão JWT
+2. **Prisma (`users`):** perfil, role, escritório, permissões
 
 O login em `/login` exige conta nos **dois** sistemas. Se autenticar no Supabase mas não existir no Prisma, a mensagem orienta rodar `db:sync-user`.
 
@@ -162,7 +166,7 @@ Metadados JWT (`app_metadata.role`, `app_metadata.office_id`) são sincronizados
 
 ## CRM vs Kanban
 
-Dois funis distintos — **não são duplicatas**:
+Dois funis distintos (**não são duplicatas**):
 
 | | Funil de Leads | Kanban Jurídico |
 |---|----------------|-----------------|
@@ -229,21 +233,25 @@ Os arquivos originais ficam em `assets/imagens/`. O site usa as cópias em `publ
 | `logo-gurgel.png` | Logo azul (nome + brasão): cabeçalho e SEO; no rodapé, versão crema via classe `brand-logo-crema` (`OfficeLogo onDark`) |
 | `logotipo-gurgel.png` | Logotipo tipográfico, sem o brasão |
 | `brasao.png` | Símbolo: favicon, sidebar, login e demais marcas reduzidas |
-| `banner-curvo-azul-brasao.png` | Banner curvo oficial (azul + coral + brasão) — topo da página `/bio` |
+| `gurgeladv-grafismo-azul.png` | Grafismo oficial azul (300ppi) no hero da home (`BRAND.assets.grafismoAzul`) |
+| `banner-curvo-azul-brasao.png` | Banner curvo oficial (azul + coral + brasão), topo da `/bio` |
 | `favicon-48.png`, `favicon-192.png`, `favicon-512.png` | Ícones crema + brasão (aba do navegador, PWA/manifest) |
 | `public/images/hero-consulta-juridica.png` | Foto da consulta no hero da home |
-| `brasao-ornamental-coral.png` | Filigrana coral do hero (arte na metade direita do PNG, 1536×1024) |
+| `brasao-ornamental-coral.png` | Legado (substituído pelo grafismo azul no hero) |
 
-Tokens em `src/app/globals.css` e `src/constants/brand.ts`.
+Originais em `assets/DRIVE GURGEL ADV/` (quando aplicável). Tokens em `src/app/globals.css` e `src/constants/brand.ts`.
+
+**Copy do site público:** evitar travessão (—) em textos visíveis; preferir vírgulas ou frases curtas (tom institucional, não “texto de IA”).
 
 ### Cabeçalho público
 
-Implementação em `src/components/layout/public/public-header.tsx` e `office-logo.tsx`.
+Implementação em `src/components/layout/public/public-header.tsx`, `office-logo.tsx` e classes em `globals.css` (`site-header-*`).
 
 | Comportamento | Detalhe |
 |---------------|---------|
-| Faixa superior (desktop, `md+`) | Horário e telefone (`OFFICE_INFO`); some ao passar de 18px e volta abaixo de 6px (`SCROLL_COMPACT_ON` / `SCROLL_COMPACT_OFF`). Recolhimento por `max-height` (~120ms), classes `site-header-info--expanded` / `--compact` |
-| Fundo sticky | Crema **translúcido** com `backdrop-blur` (mais transparente no estado compacto) |
+| Faixa superior (desktop, `md+`) | Horário e telefone (`OFFICE_INFO`), posicionada com `absolute` acima do `header` (`site-header-info`). Some com opacidade/`translateY` ao passar de 18px e volta abaixo de 6px (`SCROLL_COMPACT_ON` / `SCROLL_COMPACT_OFF`). Classe `site-header-info--hidden` |
+| Altura estável | Espaçador fixo `h-10` reserva o lugar da faixa; o `header` sticky mantém `h-20` (sem “pulo” de layout no scroll) |
+| Fundo sticky | Crema translúcido com `backdrop-blur`; `site-header-shell--compact` um pouco mais transparente que `--rest` |
 | Logo | Azul original, tamanho maior (`prominence="header"`: até ~64px no desktop, ~56px no mobile) |
 | Navegação | Links institucionais; botão **Consulta** (triagem e andamento) |
 | Site público | Link **Entrar** não aparece no menu |
@@ -252,23 +260,31 @@ Implementação em `src/components/layout/public/public-header.tsx` e `office-lo
 
 Fundo **Regal Blue** (`site-dark`). Logo com `OfficeLogo onDark` (tratamento crema para contraste). Copy: nome do escritório, Manaus/AM e atuação estratégica.
 
-### Home — Hero
+### Home: Hero
 
-Implementação em `src/components/modules/site/home/hero-section.tsx`. Copy do overline em `HERO_CONTENT` (`src/constants/home-content.ts`): **Gurgel Advogados** (`OFFICE_INFO.name`).
+Implementação em `src/components/modules/site/home/hero-section.tsx`. Textos em `HERO_CONTENT` (`src/constants/home-content.ts`): título *“A força da palavra a serviço do Direito.”*, intro institucional e único CTA **Agendar consulta** (`/triagem`). Não há overline duplicando o nome da marca (já presente no cabeçalho).
 
 | Elemento | Desktop (`lg+`) | Celular |
 |----------|-----------------|---------|
-| Overline | Nome do escritório em crema, brilho suave (`site-hero-overline`) | Igual |
-| Brasão ornamental | Coluna esquerda, espelhado, encostado na borda da tela, opacidade 0,30, atrás do texto | Do menu até o topo da foto: o topo do desenho encosta no menu e a ponta final encosta no topo da imagem (opacidade 0,55) |
-| Foto | Coluna direita | Abaixo do título |
-| Métricas | Abaixo da foto, tipografia menor, com contagem crescente (`CountUp`) | Abaixo da foto, mesmo efeito |
-| CTA principal | **Agendar consulta** com halo e reflexo discretos (`site-hero-cta-primary`) | Igual |
-| Luz | Clarão crema no canto superior direito, preenchimento azul e vinheta | O mesmo tratamento, mais contido |
-| Altura | Acompanha o conteúdo; a section termina com o brasão | Acompanha título, foto e métricas |
+| Grafismo azul | `gurgeladv-grafismo-azul.png`, espelhado (`scaleX(-1)`), encostado à esquerda com leve bleed; `mix-blend-mode: screen` + brilho para legibilidade no fundo Regal Blue | À direita, do topo do menu até a foto |
+| Foto | Coluna direita, altura limitada (`max-h` responsivo) | Entre o texto e o CTA |
+| CTA | **Agendar consulta** (`site-hero-cta-primary`) | Igual |
+| Luz | Clarão crema no canto superior direito, preenchimento azul e vinheta | Igual, mais contido |
+| KPIs / métricas | Ocultos no hero (dados de `STATS` e `trustBadges` permanecem no código como legado/demo; `StatsSection` não está na home) | Igual |
 
-Sem indicador “Scroll” no rodapé do hero. A faixa de métricas separada foi removida da home (`src/app/(public)/page.tsx`); os números vêm de `STATS` em `home-content.ts`.
+Sem indicador “Scroll” no rodapé do hero. Ordem das seções na home: hero → diferenciais → áreas → equipe → depoimentos → CTA → FAQ → contato (`src/app/(public)/page.tsx`).
 
-### Home — Contato (seção 06)
+### Home: Áreas de atuação
+
+`src/components/modules/site/home/practice-areas-section.tsx` e `src/constants/practice-areas.ts`.
+
+| Item | Detalhe |
+|------|---------|
+| Na home | **4** cards: Previdenciário (carro-chefe, `sm:col-span-2`, selo “Carro-chefe”), Família, Criminal, Trabalhista (`HOME_FEATURED_PRACTICE_AREA_SLUGS`) |
+| SEO / triagem | **8** páginas em `/areas-de-atuacao/[slug]` e lista completa em `PRACTICE_AREA_SLUGS` (rodapé, formulário de contato, triagem) |
+| Helper | `getHomeFeaturedPracticeAreas()` em `src/lib/practice-areas.ts` |
+
+### Home: Contato (seção 06)
 
 `src/components/modules/site/home/contact-section.tsx`: fundo escuro com **formulário em painel crema** (contraste legível para labels, select e LGPD). Bloco lateral com canais oficiais.
 
@@ -278,16 +294,16 @@ Página dedicada a bio do Instagram e afins: **sem** cabeçalho/rodapé do site 
 
 | Item | Detalhe |
 |------|---------|
-| Rota | `/bio` — título SEO `Gurgel Advogados \| Links Oficiais` |
+| Rota | `/bio`, título SEO `Gurgel Advogados \| Links Oficiais` |
 | Dados | `src/constants/bio.ts` (cards WhatsApp, site, mapa, agenda; copy e redes) |
 | UI | `bio-link-page.tsx` → `bio-link-experience.tsx` (splash + conteúdo), `bio-link-motion.tsx` (entradas) |
 | Layout mobile | Uma coluna, ~27,5rem; **sem scroll vertical** em viewports comuns (390×844, 360×800) |
 
-**Sequência de abertura** (respeita `prefers-reduced-motion: reduce` — pula animações e abre direto):
+**Sequência de abertura** (respeita `prefers-reduced-motion: reduce`, pula animações e abre direto):
 
-1. **Splash** — fundo crema, brasão + logotipo centralizados; preload do banner e das logos (mín. ~620ms).
-2. **Posicionamento** — a mesma logo sobe (FLIP) até o lugar do cabeçalho; o banner azul entra com fade; o fundo do splash some.
-3. **Conteúdo** — banner, brasão e logotipo ficam estáticos; tagline, cards, redes e domínio surgem com `Reveal` / `StaggerGroup` (`src/components/shared/motion/reveal.tsx`).
+1. **Splash:** fundo crema, brasão + logotipo centralizados; preload do banner e das logos (mín. ~620ms).
+2. **Posicionamento:** a mesma logo sobe (FLIP) até o lugar do cabeçalho; o banner azul entra com fade; o fundo do splash some.
+3. **Conteúdo:** banner, brasão e logotipo ficam estáticos; tagline, cards, redes e domínio surgem com `Reveal` / `StaggerGroup` (`src/components/shared/motion/reveal.tsx`).
 
 Estilos em `globals.css` (bloco “Link na bio”). Banner e logos também em `BRAND.assets` (`src/constants/brand.ts`).
 
@@ -312,7 +328,7 @@ Prioridade orgânica: **«Gurgel Advogados»** (marca + domínio + Google Busine
 | E-mail | contato@gurgeladvogados.com |
 | Telefone / WhatsApp | (92) 98454-0588 |
 | Instagram | [@gurgeladvogados_](https://www.instagram.com/gurgeladvogados_/) |
-| Endereço | R. Cássio Dantas, 12 — Petrópolis, Manaus/AM, 69067-369 |
+| Endereço | R. Cássio Dantas, 12, Petrópolis, Manaus/AM, 69067-369 |
 
 ---
 
@@ -345,19 +361,23 @@ Itens sugeridos para continuar o desenvolvimento:
 - [ ] Invalidar cache de notificações ao marcar como lida
 - [ ] Monitoramento de performance em produção (Vercel Analytics / logs Supabase)
 - [x] Identidade visual Gurgel Advogados (Regal Blue, Light Coral, Crema, brasão e logo)
-- [x] Home: hero com foto, brasão ornamental, luz de estúdio e métricas sob a imagem
-- [x] Home: overline da marca, CTA com destaque elegante, formulário de contato legível (painel crema)
-- [x] Cabeçalho: logo maior, faixa de horário recolhida no scroll (~120ms), fundo translúcido
+- [x] Home: hero com grafismo azul oficial, foto, luz de estúdio, título/intro institucionais e CTA único
+- [x] Home: 4 áreas em destaque (Previdenciário carro-chefe); 8 landing pages para SEO
+- [x] Home: formulário de contato legível (painel crema)
+- [x] Cabeçalho: logo maior, faixa informativa some no scroll sem saltar layout, fundo translúcido
+- [x] Copy pública sem travessões (—) nos blocos principais do site
 - [x] Rodapé: logo em tom crema sobre Regal Blue; copy sem “boutique”
 - [x] Dados reais do escritório (contato, Manaus, Instagram, slug `gurgel-advogados`)
-- [x] Equipe real (Luciana, Rafaela e Gabriel — OAB/AM)
+- [x] Equipe real (Luciana, Rafaela e Gabriel, OAB/AM)
 - [x] SEO de marca: title absoluto, H1/intro institucionais, JSON-LD com equipe e `@id`, breadcrumbs com o nome do escritório
 - [x] Sitemap e `robots.txt` fixos em `https://gurgeladvogados.com` (não herdam `*.vercel.app`)
 - [x] Google Search Console e Google Business Profile configurados
 - [x] Página `/bio` (link na bio): banner oficial, cards oficiais, splash com logo, transição FLIP e animação de conteúdo
 - [x] Redirect do domínio legado `juridico-chi.vercel.app` para o site oficial (`vercel.json`)
-- [ ] Logo crema em arquivo dedicado (`public/brand/`) — hoje o rodapé usa filtro CSS `brand-logo-crema`
-- [ ] Revisar copy institucional restante (depoimentos e KPIs de demonstração; seed)
+- [ ] Logo crema em arquivo dedicado (`public/brand/`); hoje o rodapé usa filtro CSS `brand-logo-crema`
+- [ ] Revisar copy institucional restante (depoimentos demo; reativar ou substituir `STATS` / `trustBadges` se forem publicados)
+- [ ] Alinhar `knowsAbout` no JSON-LD com as 4 áreas em destaque ou manter as 8 especialidades
+- [ ] LinkedIn e demais redes em `src/constants/bio.ts` (se forem oficiais)
 
 ---
 
@@ -368,8 +388,9 @@ Itens sugeridos para continuar o desenvolvimento:
 | Login ok no Supabase, erro no sistema | Rodar `npm run db:sync-user -- email role` |
 | Lentidão extrema no localhost | `npm run dev:clean`; verificar `DATABASE_URL` com pooler |
 | `ConnectionReset` no Prisma | Conexão Supabase instável; retry já implementado; confirmar pooler |
-| Primeira visita lenta | Compilação on-demand do Next.js em dev — normal |
-| Build ignora erros TS | `typescript.ignoreBuildErrors: true` em `next.config.ts` — `npm run typecheck` ainda falha em pontos antigos do dashboard |
+| Primeira visita lenta | Compilação on-demand do Next.js em dev (normal) |
+| Build ignora erros TS | `typescript.ignoreBuildErrors: true` em `next.config.ts`; `npm run typecheck` ainda falha em pontos antigos do dashboard |
+| `@apply` com opacidade Tailwind v4 | Ex.: `bg-background/82` dentro de `@apply` pode falhar no build; usar `background-color: hsl(var(--background) / 0.82)` no CSS |
 | `next lint` abre assistente | Não há config do ESLint no projeto; não usar `next lint` como validação até existir config |
 | Sitemap com `*.vercel.app` | Código já força o domínio oficial. Se o Search Console ainda mostrar o host da Vercel, o deploy dessa alteração ainda não está no ar |
 | Splash da `/bio` não aparece ou logo não sobe | Hard refresh; conferir se `prefers-reduced-motion` está ativo no SO/navegador; assets em `public/brand/` (banner + logos) |
@@ -382,7 +403,7 @@ Itens sugeridos para continuar o desenvolvimento:
 src/
 ├── app/
 │   ├── (public)/          # Site institucional
-│   ├── (bio)/             # Link na bio (/bio) — layout isolado
+│   ├── (bio)/             # Link na bio (/bio), layout isolado
 │   ├── (auth)/            # Login, recuperar senha
 │   ├── (dashboard)/       # Painel interno
 │   └── (portal)/          # Portal do cliente
@@ -409,4 +430,4 @@ prisma/
 
 ## Licença
 
-Projeto privado — uso interno do escritório.
+Projeto privado, uso interno do escritório.
