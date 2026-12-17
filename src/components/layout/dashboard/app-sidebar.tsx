@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useState } from "react";
 import {
   LayoutDashboard,
@@ -20,6 +22,7 @@ import {
   ScrollText,
   SlidersHorizontal,
 } from "lucide-react";
+import { BRAND } from "@/constants/brand";
 import { ROLE_LABELS } from "@/constants/roles";
 import { hasPermission } from "@/lib/auth/permissions";
 import { AppNavLink } from "@/components/shared/navigation/app-nav-link";
@@ -27,7 +30,6 @@ import {
   SidebarNavFolder,
   type SidebarNavItem,
 } from "@/components/shared/navigation/sidebar-nav-folder";
-import { BrandMark } from "@/components/layout/brand-mark";
 import { LogoutButton } from "@/components/shared/auth/logout-button";
 import { Separator } from "@/components/ui/separator";
 import { useOverlayMenu } from "@/hooks/use-overlay-menu";
@@ -217,11 +219,21 @@ export function AppSidebar({ user }: AppSidebarProps) {
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         )}
       >
-        <div className="flex h-16 items-center gap-2.5 border-b border-sidebar-border px-6">
-          <BrandMark className="h-8" title="Gurgel Advogados" />
-          <span className="font-display text-lg font-semibold tracking-tight">
-            Gurgel
-          </span>
+        <div className="flex h-16 items-center border-b border-sidebar-border px-4">
+          <Link
+            href="/dashboard"
+            className="block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 rounded-sm"
+            onClick={closeMenu}
+          >
+            <Image
+              src={BRAND.assets.dashboardSidebar}
+              alt={BRAND.name}
+              width={800}
+              height={307}
+              priority
+              className="h-9 w-auto max-w-full object-contain object-left"
+            />
+          </Link>
         </div>
 
         <nav className="flex-1 space-y-0.5 overflow-y-auto overscroll-contain p-3">

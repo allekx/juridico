@@ -17,8 +17,10 @@ export const BRAND = {
     logo: "/brand/logo-gurgel.png",
     /** Wordmark sem o brasão. */
     wordmark: "/brand/logotipo-gurgel.png",
-    /** Símbolo e marca reduzida: sidebar, login. */
+    /** Símbolo e marca reduzida: login e portal. */
     symbol: "/brand/brasao.png",
+    /** Marca horizontal fundo azul: menu do dashboard. */
+    dashboardSidebar: "/brand/gurgeladv-bgazul-300x.png",
     /** Favicons quadrados (crema + brasão) para aba do navegador e Google. */
     favicon48: "/brand/favicon-48.png",
     favicon192: "/brand/favicon-192.png",
