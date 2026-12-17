@@ -7,7 +7,6 @@ import {
   Dialog,
   DialogBody,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -49,13 +48,8 @@ export function UserResetPasswordDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="md" className="gap-0 p-0 sm:max-w-md">
-        <DialogHeader className="space-y-2 px-6 py-5">
-          <DialogTitle>Redefinir senha</DialogTitle>
-          <DialogDescription className="leading-relaxed">
-            Nova senha para{" "}
-            <span className="font-medium text-foreground">{userName}</span>. O
-            usuário entra em /login com esta senha.
-          </DialogDescription>
+        <DialogHeader className="px-6 py-5">
+          <DialogTitle>Redefinir senha: {userName}</DialogTitle>
         </DialogHeader>
 
         <form key={open ? userId : "closed"} action={formAction}>
@@ -92,8 +86,8 @@ export function UserResetPasswordDialog({
               />
             </div>
 
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Mínimo 8 caracteres, com maiúscula, minúscula e número.
+            <p className="text-xs text-muted-foreground">
+              8+ caracteres, maiúscula, minúscula e número.
             </p>
           </DialogBody>
 

@@ -60,17 +60,15 @@ interface UsersAdminPanelProps {
 function StatCard({
   label,
   value,
-  hint,
   icon: Icon,
 }: {
   label: string;
   value: string;
-  hint: string;
   icon: typeof Users;
 }) {
   return (
     <Card variant="elevated" className="min-w-0">
-      <CardContent className="flex items-start gap-3 p-5">
+      <CardContent className="flex items-center gap-3 p-5">
         <div className="rounded-lg bg-muted p-2 text-gold">
           <Icon className="h-5 w-5" strokeWidth={1.5} />
         </div>
@@ -81,7 +79,6 @@ function StatCard({
           <p className="mt-1 font-display text-2xl font-semibold tabular-nums">
             {value}
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
         </div>
       </CardContent>
     </Card>
@@ -109,38 +106,21 @@ export function UsersAdminPanel({
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard
-          label="Contas"
-          value={String(stats.total)}
-          hint="Cadastrados no escritório (ativos e inativos)"
-          icon={Users}
-        />
-        <StatCard
-          label="Ativos"
-          value={String(stats.active)}
-          hint="Exibidos por padrão nesta lista"
-          icon={UserCheck}
-        />
+        <StatCard label="Contas" value={String(stats.total)} icon={Users} />
+        <StatCard label="Ativos" value={String(stats.active)} icon={UserCheck} />
         <StatCard
           label="Administradores"
           value={String(stats.admins)}
-          hint="Com permissão de administração"
           icon={Shield}
         />
       </div>
 
       <Card variant="elevated" className="overflow-hidden">
         <CardHeader className="flex flex-col gap-4 border-b border-border/60 bg-muted/30 px-6 py-5">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0 space-y-1">
-              <CardTitle className="text-base font-sans font-medium">
-                Equipe com acesso ao sistema
-              </CardTitle>
-              <p className="text-sm text-muted-foreground">
-                Por padrão mostramos apenas contas ativas. Use o filtro para ver
-                inativos ou o histórico completo.
-              </p>
-            </div>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <CardTitle className="text-base font-sans font-medium">
+              Equipe
+            </CardTitle>
             <Button
               type="button"
               className="shrink-0"
@@ -229,22 +209,11 @@ export function UsersAdminPanel({
                       colSpan={showStatusColumn ? 7 : 6}
                       className="px-6 py-12 text-center text-sm text-muted-foreground"
                     >
-                      {statusFilter === "inactive" ? (
-                        <>
-                          Nenhuma conta inativa. Contas desativadas aparecem
-                          aqui para consulta ou reativação.
-                        </>
-                      ) : statusFilter === "all" ? (
-                        "Nenhum usuário cadastrado."
-                      ) : (
-                        <>
-                          Nenhum usuário ativo além de você. Use{" "}
-                          <span className="font-medium text-foreground">
-                            Novo usuário
-                          </span>{" "}
-                          para convidar a equipe.
-                        </>
-                      )}
+                      {statusFilter === "inactive"
+                        ? "Nenhuma conta inativa."
+                        : statusFilter === "all"
+                          ? "Nenhum usuário cadastrado."
+                          : "Nenhum usuário ativo."}
                     </TableCell>
                   </TableRow>
                 ) : (

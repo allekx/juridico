@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -36,12 +35,8 @@ export function UserCreateDialog({
         </DialogTrigger>
       ) : null}
       <DialogContent size="md" className="gap-0 p-0 sm:max-w-md">
-        <DialogHeader className="space-y-2 px-6 py-5">
+        <DialogHeader className="px-6 py-5">
           <DialogTitle>Novo usuário</DialogTitle>
-          <DialogDescription className="leading-relaxed">
-            Cria login no Supabase e perfil no escritório. O acesso ao painel fica
-            ativo imediatamente após salvar.
-          </DialogDescription>
         </DialogHeader>
         <UserCreateForm onSuccess={() => onOpenChange?.(false)} />
       </DialogContent>

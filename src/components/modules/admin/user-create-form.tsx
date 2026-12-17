@@ -49,12 +49,8 @@ export function UserCreateForm({ onSuccess }: UserCreateFormProps) {
             role="status"
           >
             <p className="font-medium text-success">Usuário criado com sucesso</p>
-            <p className="mt-2 leading-relaxed text-muted-foreground">
-              <span className="font-medium text-foreground">{state.data?.name}</span>{" "}
-              pode acessar{" "}
-              <span className="font-medium text-foreground">/login</span> com{" "}
-              <span className="font-medium text-foreground">{state.data?.email}</span> e
-              a senha que você definiu.
+            <p className="mt-1 text-muted-foreground">
+              {state.data?.email}
             </p>
           </div>
         ) : null}
@@ -106,10 +102,6 @@ export function UserCreateForm({ onSuccess }: UserCreateFormProps) {
               </option>
             ))}
           </Select>
-          <p className="pt-1 text-xs leading-relaxed text-muted-foreground">
-            Advogado, assistente e financeiro acessam o painel; cliente usa o
-            portal.
-          </p>
         </div>
 
         <div className="space-y-3">
@@ -137,9 +129,8 @@ export function UserCreateForm({ onSuccess }: UserCreateFormProps) {
               />
             </div>
           </div>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            Mínimo 8 caracteres, com maiúscula, minúscula e número. Envie a senha
-            ao usuário por um canal seguro.
+          <p className="text-xs text-muted-foreground">
+            8+ caracteres, maiúscula, minúscula e número.
           </p>
         </div>
       </DialogBody>

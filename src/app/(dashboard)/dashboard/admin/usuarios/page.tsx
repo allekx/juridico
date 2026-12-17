@@ -40,10 +40,7 @@ export default async function AdminUsersPage({
             Administração
           </Link>
         </Button>
-        <PageHeader
-          title="Usuários do sistema"
-          description="Gerencie logins da equipe, perfis de acesso e senhas iniciais em um só lugar."
-        />
+        <PageHeader title="Usuários" />
       </div>
 
       <UsersAdminPanel
