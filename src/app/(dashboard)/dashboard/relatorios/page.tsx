@@ -4,7 +4,7 @@ import { withAuth } from "@/lib/auth/guards";
 import { getVisibleReportTypes } from "@/lib/reports/permissions";
 import { REPORT_NAV_ITEMS } from "@/constants/reports";
 import Link from "next/link";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { FileBarChart } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -30,7 +30,7 @@ export default async function RelatoriosPage() {
             variant="elevated"
             className="h-full transition-colors hover:border-gold/40"
           >
-            <CardHeader className="flex flex-row items-center gap-3 pb-2">
+            <CardHeader className="flex flex-row items-center gap-3">
               <div className="rounded-lg bg-muted p-2 text-gold">
                 <FileBarChart className="h-5 w-5" />
               </div>
@@ -38,9 +38,6 @@ export default async function RelatoriosPage() {
                 {item.label}
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">{item.description}</p>
-            </CardContent>
           </Card>
         </Link>
       ))}

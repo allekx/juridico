@@ -23,14 +23,7 @@ export default async function LegalKanbanPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Kanban Jurídico"
-        description={
-          canWrite
-            ? "Gestão visual dos processos jurídicos. Novos casos cadastram o cliente automaticamente."
-            : "Acompanhamento visual dos processos jurídicos."
-        }
-      >
+      <PageHeader title="Kanban Jurídico">
         {canWrite && <CreateCaseDialog teamMembers={teamMembers} />}
       </PageHeader>
 

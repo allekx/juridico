@@ -24,10 +24,7 @@ export default async function NotificacoesPage({
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Notificações"
-        description="Alertas de leads, documentos, prazos e alterações de status."
-      />
+      <PageHeader title="Notificações" />
 
       <NotificationsPanel
         items={items}

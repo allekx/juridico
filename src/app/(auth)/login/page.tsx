@@ -26,14 +26,12 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       )}
       {params.error === "auth_callback_failed" && (
         <div className="w-full max-w-md rounded-md bg-destructive/10 p-3 text-center text-sm text-destructive">
-          Falha na autenticação. Verifique as URLs de redirect no Supabase e
-          tente novamente.
+          Falha na autenticação. Tente novamente ou contate o administrador.
         </div>
       )}
       {params.error === "user_not_registered" && (
         <div className="w-full max-w-md rounded-md bg-destructive/10 p-3 text-center text-sm text-destructive">
-          Usuário autenticado, mas não cadastrado no sistema. Execute o seed do
-          banco ou contate o administrador.
+          Usuário sem acesso ao sistema. Contate o administrador.
         </div>
       )}
       {params.error === "db_unavailable" && (

@@ -66,7 +66,7 @@ export default async function ClientFolderPage({
         </Link>
       </Button>
 
-      <PageHeader title={folder.client.name} description="Pasta digital do cliente">
+      <PageHeader title={folder.client.name}>
         <div className="flex items-center gap-2">
           {hasPermission(user.role, "financeiro:read") && (
             <Button asChild variant="outline" size="sm">

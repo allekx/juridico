@@ -21,7 +21,7 @@ interface Column<T> {
 
 interface ReportViewProps<T extends object> {
   title: string;
-  description: string;
+  description?: string;
   type: ReportType;
   filters: ReportFilters;
   summary: { label: string; value: string | number }[];

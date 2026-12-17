@@ -18,10 +18,7 @@ export default async function PortalDocumentosPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Documentos"
-        description="Envie e baixe arquivos relacionados ao seu caso."
-      />
+      <PageHeader title="Documentos" />
       <PortalDocuments documents={documents} />
     </div>
   );

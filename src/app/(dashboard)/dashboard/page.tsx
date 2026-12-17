@@ -30,10 +30,7 @@ async function DashboardPageContent() {
 
   return (
     <div className="space-y-8">
-      <PageHeader
-        title={`${getGreeting()}, ${user.name.split(" ")[0]}`}
-        description="Indicadores e tendências do escritório em tempo real."
-      >
+      <PageHeader title={`${getGreeting()}, ${user.name.split(" ")[0]}`}>
         <div className="flex flex-wrap gap-2">
           {showUserAdmin ? (
             <Button asChild size="sm" variant="outline">

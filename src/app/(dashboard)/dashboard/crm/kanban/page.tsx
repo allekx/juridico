@@ -16,10 +16,7 @@ export default async function CrmKanbanPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Kanban de Leads"
-        description="Funil comercial para acompanhamento de prospecção."
-      />
+      <PageHeader title="Kanban de Leads" />
 
       <LeadsKanban columns={leadsBoard} canWrite={canWrite} />
     </div>

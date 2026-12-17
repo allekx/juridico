@@ -16,10 +16,7 @@ interface ReportsBoardProps {
 export function ReportsBoard({ charts, filters, clients }: ReportsBoardProps) {
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Relatórios"
-        description="Receitas, despesas, fluxo de caixa e desempenho por cliente"
-      />
+      <PageHeader title="Relatórios" />
 
       <FinancialFilters
         filters={filters}

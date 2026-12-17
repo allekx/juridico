@@ -14,10 +14,7 @@ export default async function CrmHistoricoPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Histórico"
-        description="Atividades recentes de leads, casos e alterações de status."
-      />
+      <PageHeader title="Histórico" />
 
       <HistoryTimeline items={history} />
     </div>

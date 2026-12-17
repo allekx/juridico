@@ -34,7 +34,7 @@ export function ClientFinancialDetailView({
         </Link>
       </Button>
 
-      <PageHeader title={client.name} description="Resumo financeiro do cliente">
+      <PageHeader title={client.name}>
         {client.cpfCnpj && (
           <span className="text-sm text-muted-foreground">
             <Legal>{client.cpfCnpj}</Legal>

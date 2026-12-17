@@ -8,7 +8,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
   DialogBody,
   DialogFooter,
 } from "@/components/ui/dialog";
@@ -64,9 +63,6 @@ export function CreateLeadDialog({ teamMembers }: CreateLeadDialogProps) {
         <DialogContent size="md">
           <DialogHeader>
             <DialogTitle>Novo lead</DialogTitle>
-            <DialogDescription>
-              Inclua um novo lead no funil comercial do escritório.
-            </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleSubmit}>

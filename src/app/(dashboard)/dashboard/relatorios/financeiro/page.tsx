@@ -29,7 +29,6 @@ export default async function RelatorioFinanceiroPage({
   return (
     <ReportView
       title="Relatório Financeiro"
-      description="Recebimentos e pagamentos detalhados por período"
       type="financeiro"
       filters={filters}
       summary={data.summary}

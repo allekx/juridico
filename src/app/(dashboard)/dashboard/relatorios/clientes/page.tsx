@@ -35,7 +35,6 @@ export default async function RelatorioClientesPage({
   return (
     <ReportView
       title="Relatório de Clientes"
-      description="Listagem completa com status, advogado responsável e volume de casos"
       type="clientes"
       filters={filters}
       summary={data.summary}

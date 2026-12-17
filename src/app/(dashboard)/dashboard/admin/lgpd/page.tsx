@@ -36,10 +36,7 @@ export default async function AdminLgpdPage() {
         </Link>
       </Button>
 
-      <PageHeader
-        title="Conformidade LGPD"
-        description="Documentos legais, registro de consentimentos e solicitações de exclusão"
-      />
+      <PageHeader title="Conformidade LGPD" />
 
       <AdminLgpdPanel
         stats={stats}

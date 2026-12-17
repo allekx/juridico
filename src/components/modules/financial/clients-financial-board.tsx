@@ -33,10 +33,7 @@ export function ClientsFinancialBoard({
 }: ClientsFinancialBoardProps) {
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Financeiro por cliente"
-        description="Visão consolidada de contratos, recebimentos e inadimplência"
-      />
+      <PageHeader title="Financeiro por cliente" />
 
       <FinancialFilters
         filters={filters}

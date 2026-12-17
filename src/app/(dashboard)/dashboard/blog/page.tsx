@@ -33,7 +33,7 @@ export default async function AdminBlogPage() {
 
   return (
     <div>
-      <PageHeader title="Blog Jurídico" description="Gerencie artigos, categorias e tags.">
+      <PageHeader title="Blog Jurídico">
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm">
             <Link href="/dashboard/blog/categorias">

@@ -26,10 +26,7 @@ export default async function BlogCategoriesPage() {
         </Button>
       </div>
 
-      <PageHeader
-        title="Categorias"
-        description="Organize os artigos por categorias temáticas."
-      />
+      <PageHeader title="Categorias" />
 
       <CategoryManager categories={categories} />
     </div>

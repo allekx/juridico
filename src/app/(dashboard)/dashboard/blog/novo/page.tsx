@@ -26,10 +26,7 @@ export default async function NewPostPage() {
         </Button>
       </div>
 
-      <PageHeader
-        title="Novo artigo"
-        description="Crie um novo artigo para o blog jurídico."
-      />
+      <PageHeader title="Novo artigo" />
 
       <PostForm categories={categories} tags={tags} />
     </div>

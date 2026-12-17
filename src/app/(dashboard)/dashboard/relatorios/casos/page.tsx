@@ -34,7 +34,6 @@ export default async function RelatorioCasosPage({
   return (
     <ReportView
       title="Relatório de Casos"
-      description="Processos por status, advogado, prioridade e período de abertura"
       type="casos"
       filters={filters}
       summary={data.summary}

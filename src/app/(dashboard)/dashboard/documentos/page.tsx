@@ -26,10 +26,7 @@ export default async function DocumentosPage({
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Pasta Digital"
-        description="Sistema de documentos com tipos, versionamento, preview e Supabase Storage."
-      />
+      <PageHeader title="Pasta Digital" />
 
       <form className="relative max-w-md">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />

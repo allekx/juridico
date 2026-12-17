@@ -53,10 +53,7 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
         )}
       </div>
 
-      <PageHeader
-        title="Editar artigo"
-        description={post.title}
-      />
+      <PageHeader title="Editar artigo" />
 
       <PostForm categories={categories} tags={tags} post={post} />
     </div>

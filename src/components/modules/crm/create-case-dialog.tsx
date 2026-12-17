@@ -9,7 +9,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
   DialogBody,
   DialogFooter,
 } from "@/components/ui/dialog";
@@ -81,10 +80,6 @@ export function CreateCaseDialog({
         <DialogContent size="md">
           <DialogHeader>
             <DialogTitle>Novo caso</DialogTitle>
-            <DialogDescription>
-              Cadastra o cliente, quando necessário, e inclui o caso na coluna Novo
-              do Kanban Jurídico.
-            </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleSubmit}>

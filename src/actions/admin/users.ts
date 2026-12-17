@@ -82,7 +82,7 @@ export async function createOfficeUserAction(
     console.error("[admin] createOfficeUserAction:", error);
     return {
       success: false,
-      error: "Erro ao criar usuário. Verifique as variáveis do Supabase.",
+      error: "Erro ao criar usuário. Tente novamente ou contate o suporte.",
     };
   }
 }

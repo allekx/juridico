@@ -26,10 +26,7 @@ export default async function BlogTagsPage() {
         </Button>
       </div>
 
-      <PageHeader
-        title="Tags"
-        description="Gerencie tags para classificação e busca de artigos."
-      />
+      <PageHeader title="Tags" />
 
       <TagManager tags={tags} />
     </div>

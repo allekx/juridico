@@ -16,7 +16,6 @@ export default async function PortalMensagensPage() {
     <div className="space-y-6">
       <PageHeader
         title="Mensagens"
-        description="Converse com a equipe do escritório sobre seu caso."
       />
       <PortalMessages messages={messages} />
     </div>

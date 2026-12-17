@@ -24,7 +24,6 @@ export default async function PortalPerfilPage() {
     <div className="space-y-6">
       <PageHeader
         title="Dados cadastrais"
-        description="Suas informações de contato e cadastro no escritório."
       />
       <ProfileView
         client={{

@@ -36,7 +36,6 @@ export default async function RelatorioLeadsPage({
   return (
     <ReportView
       title="Conversão de Leads"
-      description="Funil comercial, taxas por origem e tempo até conversão"
       type="leads"
       filters={filters}
       summary={data.summary}

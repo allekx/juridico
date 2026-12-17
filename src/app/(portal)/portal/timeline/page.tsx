@@ -21,7 +21,6 @@ export default async function PortalTimelinePage() {
       <section className="space-y-6">
         <PageHeader
           title="Acompanhamento processual"
-          description="Etapas do seu caso atualizadas automaticamente a cada mudança de status."
         />
         {caseProgress.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted-foreground">

@@ -47,10 +47,7 @@ export default async function AuditoriaPage({ searchParams }: AuditoriaPageProps
         </Link>
       </Button>
 
-      <PageHeader
-        title="Auditoria do Sistema"
-        description="Registro de logins, alterações, exclusões e uploads realizados pelos usuários"
-      />
+      <PageHeader title="Auditoria do Sistema" />
 
       <AuditLogPanel
         stats={stats}

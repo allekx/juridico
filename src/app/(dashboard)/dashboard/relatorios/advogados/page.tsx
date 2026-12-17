@@ -29,7 +29,6 @@ export default async function RelatorioAdvogadosPage({
   return (
     <ReportView
       title="Relatório de Advogados"
-      description="Carga de trabalho, clientes atribuídos e receita por advogado"
       type="advogados"
       filters={filters}
       summary={data.summary}
