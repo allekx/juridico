@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { withPermission } from "@/lib/auth/guards";
-import { getOfficeUsers } from "@/lib/admin/users-queries";
+import {
+  getOfficeUserStats,
+  getOfficeUsers,
+  parseOfficeUserStatusFilter,
+} from "@/lib/admin/users-queries";
 import { UsersAdminPanel } from "@/components/modules/admin/users-admin-panel";
 import { PageHeader } from "@/components/ui/typography";
 import { Button } from "@/components/ui/button";
@@ -11,10 +15,21 @@ export const metadata: Metadata = {
   title: "Usuários | Administração",
 };
 
-export default async function AdminUsersPage() {
-  const user = await withPermission("admin:write");
+interface AdminUsersPageProps {
+  searchParams: Promise<{ status?: string }>;
+}
 
-  const users = await getOfficeUsers(user.officeId);
+export default async function AdminUsersPage({
+  searchParams,
+}: AdminUsersPageProps) {
+  const user = await withPermission("admin:write");
+  const params = await searchParams;
+  const statusFilter = parseOfficeUserStatusFilter(params.status);
+
+  const [users, stats] = await Promise.all([
+    getOfficeUsers(user.officeId, statusFilter),
+    getOfficeUserStats(user.officeId),
+  ]);
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-8">
@@ -31,7 +46,12 @@ export default async function AdminUsersPage() {
         />
       </div>
 
-      <UsersAdminPanel users={users} currentUserId={user.id} />
+      <UsersAdminPanel
+        users={users}
+        stats={stats}
+        statusFilter={statusFilter}
+        currentUserId={user.id}
+      />
     </div>
   );
 }
