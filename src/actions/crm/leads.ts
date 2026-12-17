@@ -29,7 +29,9 @@ function revalidateLeadPages(leadId?: string) {
 
 export async function sendLeadToLegalKanbanAction(
   leadId: string
-): Promise<ActionResult<{ caseId: string; created: boolean }>> {
+): Promise<
+  ActionResult<{ caseId: string; created: boolean; caseNumber: string }>
+> {
   const user = await withPermission("crm:write");
 
   try {

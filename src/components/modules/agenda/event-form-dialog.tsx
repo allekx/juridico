@@ -7,6 +7,8 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogBody,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -83,7 +85,8 @@ export function EventFormDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <form action={formAction} className="space-y-4">
+        <form action={formAction}>
+          <DialogBody className="space-y-5">
           {state?.error && (
             <p className="text-sm text-destructive">{state.error}</p>
           )}
@@ -253,13 +256,15 @@ export function EventFormDialog({
               </Select>
             </div>
           </div>
+          </DialogBody>
 
-          <div className="flex flex-wrap justify-end gap-2 pt-2">
-            {isEdit && (
+          <DialogFooter className="flex-wrap sm:justify-between">
+            {isEdit ? (
               <Button
                 type="button"
                 variant="destructive"
                 disabled={isPending}
+                className="w-full sm:mr-auto sm:w-auto"
                 onClick={async () => {
                   if (!confirm("Excluir este evento?")) return;
                   await deleteAgendaEventAction(event!.id);
@@ -269,15 +274,23 @@ export function EventFormDialog({
               >
                 Excluir
               </Button>
+            ) : (
+              <span className="hidden sm:block" />
             )}
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={isPending}>
-              {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-              {isEdit ? "Salvar" : "Criar evento"}
-            </Button>
-          </div>
+            <div className="flex w-full flex-wrap justify-end gap-2 sm:w-auto">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+              >
+                Cancelar
+              </Button>
+              <Button type="submit" disabled={isPending}>
+                {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+                {isEdit ? "Salvar" : "Criar evento"}
+              </Button>
+            </div>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

@@ -268,7 +268,7 @@
 
   /* --- Input group --- */
   .ds-input-group {
-    @apply flex flex-col gap-1.5;
+    @apply flex flex-col gap-2.5;
   }
 
   /* --- Page header --- */

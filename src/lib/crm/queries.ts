@@ -22,6 +22,7 @@ import type {
 } from "@/types/crm";
 import { LEAD_KANBAN_STATUSES } from "@/constants/crm";
 import { crmKanbanLeadsTag } from "@/lib/crm/cache-tags";
+import { ensureCaseProtocol } from "@/lib/cases/case-protocol";
 import { findLegalCaseForLead } from "@/lib/kanban/create-case";
 
 function dateRange(
@@ -225,6 +226,10 @@ export async function getCrmLeadDetail(
 
   const triage = lead.triageSession;
   const legalCase = await findLegalCaseForLead(officeId, leadId);
+  let legalCaseProtocol: string | null = legalCase?.caseNumber?.trim() ?? null;
+  if (legalCase && !legalCaseProtocol) {
+    legalCaseProtocol = await ensureCaseProtocol(legalCase.id);
+  }
 
   return {
     id: lead.id,
@@ -241,6 +246,7 @@ export async function getCrmLeadDetail(
     updatedAt: lead.updatedAt,
     legalCaseId: legalCase?.id ?? null,
     legalCaseTitle: legalCase?.title ?? null,
+    legalCaseProtocol,
     triage: triage
       ? {
           id: triage.id,

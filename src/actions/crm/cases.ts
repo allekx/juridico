@@ -20,7 +20,9 @@ export async function createCaseAction(data: {
   description?: string;
   lawyerId: string;
   priority?: string;
-}): Promise<ActionResult<{ caseId: string; clientId: string }>> {
+}): Promise<
+  ActionResult<{ caseId: string; clientId: string; caseNumber: string }>
+> {
   const user = await withPermission("crm:write");
   const parsed = createCaseSchema.safeParse(data);
 
@@ -66,7 +68,11 @@ export async function createCaseAction(data: {
 
     return {
       success: true,
-      data: { caseId: result.caseId, clientId: result.clientId },
+      data: {
+        caseId: result.caseId,
+        clientId: result.clientId,
+        caseNumber: result.caseNumber,
+      },
     };
   } catch {
     return { success: false, error: "Erro ao criar caso" };

@@ -69,7 +69,7 @@ export function CaseStatusLookupForm() {
               <Input
                 id="reference"
                 name="reference"
-                placeholder="Informado pelo escritório"
+                placeholder="Ex.: GA-2026-00001"
                 required
                 disabled={isPending}
               />

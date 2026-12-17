@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { ensureCaseProtocol } from "@/lib/cases/case-protocol";
 import { prisma } from "@/lib/prisma/client";
 import { KANBAN_COLUMNS } from "@/constants/kanban";
 import { kanbanBoardTag } from "@/lib/crm/cache-tags";
@@ -82,6 +83,23 @@ async function fetchLegalKanbanBoard(
     },
     orderBy: { updatedAt: "desc" },
   });
+
+  const withoutProtocol = cases.filter((c) => !c.caseNumber?.trim());
+  if (withoutProtocol.length > 0) {
+    const protocols = await Promise.all(
+      withoutProtocol.map((c) =>
+        ensureCaseProtocol(c.id).then((caseNumber) => ({
+          id: c.id,
+          caseNumber,
+        }))
+      )
+    );
+    const byId = new Map(protocols.map((p) => [p.id, p.caseNumber]));
+    for (const row of cases) {
+      const protocol = byId.get(row.id);
+      if (protocol) row.caseNumber = protocol;
+    }
+  }
 
   const casesByStatus = new Map<string, typeof cases>();
   for (const caseRecord of cases) {

@@ -7,6 +7,8 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogBody,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -70,7 +72,8 @@ export function ContractFormDialog({
           <DialogTitle>{isEdit ? "Editar contrato" : "Novo contrato"}</DialogTitle>
         </DialogHeader>
 
-        <form action={formAction} className="space-y-4">
+        <form action={formAction}>
+          <DialogBody className="space-y-5">
           {state?.error && (
             <p className="text-sm text-destructive">{state.error}</p>
           )}
@@ -205,8 +208,9 @@ export function ContractFormDialog({
               disabled={isPending}
             />
           </div>
+          </DialogBody>
 
-          <div className="flex justify-end gap-2">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
@@ -219,7 +223,7 @@ export function ContractFormDialog({
               {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
               {isEdit ? "Salvar" : "Criar contrato"}
             </Button>
-          </div>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

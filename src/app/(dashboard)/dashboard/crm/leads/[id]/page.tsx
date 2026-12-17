@@ -111,6 +111,8 @@ export default async function LeadDetailPage({
                     <CreateCaseFromLeadButton
                       leadId={lead.id}
                       legalCaseId={lead.legalCaseId}
+                      legalCaseProtocol={lead.legalCaseProtocol}
+                      clientDocument={lead.triage?.cpfCnpj}
                     />
                   </div>
                 )}

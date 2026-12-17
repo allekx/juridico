@@ -1,5 +1,6 @@
 import type { CasePriority, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma/client";
+import { nextCaseProtocol, ensureCaseProtocol } from "@/lib/cases/case-protocol";
 import { ensureKanbanStatuses } from "@/lib/kanban/queries";
 import type { KanbanColumnSlug } from "@/constants/kanban";
 
@@ -17,7 +18,7 @@ export async function findLegalCaseForLead(officeId: string, leadId: string) {
       deletedAt: null,
       description: { contains: buildLeadCaseMarker(leadId) },
     },
-    select: { id: true, title: true },
+    select: { id: true, title: true, caseNumber: true },
   });
 }
 
@@ -144,6 +145,7 @@ async function createLegalCaseCore(
   clientId: string;
   clientCreated: boolean;
   created: boolean;
+  caseNumber: string;
 }> {
   if (input.leadId) {
     const existing = await findLegalCaseForLead(input.officeId, input.leadId);
@@ -152,11 +154,13 @@ async function createLegalCaseCore(
         where: { id: existing.id },
         select: { clientId: true },
       });
+      const caseNumber = await ensureCaseProtocol(existing.id);
       return {
         caseId: existing.id,
         clientId: existingCase!.clientId,
         clientCreated: false,
         created: false,
+        caseNumber,
       };
     }
   }
@@ -199,12 +203,15 @@ async function createLegalCaseCore(
       clientNotes: input.clientNotes,
     });
 
+    const caseNumber = await nextCaseProtocol(tx, input.officeId);
+
     const caseRecord = await tx.case.create({
       data: {
         officeId: input.officeId,
         clientId: client.id,
         lawyerId: lawyerUserId,
         statusId: status.id,
+        caseNumber,
         caseType: input.caseType,
         title: input.title,
         description: description || null,
@@ -225,6 +232,7 @@ async function createLegalCaseCore(
       caseId: caseRecord.id,
       clientId: client.id,
       clientCreated,
+      caseNumber,
     };
   });
 

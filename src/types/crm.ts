@@ -75,6 +75,7 @@ export interface CrmLeadTriageDetail {
 export interface CrmLeadDetail extends CrmLeadRow {
   legalCaseId: string | null;
   legalCaseTitle: string | null;
+  legalCaseProtocol: string | null;
   triage: CrmLeadTriageDetail | null;
 }
 
