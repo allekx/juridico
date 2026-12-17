@@ -15,10 +15,15 @@ import {
   Menu,
   X,
   UserCog,
+  Building2,
 } from "lucide-react";
 import { ROLE_LABELS } from "@/constants/roles";
 import { hasPermission } from "@/lib/auth/permissions";
 import { AppNavLink } from "@/components/shared/navigation/app-nav-link";
+import {
+  SidebarNavFolder,
+  type SidebarNavItem,
+} from "@/components/shared/navigation/sidebar-nav-folder";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { LogoutButton } from "@/components/shared/auth/logout-button";
 import { Separator } from "@/components/ui/separator";
@@ -26,22 +31,7 @@ import { useOverlayMenu } from "@/hooks/use-overlay-menu";
 import { cn } from "@/lib/utils";
 import type { AuthUser } from "@/types/auth";
 
-interface NavItem {
-  href: string;
-  label: string;
-  icon: React.ReactNode;
-  permission?: Parameters<typeof hasPermission>[1];
-  exact?: boolean;
-}
-
-const NAV_ITEMS: NavItem[] = [
-  {
-    href: "/dashboard",
-    label: "Dashboard",
-    icon: <LayoutDashboard className="h-4 w-4" strokeWidth={1.5} />,
-    permission: "dashboard:read",
-    exact: true,
-  },
+const ESCRITORIO_ITEMS: SidebarNavItem[] = [
   {
     href: "/dashboard/crm",
     label: "CRM",
@@ -71,6 +61,16 @@ const NAV_ITEMS: NavItem[] = [
     label: "Documentos",
     icon: <FileText className="h-4 w-4" strokeWidth={1.5} />,
     permission: "documentos:read",
+  },
+];
+
+const NAV_ITEMS: SidebarNavItem[] = [
+  {
+    href: "/dashboard",
+    label: "Dashboard",
+    icon: <LayoutDashboard className="h-4 w-4" strokeWidth={1.5} />,
+    permission: "dashboard:read",
+    exact: true,
   },
   {
     href: "/dashboard/financeiro",
@@ -119,9 +119,33 @@ export function AppSidebar({ user }: AppSidebarProps) {
     (item) => !item.permission || hasPermission(user.role, item.permission)
   );
 
+  const dashboardItem = visibleItems.find((item) => item.href === "/dashboard");
+  const itemsAfterEscritorio = visibleItems.filter(
+    (item) => item.href !== "/dashboard"
+  );
+
   const nav = (
     <>
-      {visibleItems.map((item) => (
+      {dashboardItem ? (
+        <AppNavLink
+          href={dashboardItem.href}
+          label={dashboardItem.label}
+          icon={dashboardItem.icon}
+          exact={dashboardItem.exact}
+          trackPending={false}
+          onClick={closeMenu}
+        />
+      ) : null}
+
+      <SidebarNavFolder
+        label="Escritório"
+        icon={<Building2 className="h-4 w-4" strokeWidth={1.5} />}
+        items={ESCRITORIO_ITEMS}
+        role={user.role}
+        onNavigate={closeMenu}
+      />
+
+      {itemsAfterEscritorio.map((item) => (
         <AppNavLink
           key={item.href}
           href={item.href}
