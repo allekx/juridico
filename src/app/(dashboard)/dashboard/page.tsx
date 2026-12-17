@@ -25,6 +25,7 @@ function getGreeting(): string {
 async function DashboardPageContent() {
   const user = await withAuth();
   const showRevenue = hasPermission(user.role, "financeiro:read");
+  const showUserAdmin = hasPermission(user.role, "admin:write");
   const { kpis, charts } = await getDashboardData(user.officeId);
 
   return (
@@ -33,12 +34,19 @@ async function DashboardPageContent() {
         title={`${getGreeting()}, ${user.name.split(" ")[0]}`}
         description="Indicadores e tendências do escritório em tempo real."
       >
-        <Button asChild size="sm">
-          <Link href="/dashboard/crm">
-            Abrir CRM
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {showUserAdmin ? (
+            <Button asChild size="sm" variant="outline">
+              <Link href="/dashboard/admin/usuarios">Usuários do sistema</Link>
+            </Button>
+          ) : null}
+          <Button asChild size="sm">
+            <Link href="/dashboard/crm">
+              Abrir CRM
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+        </div>
       </PageHeader>
 
       <DashboardKpisGrid kpis={kpis} showRevenue={showRevenue} />

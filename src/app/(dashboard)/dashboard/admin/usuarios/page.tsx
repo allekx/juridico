@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { ADMIN_ROLES } from "@/constants/roles";
-import { withRole } from "@/lib/auth/guards";
+import { withPermission } from "@/lib/auth/guards";
 import { getOfficeUsers } from "@/lib/admin/users-queries";
 import { UserCreateForm } from "@/components/modules/admin/user-create-form";
 import { UsersTable } from "@/components/modules/admin/users-table";
@@ -14,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminUsersPage() {
-  const user = await withRole(ADMIN_ROLES);
+  const user = await withPermission("admin:write");
 
   const users = await getOfficeUsers(user.officeId);
 

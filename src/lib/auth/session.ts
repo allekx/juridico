@@ -128,21 +128,27 @@ export const getCurrentUser = cache(async (): Promise<AuthUser | null> => {
   if (!authUser?.id) return null;
 
   const fromJwt = buildAuthUserFromJwt(authUser);
+  const dbUser = await getCachedDbUser(authUser.id, authUser.email);
+
+  // Perfil ativo no Prisma é a fonte da verdade (papel, escritório, nome).
+  if (dbUser) {
+    if (
+      fromJwt?.role !== dbUser.role ||
+      fromJwt?.officeId !== dbUser.officeId
+    ) {
+      scheduleMetadataSync(dbUser.id, dbUser.role, dbUser.officeId, {
+        name: dbUser.name,
+        avatarUrl: dbUser.avatarUrl,
+      });
+    }
+    return dbUser;
+  }
+
   if (fromJwt) {
     return fromJwt;
   }
 
-  const dbUser = await getCachedDbUser(authUser.id, authUser.email);
-  if (!dbUser) {
-    return null;
-  }
-
-  scheduleMetadataSync(dbUser.id, dbUser.role, dbUser.officeId, {
-    name: dbUser.name,
-    avatarUrl: dbUser.avatarUrl,
-  });
-
-  return dbUser;
+  return null;
 });
 
 export async function requireAuth(): Promise<AuthUser> {

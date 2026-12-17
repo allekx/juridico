@@ -14,6 +14,7 @@ import {
   Newspaper,
   Menu,
   X,
+  UserCog,
 } from "lucide-react";
 import { ROLE_LABELS } from "@/constants/roles";
 import { hasPermission } from "@/lib/auth/permissions";
@@ -94,6 +95,12 @@ const NAV_ITEMS: NavItem[] = [
     label: "Administração",
     icon: <Settings className="h-4 w-4" strokeWidth={1.5} />,
     permission: "admin:read",
+  },
+  {
+    href: "/dashboard/admin/usuarios",
+    label: "Usuários",
+    icon: <UserCog className="h-4 w-4" strokeWidth={1.5} />,
+    permission: "admin:write",
   },
 ];
 
