@@ -39,17 +39,39 @@ async function countActiveAdmins(officeId: string): Promise<number> {
   });
 }
 
-async function setSupabaseBan(userId: string, banned: boolean): Promise<void> {
+function isSupabaseUserMissing(message: string): boolean {
+  const lower = message.toLowerCase();
+  return (
+    lower.includes("user not found") ||
+    lower.includes("not found") ||
+    lower.includes("user_not_found")
+  );
+}
+
+/**
+ * Bloqueia login no Supabase quando o UUID existe la.
+ * Contas so no Prisma (legado) ignoram sem falhar: o login ja cai no `isActive`.
+ */
+async function syncSupabaseBan(userId: string, banned: boolean): Promise<boolean> {
   const admin = createAdminClient();
   const { error } = await admin.auth.admin.updateUserById(userId, {
     ban_duration: banned ? "876000h" : "none",
   });
 
-  if (error) {
-    throw new OfficeUserAdminError(
-      error.message || "Falha ao atualizar bloqueio no Supabase Auth"
-    );
+  if (!error) {
+    return true;
   }
+
+  if (isSupabaseUserMissing(error.message)) {
+    console.warn(
+      `[admin] Supabase Auth sem usuario ${userId}; status aplicado só no Prisma.`
+    );
+    return false;
+  }
+
+  throw new OfficeUserAdminError(
+    error.message || "Falha ao atualizar bloqueio no Supabase Auth"
+  );
 }
 
 export async function setOfficeUserActive(
@@ -68,12 +90,14 @@ export async function setOfficeUserActive(
     }
   }
 
-  await setSupabaseBan(userId, !isActive);
-
-  return prisma.user.update({
+  const updated = await prisma.user.update({
     where: { id: userId },
     data: { isActive },
   });
+
+  await syncSupabaseBan(userId, !isActive);
+
+  return updated;
 }
 
 export async function resetOfficeUserPassword(
@@ -90,6 +114,11 @@ export async function resetOfficeUserPassword(
   });
 
   if (error) {
+    if (isSupabaseUserMissing(error.message)) {
+      throw new OfficeUserAdminError(
+        "Usuário existe no sistema, mas não no Supabase Auth. Recrie o login em Novo usuário ou use db:sync-user."
+      );
+    }
     throw new OfficeUserAdminError(
       error.message || "Falha ao redefinir senha no Supabase Auth"
     );

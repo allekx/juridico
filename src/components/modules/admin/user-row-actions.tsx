@@ -40,6 +40,7 @@ export function UserRowActions({ user, currentUserId }: UserRowActionsProps) {
     startTransition(async () => {
       const result = await setOfficeUserActiveAction(user.id, nextActive);
       if (result.success) {
+        setError(null);
         router.refresh();
       } else {
         setError(result.error ?? "Não foi possível atualizar o usuário");
