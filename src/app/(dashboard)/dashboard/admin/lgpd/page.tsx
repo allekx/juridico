@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { ADMIN_ROLES } from "@/constants/roles";
 import { withRole } from "@/lib/auth/guards";
 import {
@@ -11,7 +9,6 @@ import {
 } from "@/lib/lgpd/queries";
 import { AdminLgpdPanel } from "@/components/modules/lgpd/admin-lgpd-panel";
 import { PageHeader } from "@/components/ui/typography";
-import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "LGPD | Administração",
@@ -29,13 +26,6 @@ export default async function AdminLgpdPage() {
 
   return (
     <div className="space-y-6">
-      <Button asChild variant="ghost" size="sm" className="-ml-2">
-        <Link href="/dashboard/admin">
-          <ArrowLeft className="h-4 w-4" />
-          Administração
-        </Link>
-      </Button>
-
       <PageHeader title="Conformidade LGPD" />
 
       <AdminLgpdPanel

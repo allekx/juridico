@@ -16,6 +16,9 @@ import {
   X,
   UserCog,
   Building2,
+  Shield,
+  ScrollText,
+  SlidersHorizontal,
 } from "lucide-react";
 import { ROLE_LABELS } from "@/constants/roles";
 import { hasPermission } from "@/lib/auth/permissions";
@@ -64,6 +67,33 @@ const ESCRITORIO_ITEMS: SidebarNavItem[] = [
   },
 ];
 
+const ADMINISTRACAO_ITEMS: SidebarNavItem[] = [
+  {
+    href: "/dashboard/admin/usuarios",
+    label: "Usuários",
+    icon: <UserCog className="h-4 w-4" strokeWidth={1.5} />,
+    permission: "admin:write",
+  },
+  {
+    href: "/dashboard/admin/auditoria",
+    label: "Auditoria",
+    icon: <ScrollText className="h-4 w-4" strokeWidth={1.5} />,
+    permission: "admin:read",
+  },
+  {
+    href: "/dashboard/admin/lgpd",
+    label: "Conformidade LGPD",
+    icon: <Shield className="h-4 w-4" strokeWidth={1.5} />,
+    permission: "admin:read",
+  },
+  {
+    href: "/dashboard/admin/configuracoes",
+    label: "Configurações",
+    icon: <SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} />,
+    permission: "admin:read",
+  },
+];
+
 const NAV_ITEMS: SidebarNavItem[] = [
   {
     href: "/dashboard",
@@ -89,18 +119,6 @@ const NAV_ITEMS: SidebarNavItem[] = [
     label: "Blog",
     icon: <Newspaper className="h-4 w-4" strokeWidth={1.5} />,
     permission: "blog:read",
-  },
-  {
-    href: "/dashboard/admin",
-    label: "Administração",
-    icon: <Settings className="h-4 w-4" strokeWidth={1.5} />,
-    permission: "admin:read",
-  },
-  {
-    href: "/dashboard/admin/usuarios",
-    label: "Usuários",
-    icon: <UserCog className="h-4 w-4" strokeWidth={1.5} />,
-    permission: "admin:write",
   },
 ];
 
@@ -156,6 +174,14 @@ export function AppSidebar({ user }: AppSidebarProps) {
           onClick={closeMenu}
         />
       ))}
+
+      <SidebarNavFolder
+        label="Administração"
+        icon={<Settings className="h-4 w-4" strokeWidth={1.5} />}
+        items={ADMINISTRACAO_ITEMS}
+        role={user.role}
+        onNavigate={closeMenu}
+      />
     </>
   );
 

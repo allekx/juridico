@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { withPermission } from "@/lib/auth/guards";
 import {
   getOfficeUserStats,
@@ -9,7 +7,6 @@ import {
 } from "@/lib/admin/users-queries";
 import { UsersAdminPanel } from "@/components/modules/admin/users-admin-panel";
 import { PageHeader } from "@/components/ui/typography";
-import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Usuários | Administração",
@@ -33,15 +30,7 @@ export default async function AdminUsersPage({
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-8">
-      <div className="space-y-4">
-        <Button variant="ghost" size="sm" className="-ml-2 w-fit" asChild>
-          <Link href="/dashboard/admin">
-            <ArrowLeft className="h-4 w-4" />
-            Administração
-          </Link>
-        </Button>
-        <PageHeader title="Usuários" />
-      </div>
+      <PageHeader title="Usuários" />
 
       <UsersAdminPanel
         users={users}
