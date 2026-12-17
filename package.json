@@ -16,7 +16,8 @@
     "db:studio": "prisma studio",
     "db:seed": "prisma db seed",
     "db:seed:admin": "npx tsx prisma/seed-admin.ts",
-    "db:sync-user": "npx tsx prisma/sync-auth-user.ts"
+    "db:sync-user": "npx tsx prisma/sync-auth-user.ts",
+    "db:reset-operations": "npx tsx scripts/reset-operational-data.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
@@ -48,6 +49,7 @@
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.2",
     "autoprefixer": "^10.4.20",
+    "dotenv": "^16.6.1",
     "eslint": "^9.17.0",
     "eslint-config-next": "^15.1.3",
     "postcss": "^8.4.49",

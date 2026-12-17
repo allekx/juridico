@@ -27,7 +27,7 @@ Plataforma completa para escritórios de advocacia: site institucional, triagem 
 
 | Área | Rotas | Descrição |
 |------|-------|-----------|
-| **Site público** | `/`, `/areas-de-atuacao`, `/triagem`, `/blog`, `/consulta`, `/bio` | Home institucional (hero + 4 áreas em destaque), 8 landings de áreas, triagem, blog, consulta de andamento, **link na bio** |
+| **Site público** | `/`, `/areas-de-atuacao`, `/triagem`, `/blog`, `/consulta`, `/bio` | Home (4 áreas), landings por área, triagem, blog, **consulta** (CPF + protocolo `GA-AAAA-NNNNN`), **link na bio** |
 | **Dashboard** | `/dashboard` | KPIs, indicadores e atalhos |
 | **CRM** | `/dashboard/crm/*` | Leads, clientes, casos, histórico, funil comercial |
 | **Kanban Jurídico** | `/dashboard/kanban` | Fluxo operacional dos processos (triagem → protocolado → arquivado) |
@@ -36,7 +36,7 @@ Plataforma completa para escritórios de advocacia: site institucional, triagem 
 | **Agenda / Tarefas** | `/dashboard/agenda`, `/dashboard/tarefas` | Compromissos e tarefas internas |
 | **Blog (admin)** | `/dashboard/blog/*` | Posts, categorias e tags |
 | **Relatórios** | `/dashboard/relatorios/*` | Exportação CSV por módulo |
-| **Admin** | `/dashboard/admin/*` | Auditoria, LGPD |
+| **Admin** | `/dashboard/admin/*` | Usuários, auditoria, LGPD, configurações (menu **Administração** na sidebar) |
 | **Portal** | `/portal/*` | Área do cliente (processos, documentos, timeline) |
 | **Auth** | `/login`, `/recuperar-senha` | Login da equipe interna |
 
@@ -63,16 +63,23 @@ npm install
 ### 2. Variáveis de ambiente
 
 ```bash
-cp .env.example .env
+cp .env.example .env.local
 ```
 
-Preencha todas as variáveis (detalhes na seção [Variáveis de ambiente](#variáveis-de-ambiente)).
+Preencha todas as variáveis (detalhes na [seção abaixo](#variáveis-de-ambiente)). Em projeto já na Vercel:
+
+```bash
+vercel link
+vercel env pull .env.local
+```
+
+Scripts que usam Prisma (`db:push`, `db:seed`, `db:reset-operations`) leem `.env.local` ou `.env` na raiz do repositório.
 
 ### 3. Banco de dados
 
 ```bash
 npm run db:push      # aplica schema no Supabase
-npm run db:seed      # dados de demonstração (opcional)
+npm run db:seed       # dados de demonstração (opcional; não use antes do go-live real)
 npm run db:seed:admin # admin padrão no Prisma + Supabase Auth
 ```
 
@@ -83,7 +90,7 @@ No painel Supabase → **Authentication → URL Configuration**:
 - **Site URL:** valor de `NEXT_PUBLIC_APP_URL`
 - **Redirect URLs:** `http://localhost:3000/auth/callback` e URL de produção
 
-Crie o bucket de storage **`client-documents`** (se ainda não existir).
+Crie os buckets **`client-documents`** e **`triage-documents`** (se ainda não existirem).
 
 ### 5. Rodar localmente
 
@@ -128,6 +135,23 @@ Acesse `http://localhost:3000` (ou a porta exibida no terminal).
 | `npm run db:seed:admin` | Cria/atualiza admin padrão |
 | `npm run db:sync-user` | Vincula usuário Supabase → banco Prisma |
 | `npm run db:studio` | Prisma Studio |
+| `npm run db:reset-operations` | **Apaga dados operacionais de teste** (leads, CRM, kanban, clientes, documentos, agenda, tarefas, financeiro, notificações, auditoria e anexos no storage). Mantém escritório, equipe, colunas do kanban, blog, termos LGPD e depoimentos do site |
+
+### Limpar dados antes do uso real
+
+Requer `DATABASE_URL` (ou `DIRECT_URL`) em `.env.local`. Use **session pooler** (`DIRECT_URL`, porta 5432) se a transação for lenta no pooler transaction.
+
+**PowerShell:**
+
+```powershell
+$env:CONFIRM="RESET_OPERATIONAL_DATA"
+npm run db:reset-operations -- --dry-run   # só contagem
+npm run db:reset-operations                # executa (irreversível)
+```
+
+Não rode `db:seed` depois da limpeza (recria demo). Para admin: `db:seed:admin`.
+
+Implementação: `scripts/reset-operational-data.ts` (carrega env via `scripts/load-env.ts`).
 
 ### Criar usuário pela administração (recomendado)
 
@@ -175,7 +199,9 @@ Dois funis distintos (**não são duplicatas**):
 | **Fase** | Comercial | Operacional |
 | **Colunas** | Novo → Contatado → … → Convertido | Novo → Triagem → … → Arquivado |
 
-**Fluxo:** Site/Triagem → Lead (CRM) → Cliente + Caso → Kanban Jurídico
+**Fluxo:** Site/Triagem/Formulário de contato → Lead (CRM) → Cliente + Caso (protocolo `GA-{ano}-{5 dígitos}`) → Kanban Jurídico
+
+A sidebar do dashboard agrupa **Escritório** (CRM, Kanban, Agenda, Tarefas, Documentos) e **Administração** (Usuários, Auditoria, LGPD, Configurações). Logo da sidebar: `public/brand/gurgeladv-bgazul-300x.png`.
 
 ---
 
@@ -234,6 +260,7 @@ Os arquivos originais ficam em `assets/imagens/`. O site usa as cópias em `publ
 | `logotipo-gurgel.png` | Logotipo tipográfico, sem o brasão |
 | `brasao.png` | Símbolo: favicon, sidebar, login e demais marcas reduzidas |
 | `gurgeladv-grafismo-azul.png` | Grafismo oficial azul (300ppi) no hero da home (`BRAND.assets.grafismoAzul`) |
+| `gurgeladv-bgazul-300x.png` | Marca na sidebar do dashboard (`BRAND.assets.dashboardSidebar`) |
 | `banner-curvo-azul-brasao.png` | Banner curvo oficial (azul + coral + brasão), topo da `/bio` |
 | `favicon-48.png`, `favicon-192.png`, `favicon-512.png` | Ícones crema + brasão (aba do navegador, PWA/manifest) |
 | `public/images/hero-consulta-juridica.png` | Foto da consulta no hero da home |
@@ -281,7 +308,7 @@ Sem indicador “Scroll” no rodapé do hero. Ordem das seções na home: hero 
 | Item | Detalhe |
 |------|---------|
 | Na home | **4** cards: Previdenciário (carro-chefe, `sm:col-span-2`, selo “Carro-chefe”), Família, Criminal, Trabalhista (`HOME_FEATURED_PRACTICE_AREA_SLUGS`) |
-| SEO / triagem | **8** páginas em `/areas-de-atuacao/[slug]` e lista completa em `PRACTICE_AREA_SLUGS` (rodapé, formulário de contato, triagem) |
+| Site / triagem / CRM | As mesmas **4** áreas em `PRACTICE_AREA_SLUGS`: landings `/areas-de-atuacao/[slug]`, wizard de triagem e funil comercial |
 | Helper | `getHomeFeaturedPracticeAreas()` em `src/lib/practice-areas.ts` |
 
 ### Home: Contato (seção 06)
@@ -347,6 +374,8 @@ Prioridade orgânica: **«Gurgel Advogados»** (marca + domínio + Google Busine
 5. Supabase Auth → adicionar URL de produção em Redirect URLs
 6. `vercel.json`: redirect **301** de `juridico-chi.vercel.app` → `https://www.gurgeladvogados.com` (não usar o host `*.vercel.app` como URL canônica)
 
+**Go-live:** se o ambiente tiver só dados de teste, rode `db:reset-operations` na máquina com `vercel env pull .env.local` apontando para o banco de produção (confira com `--dry-run` antes).
+
 ---
 
 ## Próximos passos
@@ -362,7 +391,7 @@ Itens sugeridos para continuar o desenvolvimento:
 - [ ] Monitoramento de performance em produção (Vercel Analytics / logs Supabase)
 - [x] Identidade visual Gurgel Advogados (Regal Blue, Light Coral, Crema, brasão e logo)
 - [x] Home: hero com grafismo azul oficial, foto, luz de estúdio, título/intro institucionais e CTA único
-- [x] Home: 4 áreas em destaque (Previdenciário carro-chefe); 8 landing pages para SEO
+- [x] Home e funil: 4 áreas (Previdenciário carro-chefe); landings e triagem alinhadas
 - [x] Home: formulário de contato legível (painel crema)
 - [x] Cabeçalho: logo maior, faixa informativa some no scroll sem saltar layout, fundo translúcido
 - [x] Copy pública sem travessões (—) nos blocos principais do site
@@ -376,7 +405,7 @@ Itens sugeridos para continuar o desenvolvimento:
 - [x] Redirect do domínio legado `juridico-chi.vercel.app` para o site oficial (`vercel.json`)
 - [ ] Logo crema em arquivo dedicado (`public/brand/`); hoje o rodapé usa filtro CSS `brand-logo-crema`
 - [ ] Revisar copy institucional restante (depoimentos demo; reativar ou substituir `STATS` / `trustBadges` se forem publicados)
-- [ ] Alinhar `knowsAbout` no JSON-LD com as 4 áreas em destaque ou manter as 8 especialidades
+- [ ] Alinhar `knowsAbout` no JSON-LD com as 4 áreas publicadas
 - [ ] LinkedIn e demais redes em `src/constants/bio.ts` (se forem oficiais)
 
 ---
@@ -385,6 +414,7 @@ Itens sugeridos para continuar o desenvolvimento:
 
 | Problema | Causa / solução |
 |----------|-----------------|
+| `DATABASE_URL não encontrada` em scripts locais | Criar `.env.local` (copiar de `.env.example`) ou `vercel env pull .env.local` |
 | Login ok no Supabase, erro no sistema | Rodar `npm run db:sync-user -- email role` |
 | Lentidão extrema no localhost | `npm run dev:clean`; verificar `DATABASE_URL` com pooler |
 | `ConnectionReset` no Prisma | Conexão Supabase instável; retry já implementado; confirmar pooler |
@@ -424,6 +454,9 @@ prisma/
 ├── seed.ts
 ├── seed-admin.ts
 └── sync-auth-user.ts      # Vincular Supabase ↔ Prisma
+scripts/
+├── load-env.ts            # .env.local / .env para tsx
+└── reset-operational-data.ts  # Limpeza operacional (go-live)
 ```
 
 ---
