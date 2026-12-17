@@ -48,18 +48,18 @@ export function UserRowActions({ user, currentUserId }: UserRowActionsProps) {
   };
 
   return (
-    <div className="flex flex-col items-end gap-2">
+  <div className="inline-flex flex-col items-end gap-1">
       {error ? (
-        <p className="max-w-[14rem] text-right text-xs text-destructive">
+        <p className="max-w-[12rem] text-right text-[0.65rem] leading-snug text-destructive">
           {error}
         </p>
       ) : null}
-      <div className="flex flex-wrap justify-end gap-1">
+      <div className="inline-flex items-center justify-end gap-0.5">
         <Button
           type="button"
-          variant="ghost"
+          variant="outline"
           size="sm"
-          className="h-8 px-2 text-xs"
+          className="h-8 gap-1.5 px-2.5 text-xs"
           onClick={() => setResetOpen(true)}
         >
           <KeyRound className="h-3.5 w-3.5" />
@@ -68,9 +68,9 @@ export function UserRowActions({ user, currentUserId }: UserRowActionsProps) {
         {!isSelf ? (
           <Button
             type="button"
-            variant="ghost"
+            variant={user.isActive ? "ghost" : "secondary"}
             size="sm"
-            className="h-8 px-2 text-xs"
+            className="h-8 gap-1.5 px-2.5 text-xs"
             disabled={isPending}
             onClick={toggleActive}
           >
