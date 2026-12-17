@@ -17,13 +17,13 @@ import {
 export const metadata = buildMetadata({
   title: "Blog Jurídico",
   description:
-    "Artigos, análises e orientações jurídicas do escritório Gurgel Advogados. Conteúdo sobre direito trabalhista, empresarial, família, criminal e mais.",
+    "Artigos e orientações jurídicas do Gurgel Advogados sobre previdenciário, família, criminal e trabalhista.",
   path: "/blog",
   keywords: [
     "blog jurídico",
     "artigos advocacia",
     "direito trabalhista",
-    "direito empresarial",
+    "direito previdenciário",
     "orientação jurídica",
   ],
 });

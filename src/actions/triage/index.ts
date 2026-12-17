@@ -283,6 +283,9 @@ export async function completeTriageAction(
 
     try {
       revalidatePath("/dashboard/crm");
+      revalidatePath("/dashboard/crm/leads");
+      revalidatePath("/dashboard/crm/kanban");
+      revalidatePath(`/dashboard/crm/leads/${lead.id}`);
       revalidatePath("/dashboard/admin/lgpd");
     } catch (revalidateError) {
       console.error("[triage] revalidatePath:", revalidateError);
