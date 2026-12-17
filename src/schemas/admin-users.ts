@@ -12,10 +12,10 @@ const provisionableRoles = [
 const passwordFields = {
   password: z
     .string()
-    .min(8, "Senha deve ter no mÌnimo 8 caracteres")
+    .min(8, "Senha deve ter no m√≠nimo 8 caracteres")
     .regex(
       /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
-      "Senha deve conter mai˙scula, min˙scula e n˙mero"
+      "Senha deve conter mai√∫scula, min√∫scula e n√∫mero"
     ),
   confirmPassword: z.string().min(1, "Confirme a senha"),
 };
@@ -28,16 +28,16 @@ export const createOfficeUserSchema = z
       .max(255, "Nome muito longo"),
     email: z
       .string()
-      .min(1, "E-mail È obrigatÛrio")
-      .email("E-mail inv·lido")
+      .min(1, "E-mail √© obrigat√≥rio")
+      .email("E-mail inv√°lido")
       .transform((v) => v.trim().toLowerCase()),
     role: z.enum(provisionableRoles, {
-      errorMap: () => ({ message: "Selecione um perfil v·lido" }),
+      errorMap: () => ({ message: "Selecione um perfil v√°lido" }),
     }),
     ...passwordFields,
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "As senhas n„o coincidem",
+    message: "As senhas n√£o coincidem",
     path: ["confirmPassword"],
   });
 
@@ -45,10 +45,10 @@ export type CreateOfficeUserInput = z.infer<typeof createOfficeUserSchema>;
 
 export const resetOfficeUserPasswordSchema = z
   .object({
-    userId: z.string().uuid("Usu·rio inv·lido"),
+    userId: z.string().uuid("Usu√°rio inv√°lido"),
     ...passwordFields,
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "As senhas n„o coincidem",
+    message: "As senhas n√£o coincidem",
     path: ["confirmPassword"],
   });

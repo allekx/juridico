@@ -23,7 +23,7 @@ async function findAuthUserByEmail(email: string) {
 
     if (error) {
       throw new ProvisionUserError(
-        `N„o foi possÌvel consultar o Supabase Auth: ${error.message}`
+        `N√£o foi poss√≠vel consultar o Supabase Auth: ${error.message}`
       );
     }
 
@@ -57,7 +57,7 @@ export interface ProvisionOfficeUserInput {
 }
 
 /**
- * Cria ou reconcilia usu·rio no Supabase Auth e na tabela `users` (mesmo ID).
+ * Cria ou reconcilia usu√°rio no Supabase Auth e na tabela `users` (mesmo ID).
  */
 export async function provisionOfficeUser(
   input: ProvisionOfficeUserInput
@@ -90,7 +90,7 @@ export async function provisionOfficeUser(
         authUser = await findAuthUserByEmail(email);
       } else {
         throw new ProvisionUserError(
-          error.message || "Falha ao criar usu·rio no Supabase Auth"
+          error.message || "Falha ao criar usu√°rio no Supabase Auth"
         );
       }
     } else if (data.user) {
@@ -100,13 +100,13 @@ export async function provisionOfficeUser(
 
   if (!authUser) {
     throw new ProvisionUserError(
-      "N„o foi possÌvel criar ou localizar o usu·rio no Supabase Auth"
+      "N√£o foi poss√≠vel criar ou localizar o usu√°rio no Supabase Auth"
     );
   }
 
   if (existingDb && existingDb.id !== authUser.id) {
     throw new ProvisionUserError(
-      "Este e-mail j· est· vinculado a outro ID no banco. Use db:sync-user no terminal ou contate o suporte tÈcnico."
+      "Este e-mail j√° est√° vinculado a outro ID no banco. Use db:sync-user no terminal ou contate o suporte t√©cnico."
     );
   }
 

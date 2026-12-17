@@ -35,10 +35,10 @@ export function UserCreateForm() {
         </div>
         <div>
           <CardTitle className="text-base font-sans font-medium">
-            Novo usuário
+            Novo usuÃ¡rio
           </CardTitle>
           <p className="mt-1 text-sm text-muted-foreground">
-            Cria login no Supabase e perfil no sistema do escritório.
+            Cria login no Supabase e perfil no sistema do escritÃ³rio.
           </p>
         </div>
       </CardHeader>
@@ -49,13 +49,13 @@ export function UserCreateForm() {
             role="status"
           >
             <p className="font-medium text-success">
-              Usuário criado com sucesso
+              UsuÃ¡rio criado com sucesso
             </p>
             <p className="mt-1 text-muted-foreground">
               <span className="text-foreground">{state.data?.name}</span> pode
               entrar em <span className="text-foreground">/login</span> com o
               e-mail <span className="text-foreground">{state.data?.email}</span>{" "}
-              e a senha inicial que você definiu no formulário.
+              e a senha inicial que vocÃª definiu no formulÃ¡rio.
             </p>
           </div>
         ) : null}
@@ -131,17 +131,17 @@ export function UserCreateForm() {
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Mínimo 8 caracteres, com maiúscula, minúscula e número.
+            MÃ­nimo 8 caracteres, com maiÃºscula, minÃºscula e nÃºmero.
           </p>
 
           <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
             {isPending ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Criando…
+                CriandoÂ…
               </>
             ) : (
-              "Criar usuário"
+              "Criar usuÃ¡rio"
             )}
           </Button>
         </form>

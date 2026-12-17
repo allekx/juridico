@@ -22,7 +22,7 @@ export async function getOfficeUserOrThrow(
   });
 
   if (!user) {
-    throw new OfficeUserAdminError("Usu·rio n„o encontrado neste escritÛrio");
+    throw new OfficeUserAdminError("Usu√°rio n√£o encontrado neste escrit√≥rio");
   }
 
   return user;
@@ -63,7 +63,7 @@ export async function setOfficeUserActive(
     const admins = await countActiveAdmins(officeId);
     if (admins <= 1) {
       throw new OfficeUserAdminError(
-        "N„o È possÌvel desativar o ˙nico administrador ativo do escritÛrio"
+        "N√£o √© poss√≠vel desativar o √∫nico administrador ativo do escrit√≥rio"
       );
     }
   }

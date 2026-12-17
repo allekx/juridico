@@ -49,7 +49,7 @@ export function UserResetPasswordDialog({
         </DialogHeader>
         <p className="px-6 text-sm text-muted-foreground">
           Nova senha para <span className="text-foreground">{userName}</span>.
-          O usuário entra em /login com esta senha.
+          O usuÃ¡rio entra em /login com esta senha.
         </p>
         <form
           key={open ? userId : "closed"}
@@ -83,7 +83,7 @@ export function UserResetPasswordDialog({
             />
           </div>
           <p className="text-xs text-muted-foreground">
-            Mínimo 8 caracteres, com maiúscula, minúscula e número.
+            MÃ­nimo 8 caracteres, com maiÃºscula, minÃºscula e nÃºmero.
           </p>
           <div className="flex justify-end gap-2 pt-2">
             <Button
@@ -98,7 +98,7 @@ export function UserResetPasswordDialog({
               {isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Salvando…
+                  SalvandoÂ…
                 </>
               ) : (
                 "Salvar senha"

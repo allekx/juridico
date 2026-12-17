@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/ui/typography";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
-  title: "Usu·rios | AdministraÁ„o",
+  title: "Usu√°rios | Administra√ß√£o",
 };
 
 export default async function AdminUsersPage() {
@@ -24,11 +24,11 @@ export default async function AdminUsersPage() {
           <Button variant="ghost" size="sm" className="-ml-2 w-fit" asChild>
             <Link href="/dashboard/admin">
               <ArrowLeft className="h-4 w-4" />
-              AdministraÁ„o
+              Administra√ß√£o
             </Link>
           </Button>
           <PageHeader
-            title="Usu·rios do sistema"
+            title="Usu√°rios do sistema"
             description="Crie contas para advogados, assistentes e demais perfis com acesso ao painel"
           />
         </div>

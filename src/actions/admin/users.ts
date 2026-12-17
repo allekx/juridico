@@ -39,7 +39,7 @@ export async function createOfficeUserAction(
   if (!parsed.success) {
     return {
       success: false,
-      error: parsed.error.errors[0]?.message ?? "Dados inv·lidos",
+      error: parsed.error.errors[0]?.message ?? "Dados inv√°lidos",
     };
   }
 
@@ -65,7 +65,7 @@ export async function createOfficeUserAction(
       actor,
       "user",
       user.id,
-      `Usu·rio criado: ${user.name} (${user.email})`,
+      `Usu√°rio criado: ${user.name} (${user.email})`,
       { email: user.email, role: user.role }
     );
 
@@ -82,7 +82,7 @@ export async function createOfficeUserAction(
     console.error("[admin] createOfficeUserAction:", error);
     return {
       success: false,
-      error: "Erro ao criar usu·rio. Verifique as vari·veis do Supabase.",
+      error: "Erro ao criar usu√°rio. Verifique as vari√°veis do Supabase.",
     };
   }
 }
@@ -94,7 +94,7 @@ export async function setOfficeUserActiveAction(
   const actor = await withPermission("admin:write");
 
   if (actor.id === userId && !isActive) {
-    return { success: false, error: "VocÍ n„o pode desativar a prÛpria conta" };
+    return { success: false, error: "Voc√™ n√£o pode desativar a pr√≥pria conta" };
   }
 
   try {
@@ -109,8 +109,8 @@ export async function setOfficeUserActiveAction(
       "user",
       updated.id,
       isActive
-        ? `Usu·rio reativado: ${updated.name}`
-        : `Usu·rio desativado: ${updated.name}`,
+        ? `Usu√°rio reativado: ${updated.name}`
+        : `Usu√°rio desativado: ${updated.name}`,
       { email: updated.email, isActive }
     );
 
@@ -121,7 +121,7 @@ export async function setOfficeUserActiveAction(
       return { success: false, error: error.message };
     }
     console.error("[admin] setOfficeUserActiveAction:", error);
-    return { success: false, error: "Erro ao atualizar status do usu·rio" };
+    return { success: false, error: "Erro ao atualizar status do usu√°rio" };
   }
 }
 
@@ -140,7 +140,7 @@ export async function resetOfficeUserPasswordAction(
   if (!parsed.success) {
     return {
       success: false,
-      error: parsed.error.errors[0]?.message ?? "Dados inv·lidos",
+      error: parsed.error.errors[0]?.message ?? "Dados inv√°lidos",
     };
   }
 

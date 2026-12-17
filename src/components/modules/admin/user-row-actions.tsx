@@ -29,7 +29,7 @@ export function UserRowActions({ user, currentUserId }: UserRowActionsProps) {
       !window.confirm(
         `Deseja ${label} o acesso de ${user.name}?${
           !nextActive
-            ? " A pessoa n„o conseguir· entrar no painel atÈ ser reativada."
+            ? " A pessoa n√£o conseguir√° entrar no painel at√© ser reativada."
             : ""
         }`
       )
@@ -42,7 +42,7 @@ export function UserRowActions({ user, currentUserId }: UserRowActionsProps) {
       if (result.success) {
         router.refresh();
       } else {
-        setError(result.error ?? "N„o foi possÌvel atualizar o usu·rio");
+        setError(result.error ?? "N√£o foi poss√≠vel atualizar o usu√°rio");
       }
     });
   };
