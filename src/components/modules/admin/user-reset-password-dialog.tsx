@@ -5,7 +5,10 @@ import { Loader2 } from "lucide-react";
 import { resetOfficeUserPasswordAction } from "@/actions/admin/users";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -13,6 +16,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ActionResult } from "@/types/auth";
+
+const fieldGroupClass = "ds-input-group gap-2.5";
 
 interface UserResetPasswordDialogProps {
   open: boolean;
@@ -43,68 +48,76 @@ export function UserResetPasswordDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="md">
-        <DialogHeader>
+      <DialogContent size="md" className="gap-0 p-0 sm:max-w-md">
+        <DialogHeader className="space-y-2 px-6 py-5">
           <DialogTitle>Redefinir senha</DialogTitle>
+          <DialogDescription className="leading-relaxed">
+            Nova senha para{" "}
+            <span className="font-medium text-foreground">{userName}</span>. O
+            usuário entra em /login com esta senha.
+          </DialogDescription>
         </DialogHeader>
-        <p className="px-6 text-sm text-muted-foreground">
-          Nova senha para <span className="text-foreground">{userName}</span>.
-          O usuário entra em /login com esta senha.
-        </p>
-        <form
-          key={open ? userId : "closed"}
-          action={formAction}
-          className="space-y-4 px-6 pb-6 pt-2"
-        >
+
+        <form key={open ? userId : "closed"} action={formAction}>
           <input type="hidden" name="userId" value={userId} />
-          {state?.error && !state.success ? (
-            <p className="text-sm text-destructive">{state.error}</p>
-          ) : null}
-          <div className="ds-input-group">
-            <Label htmlFor={`password-${userId}`}>Nova senha</Label>
-            <Input
-              id={`password-${userId}`}
-              name="password"
-              type="password"
-              required
-              autoComplete="new-password"
-              disabled={isPending}
-            />
-          </div>
-          <div className="ds-input-group">
-            <Label htmlFor={`confirm-${userId}`}>Confirmar senha</Label>
-            <Input
-              id={`confirm-${userId}`}
-              name="confirmPassword"
-              type="password"
-              required
-              autoComplete="new-password"
-              disabled={isPending}
-            />
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Mínimo 8 caracteres, com maiúscula, minúscula e número.
-          </p>
-          <div className="flex justify-end gap-2 pt-2">
+
+          <DialogBody className="space-y-5">
+            {state?.error && !state.success ? (
+              <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
+                {state.error}
+              </p>
+            ) : null}
+
+            <div className={fieldGroupClass}>
+              <Label htmlFor={`password-${userId}`}>Nova senha</Label>
+              <Input
+                id={`password-${userId}`}
+                name="password"
+                type="password"
+                required
+                autoComplete="new-password"
+                disabled={isPending}
+              />
+            </div>
+
+            <div className={fieldGroupClass}>
+              <Label htmlFor={`confirm-${userId}`}>Confirmar senha</Label>
+              <Input
+                id={`confirm-${userId}`}
+                name="confirmPassword"
+                type="password"
+                required
+                autoComplete="new-password"
+                disabled={isPending}
+              />
+            </div>
+
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Mínimo 8 caracteres, com maiúscula, minúscula e número.
+            </p>
+          </DialogBody>
+
+          <DialogFooter className="gap-2 sm:gap-2">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={isPending}
+              className="w-full sm:w-auto"
             >
               Cancelar
             </Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
               {isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Salvando
+                  Salvando...
                 </>
               ) : (
                 "Salvar senha"
               )}
             </Button>
-          </div>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

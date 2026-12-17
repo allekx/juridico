@@ -35,10 +35,10 @@ export function UserCreateDialog({
           </Button>
         </DialogTrigger>
       ) : null}
-      <DialogContent size="lg" className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
+      <DialogContent size="md" className="gap-0 p-0 sm:max-w-md">
+        <DialogHeader className="space-y-2 px-6 py-5">
           <DialogTitle>Novo usuário</DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="leading-relaxed">
             Cria login no Supabase e perfil no escritório. O acesso ao painel fica
             ativo imediatamente após salvar.
           </DialogDescription>
