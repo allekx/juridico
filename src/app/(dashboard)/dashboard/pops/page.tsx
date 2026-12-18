@@ -3,6 +3,7 @@ import Link from "next/link";
 import { withPermission } from "@/lib/auth/guards";
 import { hasPermission } from "@/lib/auth/permissions";
 import { getPopHubAnalytics } from "@/lib/pops/attendance-queries";
+import { ensureOfficePopCatalog } from "@/lib/pops/db/seed-catalog";
 import { getPopHubStats } from "@/lib/pops/queries";
 import { PopHubAnalyticsPanel } from "@/components/modules/pops/pop-hub-analytics";
 import { PopCategoryHubCard } from "@/components/modules/pops/pop-category-hub-card";
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 
 export default async function PopsHubPage() {
   const user = await withPermission("pops:read");
+  await ensureOfficePopCatalog(user.officeId);
   const [categories, analytics] = await Promise.all([
     getPopHubStats(user.officeId),
     getPopHubAnalytics(user.officeId),
