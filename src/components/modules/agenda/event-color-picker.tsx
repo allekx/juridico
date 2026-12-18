@@ -25,7 +25,7 @@ export function EventColorPicker({
   return (
     <fieldset className="ds-input-group" disabled={disabled}>
       <legend className="text-sm font-medium leading-none text-foreground">
-        Cor no calendário
+        Cor no calendario
       </legend>
       <div className="flex flex-wrap gap-2 pt-1">
         {AGENDA_EVENT_COLORS.map((option) => (
