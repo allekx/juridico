@@ -21,6 +21,7 @@ import {
   Shield,
   ScrollText,
   SlidersHorizontal,
+  ListChecks,
 } from "lucide-react";
 import { BRAND } from "@/constants/brand";
 import { ROLE_LABELS } from "@/constants/roles";
@@ -66,6 +67,12 @@ const ESCRITORIO_ITEMS: SidebarNavItem[] = [
     label: "Documentos",
     icon: <FileText className="h-4 w-4" strokeWidth={1.5} />,
     permission: "documentos:read",
+  },
+  {
+    href: "/dashboard/pops",
+    label: "POPs",
+    icon: <ListChecks className="h-4 w-4" strokeWidth={1.5} />,
+    permission: "pops:read",
   },
 ];
 

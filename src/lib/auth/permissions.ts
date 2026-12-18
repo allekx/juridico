@@ -1,6 +1,6 @@
 import type { UserRole } from "@prisma/client";
 
-type Permission =
+export type Permission =
   | "dashboard:read"
   | "admin:read"
   | "admin:write"
@@ -18,6 +18,9 @@ type Permission =
   | "blog:write"
   | "blog:publish"
   | "relatorios:read"
+  | "pops:read"
+  | "pops:write"
+  | "pops:edit_content"
   | "portal:read";
 
 const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
@@ -39,6 +42,9 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "blog:write",
     "blog:publish",
     "relatorios:read",
+    "pops:read",
+    "pops:write",
+    "pops:edit_content",
   ],
   LAWYER: [
     "dashboard:read",
@@ -52,6 +58,9 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "agenda:write",
     "tarefas:read",
     "tarefas:write",
+    "pops:read",
+    "pops:write",
+    "pops:edit_content",
   ],
   ASSISTANT: [
     "dashboard:read",
@@ -63,6 +72,8 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "agenda:write",
     "tarefas:read",
     "tarefas:write",
+    "pops:read",
+    "pops:write",
   ],
   FINANCIAL: [
     "dashboard:read",

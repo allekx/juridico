@@ -7,6 +7,7 @@ export const CLIENT_FOLDER_TABS: { id: ClientFolderTab; label: string }[] = [
   { id: "procuracoes", label: "Procurações" },
   { id: "historico", label: "Histórico" },
   { id: "mensagens", label: "Mensagens" },
+  { id: "pops", label: "POPs" },
 ];
 
 export const FOLDER_ACTION_LABELS: Record<ClientFolderAction, string> = {

@@ -56,6 +56,49 @@ enum TriageStatus {
   COMPLETED
 }
 
+enum PopAttendanceStatus {
+  IN_PROGRESS
+  COMPLETED
+  ARCHIVED
+}
+
+enum PopReviewStatus {
+  DRAFT
+  NEEDS_VALIDATION
+  IN_REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+enum PopFieldType {
+  TEXT
+  TEXTAREA
+  DATE
+  NUMBER
+  MONEY
+  YES_NO
+  SELECT
+  MULTI_SELECT
+  CHECKBOX
+  NOTE
+  FILE
+}
+
+enum PopStepKind {
+  CLIENT
+  FIELDS
+  CHECKLIST
+  REVIEW
+}
+
+enum PopChecklistItemStatus {
+  REQUESTED
+  PENDING
+  RECEIVED
+  VERIFIED
+  NOT_APPLICABLE
+}
+
 enum CasePriority {
   LOW
   MEDIUM
@@ -259,6 +302,11 @@ model Office {
   consentRecords     ConsentRecord[]
   dataDeletionRequests DataDeletionRequest[]
   auditLogs          AuditLog[]
+  popAreas              PopArea[]
+  popCategories         PopCategory[]
+  pops                  Pop[]
+  popAttendances        PopAttendance[]
+  popProcedureFavorites PopProcedureFavorite[]
 
   @@map("offices")
 }
@@ -302,6 +350,10 @@ model User {
   createdLegalDocuments LegalDocument[] @relation("LegalDocumentCreator")
   reviewedDeletions   DataDeletionRequest[] @relation("DeletionReviewer")
   auditLogs           AuditLog[]            @relation("AuditLogActor")
+  popAttendancesCreated   PopAttendance[]       @relation("PopAttendanceCreator")
+  popVersionsCreated      PopVersion[]          @relation("PopVersionCreator")
+  popVersionsReviewed     PopVersion[]          @relation("PopVersionReviewer")
+  popProcedureFavorites   PopProcedureFavorite[] @relation("PopProcedureFavoriteUser")
 
   @@unique([officeId, email])
   @@index([officeId])
@@ -381,6 +433,7 @@ model Client {
   messages     ClientMessage[]
   folderEvents ClientFolderEvent[]
   tasks        Task[]
+  popAttendances PopAttendance[]
 
   @@unique([officeId, cpfCnpj])
   @@index([officeId])
@@ -553,6 +606,7 @@ model Case {
   tasks        Task[]
   contracts    Contract[]
   payments     Payment[]
+  popAttendances PopAttendance[]
 
   @@unique([officeId, caseNumber])
   @@index([officeId])
@@ -1088,6 +1142,242 @@ model AuditLog {
   @@index([action])
   @@index([entityType, entityId])
   @@map("audit_logs")
+}
+
+// =============================================================================
+// POPs — Catalogo versionado + atendimentos (persistencia relacional)
+// =============================================================================
+
+model PopArea {
+  id          String   @id @default(uuid()) @db.Uuid
+  officeId    String   @map("office_id") @db.Uuid
+  slug        String   @db.VarChar(50)
+  name        String   @db.VarChar(255)
+  description String?  @db.Text
+  icon        String?  @db.VarChar(50)
+  active      Boolean  @default(true)
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  office     Office        @relation(fields: [officeId], references: [id], onDelete: Restrict)
+  categories PopCategory[]
+
+  @@unique([officeId, slug])
+  @@index([officeId, active])
+  @@map("pop_areas")
+}
+
+model PopCategory {
+  id          String  @id @default(uuid()) @db.Uuid
+  officeId    String  @map("office_id") @db.Uuid
+  areaId      String  @map("area_id") @db.Uuid
+  name        String  @db.VarChar(255)
+  description String? @db.Text
+  active      Boolean @default(true)
+  sortOrder   Int     @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  office Office  @relation(fields: [officeId], references: [id], onDelete: Restrict)
+  area   PopArea @relation(fields: [areaId], references: [id], onDelete: Restrict)
+  pops   Pop[]
+
+  @@index([officeId, areaId])
+  @@map("pop_categories")
+}
+
+model Pop {
+  id          String    @id @default(uuid()) @db.Uuid
+  officeId    String    @map("office_id") @db.Uuid
+  categoryId  String    @map("category_id") @db.Uuid
+  slug        String    @db.VarChar(120)
+  title       String    @db.VarChar(255)
+  description String?   @db.Text
+  instructions String?  @db.Text
+  active      Boolean   @default(true)
+  archivedAt  DateTime? @map("archived_at") @db.Timestamptz
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  office   Office      @relation(fields: [officeId], references: [id], onDelete: Restrict)
+  category PopCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  versions PopVersion[]
+  favorites PopProcedureFavorite[]
+
+  @@unique([officeId, slug])
+  @@index([officeId, categoryId, active])
+  @@map("pops")
+}
+
+model PopVersion {
+  id               String           @id @default(uuid()) @db.Uuid
+  popId            String           @map("pop_id") @db.Uuid
+  version          String           @db.VarChar(20)
+  reviewStatus     PopReviewStatus  @default(NEEDS_VALIDATION) @map("review_status")
+  reviewedById     String?          @map("reviewed_by_id") @db.Uuid
+  reviewedAt       DateTime?        @map("reviewed_at") @db.Timestamptz
+  publishedAt      DateTime?        @map("published_at") @db.Timestamptz
+  relevantInfo     String?          @map("relevant_info") @db.Text
+  attentionPoints  Json?            @map("attention_points") @db.JsonB
+  legalReferences  Json?            @map("legal_references") @db.JsonB
+  createdById      String?          @map("created_by_id") @db.Uuid
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  pop        Pop            @relation(fields: [popId], references: [id], onDelete: Cascade)
+  reviewedBy User?          @relation("PopVersionReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  createdBy  User?          @relation("PopVersionCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  steps      PopStep[]
+  attendances PopAttendance[]
+
+  @@unique([popId, version])
+  @@index([popId, reviewStatus])
+  @@map("pop_versions")
+}
+
+model PopStep {
+  id           String     @id @default(uuid()) @db.Uuid
+  popVersionId String     @map("pop_version_id") @db.Uuid
+  title        String     @db.VarChar(255)
+  description  String?    @db.Text
+  kind         PopStepKind @default(FIELDS)
+  stepKey      String     @map("step_key") @db.VarChar(80)
+  position     Int
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+
+  popVersion     PopVersion              @relation(fields: [popVersionId], references: [id], onDelete: Cascade)
+  questions      PopQuestion[]
+  checklistItems PopChecklistItemTemplate[]
+
+  @@unique([popVersionId, stepKey])
+  @@index([popVersionId, position])
+  @@map("pop_steps")
+}
+
+model PopQuestion {
+  id              String       @id @default(uuid()) @db.Uuid
+  stepId          String       @map("step_id") @db.Uuid
+  fieldKey        String       @map("field_key") @db.VarChar(120)
+  question        String       @db.VarChar(500)
+  description     String?      @db.Text
+  fieldType       PopFieldType @map("field_type")
+  required        Boolean      @default(false)
+  options         Json?        @db.JsonB
+  conditionalRule Json?        @map("conditional_rule") @db.JsonB
+  placeholder     String?      @db.VarChar(255)
+  hint            String?      @db.VarChar(500)
+  position        Int
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+
+  step    PopStep     @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  answers PopAnswer[]
+
+  @@unique([stepId, fieldKey])
+  @@index([stepId, position])
+  @@map("pop_questions")
+}
+
+model PopChecklistItemTemplate {
+  id           String   @id @default(uuid()) @db.Uuid
+  stepId       String   @map("step_id") @db.Uuid
+  catalogKey   String?  @map("catalog_key") @db.VarChar(120)
+  title        String   @db.VarChar(255)
+  description  String?  @db.Text
+  required     Boolean  @default(false)
+  documentType String?  @map("document_type") @db.VarChar(80)
+  tier         String?  @db.VarChar(20)
+  position     Int
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  step           PopStep                       @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  checklistStatus PopAttendanceChecklistStatus[]
+
+  @@index([stepId, position])
+  @@map("pop_checklist_item_templates")
+}
+
+model PopAttendance {
+  id            String               @id @default(uuid()) @db.Uuid
+  officeId      String               @map("office_id") @db.Uuid
+  popVersionId  String               @map("pop_version_id") @db.Uuid
+  clientId      String?              @map("client_id") @db.Uuid
+  userId        String               @map("user_id") @db.Uuid
+  caseId        String?              @map("case_id") @db.Uuid
+  status        PopAttendanceStatus  @default(IN_PROGRESS)
+  currentStep   Int                  @default(0) @map("current_step")
+  currentStepId String?              @map("current_step_id") @db.VarChar(80)
+  progress      Int?                 @default(0)
+  startedAt     DateTime             @default(now()) @map("started_at") @db.Timestamptz
+  completedAt   DateTime?            @map("completed_at") @db.Timestamptz
+  createdAt     DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime             @updatedAt @map("updated_at") @db.Timestamptz
+
+  office     Office     @relation(fields: [officeId], references: [id], onDelete: Restrict)
+  popVersion PopVersion @relation(fields: [popVersionId], references: [id], onDelete: Restrict)
+  client     Client?    @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  user       User       @relation("PopAttendanceCreator", fields: [userId], references: [id], onDelete: Restrict)
+  case       Case?      @relation(fields: [caseId], references: [id], onDelete: SetNull)
+
+  answers         PopAnswer[]
+  checklistStatus PopAttendanceChecklistStatus[]
+
+  @@index([officeId, status])
+  @@index([popVersionId])
+  @@index([userId])
+  @@index([clientId])
+  @@map("pop_attendances")
+}
+
+model PopAnswer {
+  id           String   @id @default(uuid()) @db.Uuid
+  attendanceId String   @map("attendance_id") @db.Uuid
+  questionId   String?  @map("question_id") @db.Uuid
+  fieldKey     String   @map("field_key") @db.VarChar(120)
+  answer       String   @db.Text
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  attendance PopAttendance @relation(fields: [attendanceId], references: [id], onDelete: Cascade)
+  question   PopQuestion?  @relation(fields: [questionId], references: [id], onDelete: SetNull)
+
+  @@unique([attendanceId, fieldKey])
+  @@index([attendanceId])
+  @@map("pop_answers")
+}
+
+model PopAttendanceChecklistStatus {
+  id              String                 @id @default(uuid()) @db.Uuid
+  attendanceId    String                 @map("attendance_id") @db.Uuid
+  checklistItemId String?                @map("checklist_item_id") @db.Uuid
+  customLabel     String?                @map("custom_label") @db.VarChar(255)
+  status          PopChecklistItemStatus @default(PENDING)
+  observation     String?                @db.Text
+  updatedAt       DateTime               @updatedAt @map("updated_at") @db.Timestamptz
+
+  attendance    PopAttendance             @relation(fields: [attendanceId], references: [id], onDelete: Cascade)
+  checklistItem PopChecklistItemTemplate? @relation(fields: [checklistItemId], references: [id], onDelete: SetNull)
+
+  @@index([attendanceId])
+  @@map("pop_checklist_status")
+}
+
+model PopProcedureFavorite {
+  id        String   @id @default(uuid()) @db.Uuid
+  officeId  String   @map("office_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  popId     String   @map("pop_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  office Office @relation(fields: [officeId], references: [id], onDelete: Restrict)
+  user   User   @relation("PopProcedureFavoriteUser", fields: [userId], references: [id], onDelete: Cascade)
+  pop    Pop    @relation(fields: [popId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, popId])
+  @@index([officeId])
+  @@map("pop_procedure_favorites")
 }
 
 // =============================================================================

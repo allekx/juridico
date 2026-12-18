@@ -7,12 +7,21 @@ interface FolderTabNavProps {
   clientId: string;
   activeTab: ClientFolderTab;
   counts: Record<ClientFolderTab, number>;
+  /** Oculta abas sem permissao (ex.: pops sem pops:read) */
+  hiddenTabs?: ClientFolderTab[];
 }
 
-export function FolderTabNav({ clientId, activeTab, counts }: FolderTabNavProps) {
+export function FolderTabNav({
+  clientId,
+  activeTab,
+  counts,
+  hiddenTabs = [],
+}: FolderTabNavProps) {
+  const tabs = CLIENT_FOLDER_TABS.filter((t) => !hiddenTabs.includes(t.id));
+
   return (
     <nav className="flex gap-1 overflow-x-auto border-b border-border/60 pb-px">
-      {CLIENT_FOLDER_TABS.map((tab) => {
+      {tabs.map((tab) => {
         const isActive = activeTab === tab.id;
 
         return (

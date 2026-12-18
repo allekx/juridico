@@ -17,7 +17,9 @@
     "db:seed": "prisma db seed",
     "db:seed:admin": "npx tsx prisma/seed-admin.ts",
     "db:sync-user": "npx tsx prisma/sync-auth-user.ts",
-    "db:reset-operations": "npx tsx scripts/reset-operational-data.ts"
+    "db:reset-operations": "npx tsx scripts/reset-operational-data.ts",
+    "db:seed:pops": "npx tsx scripts/seed-pops-catalog.ts",
+    "test:pops": "npx tsx scripts/test-pops-module.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",

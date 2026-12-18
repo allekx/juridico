@@ -14,7 +14,9 @@ export type ClientFolderTab =
 
   | "historico"
 
-  | "mensagens";
+  | "mensagens"
+
+  | "pops";
 
 
 

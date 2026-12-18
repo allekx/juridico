@@ -1041,3 +1041,20 @@
     letter-spacing: 0.22em;
   }
 }
+
+@media print {
+  .ds-sidebar,
+  header,
+  .print\\:hidden {
+    display: none !important;
+  }
+
+  .pop-report {
+    max-width: 100%;
+  }
+
+  .pop-report .print\\:border-0 {
+    border: none;
+    box-shadow: none;
+  }
+}

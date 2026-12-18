@@ -166,6 +166,7 @@ async function main() {
       where: { officeId },
     }),
     auditLogs: await prisma.auditLog.count({ where: { officeId } }),
+    popAttendances: await prisma.popAttendance.count({ where: { officeId } }),
   };
 
   console.log(
@@ -208,6 +209,14 @@ async function main() {
         where: { triage: { officeId } },
       });
       await tx.triageSession.deleteMany({ where: { officeId } });
+      await tx.popAnswer.deleteMany({
+        where: { attendance: { officeId } },
+      });
+      await tx.popAttendanceChecklistStatus.deleteMany({
+        where: { attendance: { officeId } },
+      });
+      await tx.popAttendance.deleteMany({ where: { officeId } });
+      await tx.popProcedureFavorite.deleteMany({ where: { officeId } });
       await tx.lead.deleteMany({ where: { officeId } });
       await tx.clientMessage.deleteMany({ where: { officeId } });
       await tx.clientFolderEvent.deleteMany({ where: { officeId } });

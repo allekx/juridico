@@ -14,6 +14,11 @@ import { FileUploadZone } from "@/components/modules/client-folder/file-upload-z
 import { ContractsList } from "@/components/modules/client-folder/contracts-list";
 import { MessagesPanel } from "@/components/modules/client-folder/messages-panel";
 import { FolderHistory } from "@/components/modules/client-folder/folder-history";
+import { PopClientHistoryPanel } from "@/components/modules/pops/pop-client-history-panel";
+import {
+  countPopAttendancesForClient,
+  getPopClientHistory,
+} from "@/lib/pops/attendance-queries";
 import type { ClientFolderTab } from "@/types/client-folder";
 
 export const metadata: Metadata = {
@@ -26,6 +31,7 @@ const VALID_TABS: ClientFolderTab[] = [
   "procuracoes",
   "historico",
   "mensagens",
+  "pops",
 ];
 
 export default async function ClientFolderPage({
@@ -49,12 +55,22 @@ export default async function ClientFolderPage({
   const folder = await getClientFolder(user.officeId, clientId);
   if (!folder) notFound();
 
-  const counts = {
+  const canReadPops = hasPermission(user.role, "pops:read");
+  const popCount = canReadPops
+    ? await countPopAttendancesForClient(user.officeId, clientId)
+    : 0;
+  const popHistory =
+    canReadPops && activeTab === "pops"
+      ? await getPopClientHistory(user.officeId, clientId)
+      : [];
+
+  const counts: Record<ClientFolderTab, number> = {
     documentos: folder.documents.length,
     contratos: folder.contracts.length,
     procuracoes: folder.powerOfAttorneys.length,
     historico: folder.history.length,
     mensagens: folder.messages.length,
+    pops: popCount,
   };
 
   return (
@@ -109,6 +125,7 @@ export default async function ClientFolderPage({
         clientId={clientId}
         activeTab={activeTab}
         counts={counts}
+        hiddenTabs={canReadPops ? [] : ["pops"]}
       />
 
       <div className="pt-2">
@@ -158,6 +175,10 @@ export default async function ClientFolderPage({
             messages={folder.messages}
             canWrite={canWrite}
           />
+        )}
+
+        {activeTab === "pops" && (
+          <PopClientHistoryPanel items={popHistory} canReadPops={canReadPops} />
         )}
       </div>
     </div>
