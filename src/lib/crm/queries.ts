@@ -21,7 +21,6 @@ import type {
   CrmTeamMember,
 } from "@/types/crm";
 import { LEAD_KANBAN_STATUSES } from "@/constants/crm";
-import { crmKanbanLeadsTag } from "@/lib/crm/cache-tags";
 import { ensureCaseProtocol } from "@/lib/cases/case-protocol";
 import { findLegalCaseForLead } from "@/lib/kanban/create-case";
 
@@ -147,11 +146,7 @@ async function fetchCrmDashboardStats(
 export function getCrmDashboardStats(
   officeId: string
 ): Promise<CrmDashboardStats> {
-  return unstable_cache(
-    () => fetchCrmDashboardStats(officeId),
-    ["crm-dashboard-stats", officeId],
-    { revalidate: 45, tags: [`crm-stats-${officeId}`] }
-  )();
+  return fetchCrmDashboardStats(officeId);
 }
 
 export async function getCrmLeads(
@@ -417,11 +412,7 @@ async function fetchCrmKanbanLeads(
 export function getCrmKanbanLeads(
   officeId: string
 ): Promise<Record<LeadStatus, CrmKanbanLeadCard[]>> {
-  return unstable_cache(
-    () => fetchCrmKanbanLeads(officeId),
-    ["crm-kanban-leads", officeId],
-    { revalidate: 30, tags: [crmKanbanLeadsTag(officeId)] }
-  )();
+  return fetchCrmKanbanLeads(officeId);
 }
 
 export async function getCrmKanbanCases(
@@ -457,11 +448,7 @@ export function getCrmHistory(
   officeId: string,
   limit = 50
 ): Promise<CrmHistoryItem[]> {
-  return unstable_cache(
-    () => fetchCrmHistory(officeId, limit),
-    ["crm-history", officeId, String(limit)],
-    { revalidate: 45, tags: [`crm-history-${officeId}`] }
-  )();
+  return fetchCrmHistory(officeId, limit);
 }
 
 async function fetchCrmHistory(
