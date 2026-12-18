@@ -68,8 +68,26 @@ export function FinancialConfigPanel({ data, canWrite }: FinancialConfigPanelPro
     data.operationalCounts.installments +
     data.operationalCounts.contracts;
 
+  const formsDisabled = !canWrite || !data.configDbReady;
+
   return (
     <div className="space-y-8">
+      {!data.configDbReady && (
+        <Card className="border-warning/50 bg-warning/5">
+          <CardContent className="py-4 text-sm text-muted-foreground">
+            <p className="font-medium text-foreground">
+              Configuracao financeira indisponivel neste ambiente
+            </p>
+            <p className="mt-1">
+              O banco de dados de producao ainda nao recebeu a atualizacao das
+              tabelas de configuracao. A equipe tecnica deve aplicar o schema
+              (Prisma db push ou migrate) e publicar novamente. Voce pode
+              continuar usando o restante do painel normalmente.
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Parametros gerais</CardTitle>
@@ -91,7 +109,7 @@ export function FinancialConfigPanel({ data, canWrite }: FinancialConfigPanelPro
                   name="invoicePrefix"
                   defaultValue={data.settings.invoicePrefix ?? ""}
                   placeholder="NF"
-                  disabled={!canWrite || settingsPending}
+                  disabled={formsDisabled || settingsPending}
                 />
                 <p className="text-2xs text-muted-foreground">
                   Ex.: prefixo &quot;NF&quot; gera NF-2026-0001
@@ -104,7 +122,7 @@ export function FinancialConfigPanel({ data, canWrite }: FinancialConfigPanelPro
                   id="defaultPaymentMethod"
                   name="defaultPaymentMethod"
                   defaultValue={data.settings.defaultPaymentMethod ?? ""}
-                  disabled={!canWrite || settingsPending}
+                  disabled={formsDisabled || settingsPending}
                 >
                   <option value="">Nenhuma</option>
                   {Object.entries(PAYMENT_METHOD_LABELS).map(([value, label]) => (
@@ -126,7 +144,7 @@ export function FinancialConfigPanel({ data, canWrite }: FinancialConfigPanelPro
                   min={1}
                   max={365}
                   defaultValue={data.settings.defaultDueDaysReceipt}
-                  disabled={!canWrite || settingsPending}
+                  disabled={formsDisabled || settingsPending}
                 />
               </div>
 
@@ -141,7 +159,7 @@ export function FinancialConfigPanel({ data, canWrite }: FinancialConfigPanelPro
                   min={1}
                   max={365}
                   defaultValue={data.settings.defaultDueDaysExpense}
-                  disabled={!canWrite || settingsPending}
+                  disabled={formsDisabled || settingsPending}
                 />
               </div>
             </div>
@@ -153,11 +171,11 @@ export function FinancialConfigPanel({ data, canWrite }: FinancialConfigPanelPro
                 name="notes"
                 rows={3}
                 defaultValue={data.settings.notes ?? ""}
-                disabled={!canWrite || settingsPending}
+                disabled={formsDisabled || settingsPending}
               />
             </div>
 
-            {canWrite && (
+            {canWrite && data.configDbReady && (
               <Button type="submit" disabled={settingsPending}>
                 {settingsPending && <Loader2 className="h-4 w-4 animate-spin" />}
                 Salvar parametros
@@ -175,7 +193,7 @@ export function FinancialConfigPanel({ data, canWrite }: FinancialConfigPanelPro
               Modelos usados ao criar recebimentos e pagamentos no modulo Financeiro.
             </p>
           </div>
-          {canWrite && (
+          {canWrite && data.configDbReady && (
             <Button
               size="sm"
               onClick={() => {
@@ -263,7 +281,7 @@ export function FinancialConfigPanel({ data, canWrite }: FinancialConfigPanelPro
         </CardContent>
       </Card>
 
-      {canWrite && (
+      {canWrite && data.configDbReady && (
         <Card className="border-destructive/30">
           <CardHeader>
             <CardTitle className="text-base text-destructive">

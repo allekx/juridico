@@ -8,7 +8,18 @@ import {
   financialCatalogItemSchema,
   financialSettingsSchema,
 } from "@/schemas/admin-financial";
+import { isPrismaSchemaDriftError } from "@/lib/prisma/schema-errors";
 import type { ActionResult } from "@/types/auth";
+
+const CONFIG_DB_UNAVAILABLE =
+  "Banco de dados ainda sem as tabelas de configuracao financeira. Aplique o schema (db push) no ambiente de producao.";
+
+function mapConfigActionError(error: unknown): ActionResult {
+  if (isPrismaSchemaDriftError(error)) {
+    return { success: false, error: CONFIG_DB_UNAVAILABLE };
+  }
+  return { success: false, error: "Nao foi possivel concluir a operacao." };
+}
 
 function revalidateFinancialConfig() {
   revalidatePath("/dashboard/admin/configuracoes/financeiro");
@@ -43,24 +54,28 @@ export async function saveFinancialSettingsAction(
       ? data.defaultPaymentMethod
       : null;
 
-  await prisma.financialSettings.upsert({
-    where: { officeId: user.officeId },
-    update: {
-      invoicePrefix: prefix,
-      defaultDueDaysReceipt: data.defaultDueDaysReceipt,
-      defaultDueDaysExpense: data.defaultDueDaysExpense,
-      defaultPaymentMethod: method,
-      notes: data.notes?.trim() || null,
-    },
-    create: {
-      officeId: user.officeId,
-      invoicePrefix: prefix,
-      defaultDueDaysReceipt: data.defaultDueDaysReceipt,
-      defaultDueDaysExpense: data.defaultDueDaysExpense,
-      defaultPaymentMethod: method,
-      notes: data.notes?.trim() || null,
-    },
-  });
+  try {
+    await prisma.financialSettings.upsert({
+      where: { officeId: user.officeId },
+      update: {
+        invoicePrefix: prefix,
+        defaultDueDaysReceipt: data.defaultDueDaysReceipt,
+        defaultDueDaysExpense: data.defaultDueDaysExpense,
+        defaultPaymentMethod: method,
+        notes: data.notes?.trim() || null,
+      },
+      create: {
+        officeId: user.officeId,
+        invoicePrefix: prefix,
+        defaultDueDaysReceipt: data.defaultDueDaysReceipt,
+        defaultDueDaysExpense: data.defaultDueDaysExpense,
+        defaultPaymentMethod: method,
+        notes: data.notes?.trim() || null,
+      },
+    });
+  } catch (error) {
+    return mapConfigActionError(error);
+  }
 
   revalidateFinancialConfig();
   return { success: true };
@@ -92,17 +107,35 @@ export async function saveFinancialCatalogItemAction(
 
   const data = parsed.data;
 
-  if (data.id) {
-    const existing = await prisma.financialCatalogItem.findFirst({
-      where: { id: data.id, officeId: user.officeId },
-    });
-    if (!existing) {
-      return { success: false, error: "Item nao encontrado" };
+  try {
+    if (data.id) {
+      const existing = await prisma.financialCatalogItem.findFirst({
+        where: { id: data.id, officeId: user.officeId },
+      });
+      if (!existing) {
+        return { success: false, error: "Item nao encontrado" };
+      }
+
+      await prisma.financialCatalogItem.update({
+        where: { id: data.id },
+        data: {
+          label: data.label.trim(),
+          description: data.description?.trim() || null,
+          amount: data.amount,
+          direction: data.direction,
+          category: data.category?.trim() || null,
+          sortOrder: data.sortOrder ?? 0,
+          isActive: data.isActive ?? true,
+        },
+      });
+
+      revalidateFinancialConfig();
+      return { success: true, data: { id: data.id } };
     }
 
-    await prisma.financialCatalogItem.update({
-      where: { id: data.id },
+    const created = await prisma.financialCatalogItem.create({
       data: {
+        officeId: user.officeId,
         label: data.label.trim(),
         description: data.description?.trim() || null,
         amount: data.amount,
@@ -114,24 +147,10 @@ export async function saveFinancialCatalogItemAction(
     });
 
     revalidateFinancialConfig();
-    return { success: true, data: { id: data.id } };
+    return { success: true, data: { id: created.id } };
+  } catch (error) {
+    return mapConfigActionError(error);
   }
-
-  const created = await prisma.financialCatalogItem.create({
-    data: {
-      officeId: user.officeId,
-      label: data.label.trim(),
-      description: data.description?.trim() || null,
-      amount: data.amount,
-      direction: data.direction,
-      category: data.category?.trim() || null,
-      sortOrder: data.sortOrder ?? 0,
-      isActive: data.isActive ?? true,
-    },
-  });
-
-  revalidateFinancialConfig();
-  return { success: true, data: { id: created.id } };
 }
 
 export async function deleteFinancialCatalogItemAction(
@@ -139,16 +158,20 @@ export async function deleteFinancialCatalogItemAction(
 ): Promise<ActionResult> {
   const user = await withPermission("admin:write");
 
-  const existing = await prisma.financialCatalogItem.findFirst({
-    where: { id: itemId, officeId: user.officeId },
-  });
-  if (!existing) {
-    return { success: false, error: "Item nao encontrado" };
-  }
+  try {
+    const existing = await prisma.financialCatalogItem.findFirst({
+      where: { id: itemId, officeId: user.officeId },
+    });
+    if (!existing) {
+      return { success: false, error: "Item nao encontrado" };
+    }
 
-  await prisma.financialCatalogItem.delete({ where: { id: itemId } });
-  revalidateFinancialConfig();
-  return { success: true };
+    await prisma.financialCatalogItem.delete({ where: { id: itemId } });
+    revalidateFinancialConfig();
+    return { success: true };
+  } catch (error) {
+    return mapConfigActionError(error);
+  }
 }
 
 export async function clearFinancialOperationalAction(

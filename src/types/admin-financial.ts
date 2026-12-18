@@ -27,4 +27,6 @@ export interface FinancialConfigPageData {
     installments: number;
     contracts: number;
   };
+  /** false quando tabelas de configuracao ainda nao existem no banco (deploy sem db push). */
+  configDbReady: boolean;
 }
