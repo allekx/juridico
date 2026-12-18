@@ -34,7 +34,7 @@ const AREA_CHECKLIST: Record<PopAreaSlug, PopChecklistTemplate[]> = {
   ],
 };
 
-function baseSteps(procedureTitle: string): PopStepDefinition[] {
+function baseSteps(): PopStepDefinition[] {
   return [
     {
       id: "cliente",
@@ -58,7 +58,6 @@ function baseSteps(procedureTitle: string): PopStepDefinition[] {
     {
       id: "entendimento",
       title: "Entendimento do caso",
-      subtitle: procedureTitle,
       kind: "fields",
       fields: [
         {
@@ -177,6 +176,6 @@ export function buildDefaultPopFlow(
     areaSlug,
     procedureSlug,
     checklistTemplates: AREA_CHECKLIST[areaSlug] ?? [],
-    steps: baseSteps(procedureTitle),
+    steps: baseSteps(),
   };
 }

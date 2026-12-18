@@ -40,9 +40,18 @@ Ver `src/lib/pops/audit.ts`.
 
 Campos `FILE` no wizard direcionam para a pasta digital do cliente (nao ha upload binario dentro da sessao POP). Referencias textuais sao salvas em `pop_answers`.
 
-## Revisao juridica
+## Experiencia na tela (obrigatorio)
 
-Roteiros seed sao modelos com `reviewStatus: NEEDS_VALIDATION`. Validar conteudo antes de publicar versao em producao.
+Alinhar ao README, secao **Diretrizes de interface (painel)**:
+
+- Nao repetir o titulo do procedimento no cabecalho da pagina e de novo acima do formulario da etapa.
+- Nao usar `subtitle` de etapa igual ao nome do POP; preferir titulo da etapa sozinho (`Perguntas principais`, etc.).
+- Sem disclaimers de validacao juridica no hub, wizard ou relatorio (`content-display.ts`).
+- Subtitulos genericos sao filtrados em `popStepSubtitleForDisplay`.
+
+## Revisao de conteudo
+
+Roteiros seed usam `reviewStatus: APPROVED` no codigo-fonte; na importacao, versoes publicadas seguem `PUBLISHED`. Ajuste conteudo no admin antes de uso em producao.
 
 ## Comandos
 

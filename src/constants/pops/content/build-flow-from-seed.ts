@@ -33,7 +33,6 @@ export function buildFlowFromSeed(
     {
       id: "principais",
       title: "Perguntas principais",
-      subtitle: procedureTitle,
       kind: "fields",
       fields: seed.mainQuestions,
     },
@@ -46,7 +45,6 @@ export function buildFlowFromSeed(
     {
       id: "condicionais",
       title: "Perguntas condicionais",
-      subtitle: "Conforme respostas anteriores",
       kind: "fields",
       fields: seed.conditionalQuestions,
     },
@@ -58,7 +56,6 @@ export function buildFlowFromSeed(
     {
       id: "observacoes",
       title: "Observacoes profissionais",
-      subtitle: "Pontos de atencao registrados no roteiro",
       kind: "fields",
       fields: [
         {

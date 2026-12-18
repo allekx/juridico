@@ -23,3 +23,21 @@ export function popRelevantInfoForDisplay(text: string | undefined): string | nu
   if (HIDDEN_FRAGMENTS.some((f) => lower.includes(f))) return null;
   return text.trim();
 }
+
+const HIDDEN_SUBTITLE_FRAGMENTS = [
+  "pontos de atencao registrados no roteiro",
+  "conforme respostas anteriores",
+];
+
+/** Subtitulo da etapa: sem repetir o titulo do procedimento nem copy generica. */
+export function popStepSubtitleForDisplay(
+  subtitle: string | undefined,
+  procedureTitle: string
+): string | null {
+  const text = subtitle?.trim();
+  if (!text) return null;
+  const norm = normalizeForMatch(text);
+  if (normalizeForMatch(procedureTitle) === norm) return null;
+  if (HIDDEN_SUBTITLE_FRAGMENTS.some((f) => norm.includes(f))) return null;
+  return text;
+}

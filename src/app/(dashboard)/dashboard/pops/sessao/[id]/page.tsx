@@ -87,7 +87,10 @@ export default async function PopSessionPage({ params }: PageProps) {
         </>
       ) : (
         <>
-          <PageHeader title="Atendimento guiado" description={procedureTitle} />
+          <PageHeader
+            title={procedureTitle}
+            description={category?.title ?? undefined}
+          />
           <PopSessionRunner
             sessionId={bundle.session.id}
             procedureTitle={procedureTitle}

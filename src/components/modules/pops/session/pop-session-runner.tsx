@@ -21,6 +21,7 @@ import { PopFieldRenderer } from "@/components/modules/pops/session/pop-field-re
 import { PopProgressPanel } from "@/components/modules/pops/session/pop-progress-panel";
 import { getVisibleFields } from "@/lib/pops/flow/evaluate";
 import { computePopProgress } from "@/lib/pops/flow/progress";
+import { popStepSubtitleForDisplay } from "@/lib/pops/content-display";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Heading } from "@/components/ui/typography";
@@ -168,16 +169,17 @@ export function PopSessionRunner({
 
   if (!step) return null;
 
+  const stepSubtitle = popStepSubtitleForDisplay(step.subtitle, procedureTitle);
+
   return (
     <div className="space-y-6">
 
       <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
       <div className="space-y-4">
         <div>
-          <p className="text-sm text-muted-foreground">{procedureTitle}</p>
           <Heading className="text-xl">{step.title}</Heading>
-          {step.subtitle ? (
-            <p className="mt-1 text-sm text-muted-foreground">{step.subtitle}</p>
+          {stepSubtitle ? (
+            <p className="mt-1 text-sm text-muted-foreground">{stepSubtitle}</p>
           ) : null}
         </div>
 
@@ -225,10 +227,7 @@ export function PopSessionRunner({
               <CardTitle className="text-base">Conferencia final</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 text-sm text-muted-foreground">
-              <p>
-                Revise as respostas e o checklist antes de concluir. Apos finalizar,
-                o relatorio ficara disponivel para impressao ou exportacao em PDF.
-              </p>
+              <p>Revise respostas e checklist antes de concluir.</p>
               <ul className="list-inside list-disc space-y-1">
                 <li>
                   {progress.answeredFields} de {progress.totalFields} campos

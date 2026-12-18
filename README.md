@@ -16,6 +16,7 @@ Plataforma completa para escritórios de advocacia: site institucional, triagem 
 - [Autenticação](#autenticação)
 - [CRM vs Kanban](#crm-vs-kanban)
 - [Performance](#performance)
+- [Diretrizes de interface (painel)](#diretrizes-de-interface-painel)
 - [Identidade visual](#identidade-visual) (cabeçalho, rodapé, hero, contato, `/bio`)
 - [Deploy (Vercel)](#deploy-vercel)
 - [Próximos passos](#próximos-passos)
@@ -33,6 +34,7 @@ Plataforma completa para escritórios de advocacia: site institucional, triagem 
 | **Kanban Jurídico** | `/dashboard/kanban` | Fluxo operacional dos processos (triagem → protocolado → arquivado) |
 | **Financeiro** | `/dashboard/financeiro/*` | Contratos, parcelas, pagamentos, recebimentos |
 | **Documentos** | `/dashboard/documentos` | Gestão de arquivos por cliente |
+| **POPs** | `/dashboard/pops/*` | Central de procedimentos (atendimento guiado, checklist, relatorio). Ver [docs/POPS-MODULE.md](docs/POPS-MODULE.md) |
 | **Agenda / Tarefas** | `/dashboard/agenda`, `/dashboard/tarefas` | Compromissos e tarefas internas |
 | **Blog (admin)** | `/dashboard/blog/*` | Posts, categorias e tags |
 | **Relatórios** | `/dashboard/relatorios/*` | Exportação CSV por módulo |
@@ -239,6 +241,23 @@ npm run dev:clean
 ```
 
 Use sempre a **porta exibida no terminal** (ex.: `3002` se `3000` estiver ocupada).
+
+---
+
+## Diretrizes de interface (painel)
+
+Regra de produto para **dashboard, CRM, POPs, portal e admin**: a tela deve parecer ferramenta profissional de escritório, não demo nem material de treinamento.
+
+| Não | Sim |
+|-----|-----|
+| Repetir o mesmo título ou frase na mesma view (cabeçalho, subtítulo e corpo) | **Um** lugar para o nome do procedimento/caso; etapas mostram só o título da etapa |
+| Avisos legais genéricos (“modelo inicial”, “não constitui parecer”, “validar com a equipe”) no fluxo operacional | Conteúdo só quando for **ação** ou **dado do caso** |
+| Subtítulos vazios de significado (“conforme respostas anteriores”, “pontos do roteiro”) | Subtítulo apenas se orientar um passo concreto (ex.: “Dados pessoais e contato” na identificação) |
+| Blocos de texto longos antes do usuário trabalhar | Ir direto ao formulário, checklist ou ação |
+
+**Implementação (POPs):** filtros em `src/lib/pops/content-display.ts`; cabeçalho da sessão com o **título do procedimento** uma vez; etapa com `popStepSubtitleForDisplay`. Novos roteiros no seed não devem colocar o nome do procedimento no `subtitle` da etapa.
+
+**Site público:** copy institucional sem travessões em excesso (ver [Identidade visual](#identidade-visual)).
 
 ---
 
