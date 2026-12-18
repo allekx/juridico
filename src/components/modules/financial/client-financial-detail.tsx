@@ -1,7 +1,8 @@
 import { EMPTY_VALUE } from "@/constants/copy";
-import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { PendingButtonLink } from "@/components/shared/navigation/pending-link";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -127,9 +128,13 @@ export function ClientFinancialDetailView({
       </div>
 
       <div className="flex gap-2">
-        <Button asChild variant="outline" size="sm">
-          <Link href={`/dashboard/documentos/${client.id}`}>Pasta digital</Link>
-        </Button>
+        <PendingButtonLink
+          href={`/dashboard/documentos/${client.id}`}
+          variant="outline"
+          size="sm"
+        >
+          Pasta digital
+        </PendingButtonLink>
         <Button asChild variant="outline" size="sm">
           <Link href="/dashboard/clientes">Clientes</Link>
         </Button>

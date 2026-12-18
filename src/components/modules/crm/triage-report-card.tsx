@@ -2,7 +2,6 @@
 
 import { Printer } from "lucide-react";
 import { getTriageAreaTitle } from "@/lib/triage/report";
-import { buildTriageReportText } from "@/lib/triage/report";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { TriageDocumentList } from "@/components/modules/crm/triage-document-list";
@@ -28,22 +27,6 @@ export function TriageReportCard({
   leadEmail,
   leadPhone,
 }: TriageReportCardProps) {
-  const reportText = buildTriageReportText({
-    practiceAreaSlug: triage.practiceAreaSlug,
-    name: leadName,
-    email: leadEmail,
-    phone: leadPhone,
-    cpfCnpj: triage.cpfCnpj,
-    city: triage.city,
-    state: triage.state,
-    additionalNotes: triage.additionalNotes,
-    answers: triage.answers,
-    lawyerName: triage.lawyerName,
-    lawyerOab: triage.lawyerOab,
-    documents: triage.documents,
-    completedAt: triage.completedAt,
-  });
-
   function handlePrint() {
     window.print();
   }
@@ -127,20 +110,10 @@ export function TriageReportCard({
           </CardContent>
         </Card>
 
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" onClick={handlePrint}>
-            <Printer className="h-4 w-4" />
-            Imprimir relatório
-          </Button>
-          <Button type="button" variant="outline" asChild>
-            <a
-              href={`data:text/plain;charset=utf-8,${encodeURIComponent(reportText)}`}
-              download={`triagem-${leadName.replace(/\s+/g, "-").toLowerCase()}.txt`}
-            >
-              Baixar relatório (.txt)
-            </a>
-          </Button>
-        </div>
+        <Button type="button" variant="outline" onClick={handlePrint}>
+          <Printer className="h-4 w-4" />
+          Imprimir relatório
+        </Button>
       </div>
 
       <div id="triage-report-print" className="hidden">

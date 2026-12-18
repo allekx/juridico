@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Mail, Phone, Wallet } from "lucide-react";
+import { PendingButtonLink } from "@/components/shared/navigation/pending-link";
 import { withPermission } from "@/lib/auth/guards";
 import { hasPermission } from "@/lib/auth/permissions";
 import { getClientFolder } from "@/lib/client-folder/queries";
 import { PageHeader, Legal } from "@/components/ui/typography";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { FolderTabNav } from "@/components/modules/client-folder/folder-tab-nav";
 import { DocumentManager } from "@/components/modules/documents/document-manager";
@@ -75,22 +74,27 @@ export default async function ClientFolderPage({
 
   return (
     <div className="space-y-6">
-      <Button asChild variant="ghost" size="sm" className="-ml-2">
-        <Link href="/dashboard/documentos">
-          <ArrowLeft className="h-4 w-4" />
-          Voltar às pastas
-        </Link>
-      </Button>
+      <PendingButtonLink
+        href="/dashboard/documentos"
+        variant="ghost"
+        size="sm"
+        className="-ml-2"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Voltar às pastas
+      </PendingButtonLink>
 
       <PageHeader title={folder.client.name}>
         <div className="flex items-center gap-2">
           {hasPermission(user.role, "financeiro:read") && (
-            <Button asChild variant="outline" size="sm">
-              <Link href={`/dashboard/financeiro/clientes/${clientId}`}>
-                <Wallet className="h-4 w-4" />
-                Financeiro
-              </Link>
-            </Button>
+            <PendingButtonLink
+              href={`/dashboard/financeiro/clientes/${clientId}`}
+              variant="outline"
+              size="sm"
+            >
+              <Wallet className="h-4 w-4" />
+              Financeiro
+            </PendingButtonLink>
           )}
           <Badge variant="outline">
             {folder.client.type === "INDIVIDUAL" ? "Pessoa Física" : "Pessoa Jurídica"}

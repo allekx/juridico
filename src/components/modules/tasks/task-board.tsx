@@ -2,7 +2,7 @@
 import { EMPTY_VALUE } from "@/constants/copy";
 
 import { useState } from "react";
-import Link from "next/link";
+import { PendingInlineLink } from "@/components/shared/navigation/pending-link";
 import { Plus, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -168,12 +168,12 @@ export function TaskBoard({
                   <TableCell className="text-sm">{task.assignedToName}</TableCell>
                   <TableCell className="text-sm">
                     {task.clientId ? (
-                      <Link
+                      <PendingInlineLink
                         href={`/dashboard/documentos/${task.clientId}`}
-                        className="text-primary hover:underline"
+                        className="text-primary"
                       >
                         {task.clientName}
-                      </Link>
+                      </PendingInlineLink>
                     ) : (
                       EMPTY_VALUE
                     )}

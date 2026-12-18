@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { FolderOpen, Search } from "lucide-react";
+import { PendingLink } from "@/components/shared/navigation/pending-link";
 import { withPermission } from "@/lib/auth/guards";
 import { getClientsForFolder } from "@/lib/client-folder/queries";
 import { PageHeader } from "@/components/ui/typography";
@@ -46,7 +46,11 @@ export default async function DocumentosPage({
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {clients.map((client) => (
-            <Link key={client.id} href={`/dashboard/documentos/${client.id}`}>
+            <PendingLink
+              key={client.id}
+              href={`/dashboard/documentos/${client.id}`}
+              className="h-full rounded-lg"
+            >
               <Card variant="interactive" className="h-full">
                 <CardContent className="p-5">
                   <div className="flex items-start gap-3">
@@ -80,7 +84,7 @@ export default async function DocumentosPage({
                   </div>
                 </CardContent>
               </Card>
-            </Link>
+            </PendingLink>
           ))}
         </div>
       )}

@@ -1,4 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { useLinkStatus } from "next/link";
+import { Loader2 } from "lucide-react";
+import { NavLinkPendingTracker } from "@/components/shared/navigation/nav-progress";
 import { cn } from "@/lib/utils";
 import { CLIENT_FOLDER_TABS } from "@/constants/client-folder";
 import type { ClientFolderTab } from "@/types/client-folder";
@@ -28,6 +33,7 @@ export function FolderTabNav({
           <Link
             key={tab.id}
             href={`/dashboard/documentos/${clientId}?tab=${tab.id}`}
+            prefetch={false}
             className={cn(
               "flex shrink-0 items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors",
               isActive
@@ -39,9 +45,23 @@ export function FolderTabNav({
             <span className="rounded-full bg-muted px-1.5 py-0.5 text-2xs">
               {counts[tab.id]}
             </span>
+            <FolderTabLinkFeedback />
           </Link>
         );
       })}
     </nav>
+  );
+}
+
+function FolderTabLinkFeedback() {
+  const { pending } = useLinkStatus();
+
+  return (
+    <>
+      <NavLinkPendingTracker />
+      {pending ? (
+        <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-gold" aria-hidden />
+      ) : null}
+    </>
   );
 }

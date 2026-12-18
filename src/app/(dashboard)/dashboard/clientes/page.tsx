@@ -1,10 +1,11 @@
 import { EMPTY_VALUE } from "@/constants/copy";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { FolderOpen, Wallet } from "lucide-react";
+import {
+  PendingButtonLink,
+} from "@/components/shared/navigation/pending-link";
 import { withPermission } from "@/lib/auth/guards";
 import { hasPermission } from "@/lib/auth/permissions";
-import { Button } from "@/components/ui/button";
 import { getCrmClients } from "@/lib/crm/queries";
 import { parseCrmFilters } from "@/lib/crm/filters";
 import { PageHeader } from "@/components/ui/typography";
@@ -110,21 +111,23 @@ export default async function ClientesPage({
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
                       {canViewFinancial && (
-                        <Button asChild variant="ghost" size="sm">
-                          <Link
-                            href={`/dashboard/financeiro/clientes/${client.id}`}
-                            title="Financeiro"
-                          >
-                            <Wallet className="h-4 w-4" />
-                          </Link>
-                        </Button>
+                        <PendingButtonLink
+                          href={`/dashboard/financeiro/clientes/${client.id}`}
+                          variant="ghost"
+                          size="sm"
+                          title="Financeiro"
+                        >
+                          <Wallet className="h-4 w-4" />
+                        </PendingButtonLink>
                       )}
-                      <Button asChild variant="outline" size="sm">
-                        <Link href={`/dashboard/documentos/${client.id}`}>
-                          <FolderOpen className="h-4 w-4" />
-                          Abrir
-                        </Link>
-                      </Button>
+                      <PendingButtonLink
+                        href={`/dashboard/documentos/${client.id}`}
+                        variant="outline"
+                        size="sm"
+                      >
+                        <FolderOpen className="h-4 w-4" />
+                        Abrir
+                      </PendingButtonLink>
                     </div>
                   </TableCell>
                 </TableRow>
