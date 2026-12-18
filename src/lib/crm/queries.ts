@@ -382,7 +382,7 @@ async function fetchCrmKanbanLeads(
     where: {
       officeId,
       deletedAt: null,
-      status: { not: "CONVERTED" },
+      status: { in: LEAD_KANBAN_STATUSES },
     },
     select: {
       id: true,
