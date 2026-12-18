@@ -13,8 +13,6 @@ import type { PopChecklistItemView } from "@/components/modules/pops/session/pop
 import { PopClientPicker } from "@/components/modules/pops/session/pop-client-picker";
 import { PopFieldRenderer } from "@/components/modules/pops/session/pop-field-renderer";
 import { PopProgressPanel } from "@/components/modules/pops/session/pop-progress-panel";
-import { PopContentValidationBanner } from "@/components/modules/pops/pop-content-validation-banner";
-import { PopFlowIntro } from "@/components/modules/pops/pop-flow-intro";
 import { getVisibleFields } from "@/lib/pops/flow/evaluate";
 import { computePopProgress } from "@/lib/pops/flow/progress";
 import { Button } from "@/components/ui/button";
@@ -141,8 +139,6 @@ export function PopSessionRunner({
 
   return (
     <div className="space-y-6">
-      <PopContentValidationBanner meta={flow.meta} />
-      <PopFlowIntro meta={flow.meta} />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
       <div className="space-y-4">

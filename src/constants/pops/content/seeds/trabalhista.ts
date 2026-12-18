@@ -1,4 +1,4 @@
-import { VALIDATION_DISCLAIMER, baseMeta } from "@/constants/pops/content/content-meta";
+import { baseMeta } from "@/constants/pops/content/content-meta";
 import { area, txt, yn } from "@/constants/pops/content/field-helpers";
 import type { PopProcedureSeed } from "@/types/pop-content";
 
@@ -11,7 +11,7 @@ function trabBase(
   return {
     meta: baseMeta(),
     objective,
-    relevantInfo: VALIDATION_DISCLAIMER,
+    relevantInfo: "",
     attentionPoints: [
       "Confirmar datas de admissao e desligamento com documentos quando existirem.",
       "Jornada e pagamentos devem ser confrontados com controles de ponto e holerites.",

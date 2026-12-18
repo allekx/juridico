@@ -1,4 +1,4 @@
-import { VALIDATION_DISCLAIMER, baseMeta } from "@/constants/pops/content/content-meta";
+import { baseMeta } from "@/constants/pops/content/content-meta";
 import { area, txt, yn } from "@/constants/pops/content/field-helpers";
 import type { PopProcedureSeed } from "@/types/pop-content";
 
@@ -11,7 +11,7 @@ function famBase(
   return {
     meta: baseMeta(),
     objective,
-    relevantInfo: VALIDATION_DISCLAIMER,
+    relevantInfo: "",
     attentionPoints: [
       "Mapear filhos, convivencia e situacao patrimonial sem presumir acordo entre as partes.",
       "Mediacao ou acordo extrajudicial so deve ser registrado se de fato existir.",

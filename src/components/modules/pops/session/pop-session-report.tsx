@@ -10,7 +10,7 @@ import { parseMultiSelectValue } from "@/lib/pops/answers";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { PopChecklistItemView } from "@/components/modules/pops/session/pop-checklist-panel";
-import { PopContentValidationBanner } from "@/components/modules/pops/pop-content-validation-banner";
+import { popRelevantInfoForDisplay } from "@/lib/pops/content-display";
 import type { PopAnswersMap, PopFlowDefinition } from "@/types/pop-flow";
 
 export type PopReportClient = {
@@ -97,9 +97,10 @@ export function PopSessionReport({
     window.print();
   }
 
+  const relevantInfo = popRelevantInfoForDisplay(flow.meta.relevantInfo);
+
   return (
     <div className="pop-report space-y-6">
-      <PopContentValidationBanner meta={flow.meta} />
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div>
           <p className="text-sm text-muted-foreground">{areaTitle}</p>
@@ -177,9 +178,9 @@ export function PopSessionReport({
               <span className="text-muted-foreground">Procedimento: </span>
               {procedureTitle}
             </p>
-            {flow.meta.relevantInfo ? (
+            {relevantInfo ? (
               <p className="mt-2 text-sm text-muted-foreground whitespace-pre-wrap">
-                {flow.meta.relevantInfo}
+                {relevantInfo}
               </p>
             ) : null}
           </section>

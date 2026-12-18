@@ -96,7 +96,12 @@ export async function ensureOfficePopCatalog(officeId: string): Promise<void> {
                 data: {
                   popId: pop.id,
                   version: flow.meta.version ?? "1.0.0",
-                  reviewStatus: "NEEDS_VALIDATION",
+                  reviewStatus:
+                    flow.meta.reviewStatus === "APPROVED"
+                      ? "PUBLISHED"
+                      : flow.meta.reviewStatus === "IN_REVIEW"
+                        ? "IN_REVIEW"
+                        : "NEEDS_VALIDATION",
                 },
               });
 

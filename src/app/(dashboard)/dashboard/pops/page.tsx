@@ -8,7 +8,6 @@ import { getPopHubStats } from "@/lib/pops/queries";
 import { PopHubAnalyticsPanel } from "@/components/modules/pops/pop-hub-analytics";
 import { PopCategoryHubCard } from "@/components/modules/pops/pop-category-hub-card";
 import { PageHeader } from "@/components/ui/typography";
-import { Legal } from "@/components/ui/typography";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
@@ -53,12 +52,6 @@ export default async function PopsHubPage() {
           />
         ))}
       </div>
-
-      <Legal className="max-w-3xl text-muted-foreground">
-        {
-          "Os roteiros s\u00e3o modelos iniciais para padronizar o atendimento e devem ser validados e ampliados pela equipe jur\u00eddica conforme a pr\u00e1tica do escrit\u00f3rio."
-        }
-      </Legal>
     </div>
   );
 }

@@ -1,5 +1,4 @@
 import {
-  VALIDATION_DISCLAIMER,
   baseMeta,
 } from "@/constants/pops/content/content-meta";
 import { area, txt, yn } from "@/constants/pops/content/field-helpers";
@@ -27,7 +26,7 @@ function prevBase(
   return {
     meta: baseMeta(),
     objective,
-    relevantInfo: VALIDATION_DISCLAIMER,
+    relevantInfo: "",
     attentionPoints: [
       "Conferir CNIS e documentos com o cliente; divergencias exigem analise tecnica.",
       "Beneficios anteriores ou indeferimentos devem ser mapeados com datas e numeros de processo, se houver.",

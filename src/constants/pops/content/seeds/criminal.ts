@@ -1,6 +1,5 @@
 import {
   CRIMINAL_CONDUCT_NOTE,
-  VALIDATION_DISCLAIMER,
   baseMeta,
 } from "@/constants/pops/content/content-meta";
 import { area, txt, yn } from "@/constants/pops/content/field-helpers";
@@ -22,7 +21,7 @@ function crimBase(
   return {
     meta: criminalMeta(),
     objective,
-    relevantInfo: VALIDATION_DISCLAIMER,
+    relevantInfo: "",
     attentionPoints: conductPoints,
     mainQuestions: main,
     complementQuestions: [
