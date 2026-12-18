@@ -118,6 +118,28 @@ async function findOrCreateClient(
   return { client, created: true };
 }
 
+async function markLeadConvertedFromCase(
+  db: Prisma.TransactionClient | typeof prisma,
+  officeId: string,
+  leadId: string,
+  clientId: string
+) {
+  const lead = await db.lead.findFirst({
+    where: { id: leadId, officeId, deletedAt: null },
+    select: { id: true, convertedAt: true },
+  });
+  if (!lead) return;
+
+  await db.lead.update({
+    where: { id: lead.id },
+    data: {
+      status: "CONVERTED",
+      convertedClientId: clientId,
+      convertedAt: lead.convertedAt ?? new Date(),
+    },
+  });
+}
+
 interface CreateLegalCaseCoreInput {
   officeId: string;
   clientName: string;
@@ -155,9 +177,16 @@ async function createLegalCaseCore(
         select: { clientId: true },
       });
       const caseNumber = await ensureCaseProtocol(existing.id);
+      const clientId = existingCase!.clientId;
+      await markLeadConvertedFromCase(
+        prisma,
+        input.officeId,
+        input.leadId,
+        clientId
+      );
       return {
         caseId: existing.id,
-        clientId: existingCase!.clientId,
+        clientId,
         clientCreated: false,
         created: false,
         caseNumber,
@@ -227,6 +256,15 @@ async function createLegalCaseCore(
         notes: input.historyNote,
       },
     });
+
+    if (input.leadId) {
+      await markLeadConvertedFromCase(
+        tx,
+        input.officeId,
+        input.leadId,
+        client.id
+      );
+    }
 
     return {
       caseId: caseRecord.id,

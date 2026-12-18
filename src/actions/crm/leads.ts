@@ -75,7 +75,27 @@ export async function sendLeadToLegalKanbanAction(
 
     revalidateLeadPages(leadId);
     revalidatePath("/dashboard/kanban");
-    revalidateCrmCaches(user.officeId, ["kanban-board", "stats"]);
+    revalidatePath("/dashboard/crm/clientes");
+    revalidateCrmCaches(user.officeId, [
+      "kanban-board",
+      "kanban-leads",
+      "stats",
+      "history",
+    ]);
+
+    const client = await prisma.client.findFirst({
+      where: { id: result.clientId, officeId: user.officeId },
+      select: { name: true },
+    });
+    void notifyLeadConverted(
+      user.officeId,
+      {
+        id: lead.id,
+        name: lead.name,
+        convertedClientId: result.clientId,
+      },
+      client?.name
+    );
 
     return { success: true, data: result };
   } catch {
