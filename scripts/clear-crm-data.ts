@@ -1,7 +1,7 @@
 /**
  * Remove leads, casos, clientes e dados vinculados (triagem, documentos da pasta,
  * financeiro desses clientes, tarefas/compromissos, POPs de atendimento, etc.).
- * Mantém: equipe interna, colunas do kanban, blog, config. financeira, termos LGPD.
+ * Mantem: equipe interna, colunas do kanban, blog, config. financeira, termos LGPD.
  *
  * PowerShell:
  *   $env:CONFIRM="CLEAR_CRM_DATA"; npm run db:clear-crm -- --dry-run
