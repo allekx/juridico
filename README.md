@@ -22,6 +22,7 @@ Plataforma completa para escritórios de advocacia: site institucional, triagem 
 - [Deploy (Vercel)](#deploy-vercel)
 - [Próximos passos](#próximos-passos)
 - [Problemas conhecidos](#problemas-conhecidos)
+- [Operações de banco (manutenção)](#operações-de-banco-manutenção)
 
 ---
 
@@ -31,7 +32,8 @@ Plataforma completa para escritórios de advocacia: site institucional, triagem 
 |------|-------|-----------|
 | **Site público** | `/`, `/areas-de-atuacao`, `/triagem`, `/blog`, `/consulta`, `/bio` | Home (4 áreas), landings por área, triagem, blog, **consulta** (CPF + protocolo `GA-AAAA-NNNNN`), **link na bio** |
 | **Dashboard** | `/dashboard` | KPIs, indicadores e atalhos |
-| **CRM** | `/dashboard/crm/*` | Leads, clientes, casos, histórico, funil comercial |
+| **CRM** | `/dashboard/crm/*` | Leads, funil comercial, histórico |
+| **Clientes / Casos** | `/dashboard/clientes`, `/dashboard/casos` | Listagens do escritório (menu **Escritório**, fora das abas do CRM) |
 | **Kanban Jurídico** | `/dashboard/kanban` | Fluxo operacional dos processos (triagem → protocolado → arquivado) |
 | **Financeiro** | `/dashboard/financeiro/*` | Contratos, parcelas, pagamentos, recebimentos, visão por cliente |
 | **Config. financeira** | `/dashboard/admin/configuracoes/financeiro` | Parâmetros do módulo e **valores padrão** (modelos para lançamentos). Requer `admin:read`; edição com `admin:write` |
@@ -77,15 +79,17 @@ vercel link
 vercel env pull .env.local
 ```
 
-Scripts que usam Prisma (`db:push`, `db:seed`, `db:reset-operations`) leem `.env.local` ou `.env` na raiz do repositório.
+Scripts que usam Prisma (`db:push`, `db:clear-crm`, `db:reset-operations`, etc.) leem `.env.local` ou `.env` na raiz do repositório.
 
 ### 3. Banco de dados
 
 ```bash
-npm run db:push      # aplica schema no Supabase
-npm run db:seed       # dados de demonstração (opcional; não use antes do go-live real)
-npm run db:seed:admin # admin padrão no Prisma + Supabase Auth
+npm run db:push           # aplica schema no Supabase
+npm run db:seed:admin     # admin padrão no Prisma + Supabase Auth
+# npm run db:seed         # demo local apenas — não use em produção nem após go-live
 ```
+
+Em **produção**, o CRM parte vazio (sem leads, casos nem clientes de teste). Novos leads entram pela triagem, formulários e cadastro manual.
 
 ### 4. Supabase Auth
 
@@ -141,36 +145,9 @@ Acesse `http://localhost:3000` (ou a porta exibida no terminal).
 | `npm run db:sync-user` | Vincula usuário Supabase → banco Prisma |
 | `npm run db:studio` | Prisma Studio |
 | `npm run db:reset-operations` | **Apaga dados operacionais de teste** (leads, CRM, kanban, clientes, documentos, agenda, tarefas, financeiro, notificações, auditoria e anexos no storage). Mantém escritório, equipe, colunas do kanban, blog, termos LGPD e depoimentos do site |
+| `npm run db:clear-crm` | Remove **leads, casos, clientes** e vínculos (triagem, documentos, financeiro desses clientes, tarefas/compromissos, POPs de atendimento). Mantém equipe, kanban (colunas), blog e config. financeira |
 | `npm run db:clear-financial` | Remove só contratos, parcelas e lançamentos (`payments`) do escritório; mantém clientes e tabelas de configuração |
 | `npm run db:apply-financial-config` | Cria/atualiza tabelas `financial_settings` e `financial_catalog_items` no banco apontado por `.env.local` |
-
-### Limpar dados antes do uso real
-
-Requer `DATABASE_URL` (ou `DIRECT_URL`) em `.env.local`. Use **session pooler** (`DIRECT_URL`, porta 5432) se a transação for lenta no pooler transaction.
-
-**PowerShell:**
-
-```powershell
-$env:CONFIRM="RESET_OPERATIONAL_DATA"
-npm run db:reset-operations -- --dry-run   # só contagem
-npm run db:reset-operations                # executa (irreversível)
-```
-
-Não rode `db:seed` depois da limpeza (recria demo). Para admin: `db:seed:admin`.
-
-O seed **não** inclui mais contratos, parcelas nem lançamentos financeiros fictícios. Configure honorários e custas em **Administração → Configurações → Financeiro**.
-
-Implementação: `scripts/reset-operational-data.ts` (carrega env via `scripts/load-env.ts`).
-
-### Limpar só o financeiro operacional
-
-```powershell
-$env:CONFIRM="CLEAR_FINANCIAL_DATA"
-npm run db:clear-financial -- --dry-run
-npm run db:clear-financial
-```
-
-Também disponível na UI: **Configurações → Financeiro** → limpar lançamentos (confirmação `LIMPAR FINANCEIRO`).
 
 ### Criar usuário pela administração (recomendado)
 
@@ -447,7 +424,33 @@ Prioridade orgânica: **«Gurgel Advogados»** (marca + domínio + Google Busine
 
 **Encoding (Windows):** arquivos `.ts`/`.tsx` devem ser UTF-8 válidos. O `vercel env pull` deixa `[SENSITIVE]` em variáveis não reveladas; para scripts de banco, copie `DATABASE_URL` manualmente no `.env.local`. Prefira ASCII em strings de componentes criados no Windows ou rode `npm run verify:utf8` antes do push.
 
-**Go-live:** se o ambiente tiver só dados de teste, rode `db:reset-operations` na máquina com `vercel env pull .env.local` apontando para o banco de produção (confira com `--dry-run` antes).
+**Go-live:** use os scripts da seção [Operações de banco](#operações-de-banco-manutenção) com `DATABASE_URL` real no `.env.local` (o `vercel env pull` costuma deixar `[SENSITIVE]` — copie a URL manualmente para scripts).
+
+---
+
+## Operações de banco (manutenção)
+
+Scripts leem `.env.local` via `scripts/load-env.ts`. Sempre rode `--dry-run` antes. **Irreversível.**
+
+| Objetivo | Comando | Confirmação |
+|----------|---------|-------------|
+| Zerar **leads, casos e clientes** (e triagem, financeiro/docs desses cadastros, tarefas/compromissos, POPs de atendimento) | `npm run db:clear-crm` | `CONFIRM=CLEAR_CRM_DATA` |
+| Zerar **só lançamentos** (contratos, parcelas, payments) | `npm run db:clear-financial` | `CONFIRM=CLEAR_FINANCIAL_DATA` |
+| Limpeza **total** operacional (+ auditoria, notificações, depoimentos demo no storage) | `npm run db:reset-operations` | `CONFIRM=RESET_OPERATIONAL_DATA` |
+| Tabelas de **config. financeira** após deploy | `npm run db:apply-financial-config` | — |
+
+**PowerShell (ex.: CRM):**
+
+```powershell
+$env:CONFIRM="CLEAR_CRM_DATA"
+npm run db:clear-crm -- --dry-run
+npm run db:clear-crm
+```
+
+- **Não** rode `db:seed` após limpeza (recria demonstração).
+- O seed **não** inclui mais contratos, parcelas nem lançamentos fictícios.
+- Configure honorários/custas em **Administração → Configurações → Financeiro**; limpeza de lançamentos também na UI (`LIMPAR FINANCEIRO`).
+- Remoção de arquivos no Storage exige `NEXT_PUBLIC_SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` válidos (não `[SENSITIVE]`).
 
 ---
 
@@ -483,6 +486,8 @@ Itens sugeridos para continuar o desenvolvimento:
 - [x] Skeleton/loading e feedback em links (documentos, rotas principais, `PendingLink`)
 - [x] Configurações → Financeiro (parâmetros + valores padrão + limpeza operacional)
 - [x] `verify:utf8` no prebuild; `.editorconfig` com `charset = utf-8`
+- [x] Produção sem leads/casos/clientes de teste (`db:clear-crm`); relatórios e funil prontos para dados reais
+- [x] Script `db:clear-crm` documentado
 - [ ] Preencher vencimento/forma padrão automaticamente nos formulários de recebimento/pagamento
 - [ ] Skeleton ao trocar aba na pasta digital (`?tab=`)
 
@@ -505,6 +510,7 @@ Itens sugeridos para continuar o desenvolvimento:
 | Build Vercel: `stream did not contain valid UTF-8` | Arquivo salvo com encoding quebrado; `npm run verify:utf8` lista o caminho; reescreva o arquivo em UTF-8 (evite em-dash `—` copiado de editores) |
 | Produção: `Application error` em rota nova | Schema do Prisma não aplicado no Supabase; `npm run db:apply-financial-config` ou `db:push`; até lá a UI de config. financeira mostra aviso, não tela branca |
 | `db push` trava no pooler (`6543`) | Usar `db:apply-financial-config` ou `DIRECT_URL` / sessão na porta `5432` |
+| Script de limpeza falha no Storage | `NEXT_PUBLIC_SUPABASE_URL` mascarado no `.env.local`; banco já foi limpo — preencha URL/chave reais para apagar anexos, ou ignore se não havia arquivos |
 
 ---
 
@@ -543,6 +549,7 @@ scripts/
 ├── load-env.ts                      # .env.local / .env para tsx
 ├── verify-utf8.mjs                  # Validação de encoding (prebuild)
 ├── reset-operational-data.ts        # Limpeza operacional (go-live)
+├── clear-crm-data.ts                # Leads, casos, clientes e vinculos
 ├── clear-financial-data.ts          # Só lançamentos/contratos/parcelas
 ├── ensure-financial-config-tables.ts # Tabelas de config. financeira
 └── apply-financial-config-schema.ts # Wrapper npm run db:apply-financial-config

@@ -21,6 +21,7 @@
     "db:sync-user": "npx tsx prisma/sync-auth-user.ts",
     "db:reset-operations": "npx tsx scripts/reset-operational-data.ts",
     "db:clear-financial": "npx tsx scripts/clear-financial-data.ts",
+    "db:clear-crm": "npx tsx scripts/clear-crm-data.ts",
     "db:apply-financial-config": "npx tsx scripts/apply-financial-config-schema.ts",
     "db:seed:pops": "npx tsx scripts/seed-pops-catalog.ts",
     "test:pops": "npx tsx scripts/test-pops-module.ts",
