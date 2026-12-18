@@ -6,16 +6,11 @@
  *   npm run db:apply-financial-config
  */
 
-import { assertDatabaseEnv } from "./load-env";
 import { execSync } from "node:child_process";
 
-assertDatabaseEnv();
+console.log("Criando tabelas de configuracao financeira...\n");
 
-console.log("Aplicando schema Prisma (db push)...\n");
-
-execSync("npx prisma db push --skip-generate", {
+execSync("npx tsx scripts/ensure-financial-config-tables.ts", {
   stdio: "inherit",
   env: process.env,
 });
-
-console.log("\nTabelas de configuracao financeira prontas.");

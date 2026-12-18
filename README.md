@@ -17,6 +17,7 @@ Plataforma completa para escritórios de advocacia: site institucional, triagem 
 - [CRM vs Kanban](#crm-vs-kanban)
 - [Performance](#performance)
 - [Diretrizes de interface (painel)](#diretrizes-de-interface-painel)
+- [Financeiro e configuração](#financeiro-e-configuração)
 - [Identidade visual](#identidade-visual) (cabeçalho, rodapé, hero, contato, `/bio`)
 - [Deploy (Vercel)](#deploy-vercel)
 - [Próximos passos](#próximos-passos)
@@ -32,7 +33,8 @@ Plataforma completa para escritórios de advocacia: site institucional, triagem 
 | **Dashboard** | `/dashboard` | KPIs, indicadores e atalhos |
 | **CRM** | `/dashboard/crm/*` | Leads, clientes, casos, histórico, funil comercial |
 | **Kanban Jurídico** | `/dashboard/kanban` | Fluxo operacional dos processos (triagem → protocolado → arquivado) |
-| **Financeiro** | `/dashboard/financeiro/*` | Contratos, parcelas, pagamentos, recebimentos |
+| **Financeiro** | `/dashboard/financeiro/*` | Contratos, parcelas, pagamentos, recebimentos, visão por cliente |
+| **Config. financeira** | `/dashboard/admin/configuracoes/financeiro` | Parâmetros do módulo e **valores padrão** (modelos para lançamentos). Requer `admin:read`; edição com `admin:write` |
 | **Documentos** | `/dashboard/documentos` | Gestão de arquivos por cliente |
 | **POPs** | `/dashboard/pops/*` | Central de procedimentos (atendimento guiado, checklist, relatorio). Ver [docs/POPS-MODULE.md](docs/POPS-MODULE.md) |
 | **Agenda / Tarefas** | `/dashboard/agenda`, `/dashboard/tarefas` | Compromissos e tarefas internas |
@@ -129,7 +131,8 @@ Acesse `http://localhost:3000` (ou a porta exibida no terminal).
 |---------|-----------|
 | `npm run dev` | Servidor de desenvolvimento |
 | `npm run dev:clean` | Limpa `.next` e inicia dev (use se houver erros 404/500 estranhos) |
-| `npm run build` | Build de produção |
+| `npm run verify:utf8` | Valida UTF-8 em `src/`, `prisma/` e `scripts/` (roda automaticamente no `prebuild`) |
+| `npm run build` | Build de produção (`prebuild` → `verify:utf8` → `next build`) |
 | `npm run start` | Servidor de produção |
 | `npm run typecheck` | `tsc --noEmit` (há erros antigos fora do site público; o build da Vercel ainda ignora TypeScript) |
 | `npm run db:push` | Sincroniza schema Prisma → PostgreSQL |
@@ -138,6 +141,8 @@ Acesse `http://localhost:3000` (ou a porta exibida no terminal).
 | `npm run db:sync-user` | Vincula usuário Supabase → banco Prisma |
 | `npm run db:studio` | Prisma Studio |
 | `npm run db:reset-operations` | **Apaga dados operacionais de teste** (leads, CRM, kanban, clientes, documentos, agenda, tarefas, financeiro, notificações, auditoria e anexos no storage). Mantém escritório, equipe, colunas do kanban, blog, termos LGPD e depoimentos do site |
+| `npm run db:clear-financial` | Remove só contratos, parcelas e lançamentos (`payments`) do escritório; mantém clientes e tabelas de configuração |
+| `npm run db:apply-financial-config` | Cria/atualiza tabelas `financial_settings` e `financial_catalog_items` no banco apontado por `.env.local` |
 
 ### Limpar dados antes do uso real
 
@@ -153,7 +158,19 @@ npm run db:reset-operations                # executa (irreversível)
 
 Não rode `db:seed` depois da limpeza (recria demo). Para admin: `db:seed:admin`.
 
+O seed **não** inclui mais contratos, parcelas nem lançamentos financeiros fictícios. Configure honorários e custas em **Administração → Configurações → Financeiro**.
+
 Implementação: `scripts/reset-operational-data.ts` (carrega env via `scripts/load-env.ts`).
+
+### Limpar só o financeiro operacional
+
+```powershell
+$env:CONFIRM="CLEAR_FINANCIAL_DATA"
+npm run db:clear-financial -- --dry-run
+npm run db:clear-financial
+```
+
+Também disponível na UI: **Configurações → Financeiro** → limpar lançamentos (confirmação `LIMPAR FINANCEIRO`).
 
 ### Criar usuário pela administração (recomendado)
 
@@ -222,7 +239,9 @@ Otimizações já aplicadas (dev e produção):
 - Auth: `getSession()` primeiro, `getUser()` só se JWT incompleto
 - Middleware restrito a rotas protegidas (`/dashboard`, `/login`, etc.)
 - Notificações em Suspense + cache (30s)
-- `loading.tsx` no dashboard
+- `loading.tsx` no dashboard e em rotas pesadas (documentos, clientes, casos, kanban, financeiro, CRM, POPs)
+- Skeletons reutilizáveis em `src/components/shared/skeletons/`
+- Feedback imediato em links/cards: `PendingLink`, `PendingButtonLink`, `PendingInlineLink` + barra superior (`NavProgressProvider`)
 - Retry automático de conexão Prisma (`withDbRetry`)
 
 ### CRM / Kanban
@@ -258,6 +277,34 @@ Regra de produto para **dashboard, CRM, POPs, portal e admin**: a tela deve pare
 **Implementação (POPs):** filtros em `src/lib/pops/content-display.ts`; cabeçalho da sessão com o **título do procedimento** uma vez; etapa com `popStepSubtitleForDisplay`. Novos roteiros no seed não devem colocar o nome do procedimento no `subtitle` da etapa.
 
 **Site público:** copy institucional sem travessões em excesso (ver [Identidade visual](#identidade-visual)).
+
+**Navegação:** em qualquer clique que dispara troca de rota, o usuário deve ver **skeleton** (`loading.tsx`) e/ou **spinner** no link (evitar clique duplo “porque nada aconteceu”). Sidebar e abas usam `AppNavLink` / `AppTabNavLink`.
+
+---
+
+## Financeiro e configuração
+
+Fluxo recomendado para uso real:
+
+1. **Administração → Configurações → Financeiro** — prefixo de numeração, vencimentos padrão, forma de pagamento padrão.
+2. **Valores padrão** — cadastrar modelos (honorários, custas, etc.); aparecem ao criar recebimentos/pagamentos.
+3. **Financeiro** — contratos, parcelas, recebimentos e pagamentos por cliente.
+
+| Conceito | Onde |
+|----------|------|
+| Configuração do escritório | Tabelas `financial_settings`, `financial_catalog_items` |
+| Lançamentos no dia a dia | Tabela `payments` (`RECEIPT` = recebimento, `EXPENSE` = pagamento/saída) |
+| Card “Pagamentos” na ficha do cliente | Despesas (`EXPENSE`) vinculadas ao `client_id` |
+
+**Deploy com schema novo:** após publicar código que adiciona modelos Prisma, rode no banco de **produção** (`.env.local` com `DATABASE_URL` real, não `[SENSITIVE]`):
+
+```bash
+npm run db:apply-financial-config
+```
+
+Usa conexão direta (porta 5432) derivada do pooler quando `DIRECT_URL` não estiver disponível. Implementação: `scripts/ensure-financial-config-tables.ts`.
+
+Se as tabelas ainda não existirem, a tela de configuração mostra aviso em vez de derrubar o painel (`configDbReady` + `error.tsx` em configurações).
 
 ---
 
@@ -383,15 +430,22 @@ Prioridade orgânica: **«Gurgel Advogados»** (marca + domínio + Google Busine
 1. Conecte o repositório na Vercel
 2. Configure **todas** as variáveis de `.env.example` em **Production** e **Preview**
 3. `DATABASE_URL` deve usar o **transaction pooler** (`6543?pgbouncer=true&connection_limit=1`)
-4. Após deploy, rode localmente (ou via CI):
+4. **Build:** `npm run build` executa `verify:utf8` antes do Next (evita deploy com arquivo em encoding inválido no Linux).
+
+5. **Banco:** após deploy que altera `schema.prisma`:
 
    ```bash
-   npm run db:push
-   npm run db:seed:admin
+   npm run db:push              # schema completo (dev ou quando couber)
+   npm run db:apply-financial-config   # só tabelas de config. financeira (produção, mais rápido)
+   npm run db:seed:admin        # se precisar recriar admin
    ```
 
-5. Supabase Auth → adicionar URL de produção em Redirect URLs
-6. `vercel.json`: redirect **301** de `juridico-chi.vercel.app` → `https://www.gurgeladvogados.com` (não usar o host `*.vercel.app` como URL canônica)
+   Código novo + banco antigo = erro em produção; alinhe schema **no mesmo ciclo** do deploy.
+
+6. Supabase Auth → adicionar URL de produção em Redirect URLs
+7. `vercel.json`: redirect **301** de `juridico-chi.vercel.app` → `https://www.gurgeladvogados.com` (não usar o host `*.vercel.app` como URL canônica)
+
+**Encoding (Windows):** arquivos `.ts`/`.tsx` devem ser UTF-8 válidos. O `vercel env pull` deixa `[SENSITIVE]` em variáveis não reveladas; para scripts de banco, copie `DATABASE_URL` manualmente no `.env.local`. Prefira ASCII em strings de componentes criados no Windows ou rode `npm run verify:utf8` antes do push.
 
 **Go-live:** se o ambiente tiver só dados de teste, rode `db:reset-operations` na máquina com `vercel env pull .env.local` apontando para o banco de produção (confira com `--dry-run` antes).
 
@@ -426,6 +480,11 @@ Itens sugeridos para continuar o desenvolvimento:
 - [ ] Revisar copy institucional restante (depoimentos demo; reativar ou substituir `STATS` / `trustBadges` se forem publicados)
 - [ ] Alinhar `knowsAbout` no JSON-LD com as 4 áreas publicadas
 - [ ] LinkedIn e demais redes em `src/constants/bio.ts` (se forem oficiais)
+- [x] Skeleton/loading e feedback em links (documentos, rotas principais, `PendingLink`)
+- [x] Configurações → Financeiro (parâmetros + valores padrão + limpeza operacional)
+- [x] `verify:utf8` no prebuild; `.editorconfig` com `charset = utf-8`
+- [ ] Preencher vencimento/forma padrão automaticamente nos formulários de recebimento/pagamento
+- [ ] Skeleton ao trocar aba na pasta digital (`?tab=`)
 
 ---
 
@@ -443,6 +502,9 @@ Itens sugeridos para continuar o desenvolvimento:
 | `next lint` abre assistente | Não há config do ESLint no projeto; não usar `next lint` como validação até existir config |
 | Sitemap com `*.vercel.app` | Código já força o domínio oficial. Se o Search Console ainda mostrar o host da Vercel, o deploy dessa alteração ainda não está no ar |
 | Splash da `/bio` não aparece ou logo não sobe | Hard refresh; conferir se `prefers-reduced-motion` está ativo no SO/navegador; assets em `public/brand/` (banner + logos) |
+| Build Vercel: `stream did not contain valid UTF-8` | Arquivo salvo com encoding quebrado; `npm run verify:utf8` lista o caminho; reescreva o arquivo em UTF-8 (evite em-dash `—` copiado de editores) |
+| Produção: `Application error` em rota nova | Schema do Prisma não aplicado no Supabase; `npm run db:apply-financial-config` ou `db:push`; até lá a UI de config. financeira mostra aviso, não tela branca |
+| `db push` trava no pooler (`6543`) | Usar `db:apply-financial-config` ou `DIRECT_URL` / sessão na porta `5432` |
 
 ---
 
@@ -460,12 +522,16 @@ src/
 ├── components/
 │   ├── layout/public/     # Header, footer, logo (comportamento no scroll)
 │   ├── layout/            # Sidebar, shell dashboard
-│   └── modules/           # CRM, kanban, financeiro, triage, blog, site/bio…
+│   ├── modules/           # CRM, kanban, financeiro, admin (config.), triage, blog, site/bio…
+│   └── shared/
+│       ├── skeletons/     # Skeletons de páginas (documentos, tabelas, kanban…)
+│       └── navigation/    # AppNavLink, PendingLink, NavProgress
 ├── lib/
+│   ├── admin/             # Config. financeira (queries)
 │   ├── auth/              # Sessão, guards, permissões
 │   ├── crm/               # Queries, cache tags
 │   ├── kanban/            # Board jurídico
-│   ├── prisma/            # Cliente Prisma + retry
+│   ├── prisma/            # Cliente Prisma, retry, detecção de schema ausente
 │   └── supabase/          # Client, middleware, admin
 └── constants/             # Roles, kanban, office-info, brand, bio, SEO
 prisma/
@@ -474,8 +540,12 @@ prisma/
 ├── seed-admin.ts
 └── sync-auth-user.ts      # Vincular Supabase ↔ Prisma
 scripts/
-├── load-env.ts            # .env.local / .env para tsx
-└── reset-operational-data.ts  # Limpeza operacional (go-live)
+├── load-env.ts                      # .env.local / .env para tsx
+├── verify-utf8.mjs                  # Validação de encoding (prebuild)
+├── reset-operational-data.ts        # Limpeza operacional (go-live)
+├── clear-financial-data.ts          # Só lançamentos/contratos/parcelas
+├── ensure-financial-config-tables.ts # Tabelas de config. financeira
+└── apply-financial-config-schema.ts # Wrapper npm run db:apply-financial-config
 ```
 
 ---
