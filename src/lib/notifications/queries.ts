@@ -1,4 +1,3 @@
-import { unstable_cache } from "next/cache";
 import { prisma, withDbRetry } from "@/lib/prisma/client";
 import type { NotificationEvent } from "@/constants/notifications";
 export interface NotificationItem {
@@ -86,17 +85,11 @@ export async function getUnreadNotificationCount(userId: string): Promise<number
   );
 }
 
-export function getNotificationBellData(userId: string) {
-  return unstable_cache(
-    async () => {
-      const [notifications, unreadCount] = await Promise.all([
-        getUserNotifications(userId, 15),
-        getUnreadNotificationCount(userId),
-      ]);
+export async function getNotificationBellData(userId: string) {
+  const [notifications, unreadCount] = await Promise.all([
+    getUserNotifications(userId, 15),
+    getUnreadNotificationCount(userId),
+  ]);
 
-      return { notifications, unreadCount };
-    },
-    ["notification-bell", userId],
-    { revalidate: 30, tags: [`notifications-${userId}`] }
-  )();
+  return { notifications, unreadCount };
 }

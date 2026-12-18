@@ -58,7 +58,7 @@ export async function getAgendaEvents(
     title: e.title,
     description: e.description,
     type: e.type,
-    color: e.color,
+    color: e.color ?? "BLUE",
     status: e.status,
     location: e.location,
     startAt: e.startAt.toISOString(),

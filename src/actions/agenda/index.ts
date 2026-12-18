@@ -6,11 +6,8 @@ import { withPermission } from "@/lib/auth/guards";
 import { logCreate, logDelete, logUpdate } from "@/lib/audit/service";
 import { agendaEventSchema } from "@/schemas/agenda";
 import { computeReminderAt } from "@/lib/agenda/notifications";
+import { parseOfficeLocalDateTime } from "@/lib/agenda/office-timezone";
 import type { ActionResult } from "@/types/auth";
-
-function buildDateTime(date: string, time: string): Date {
-  return new Date(`${date}T${time}:00`);
-}
 
 function revalidateAgenda() {
   revalidatePath("/dashboard/agenda");
@@ -49,8 +46,8 @@ export async function createAgendaEventAction(
   }
 
   const data = parsed.data;
-  const startAt = buildDateTime(data.date, data.startTime);
-  const endAt = buildDateTime(data.date, data.endTime);
+  const startAt = parseOfficeLocalDateTime(data.date, data.startTime);
+  const endAt = parseOfficeLocalDateTime(data.date, data.endTime);
 
   const reminderAt =
     data.notifyEnabled && data.notifyMinutesBefore
@@ -138,8 +135,8 @@ export async function updateAgendaEventAction(
   }
 
   const data = parsed.data;
-  const startAt = buildDateTime(data.date, data.startTime);
-  const endAt = buildDateTime(data.date, data.endTime);
+  const startAt = parseOfficeLocalDateTime(data.date, data.startTime);
+  const endAt = parseOfficeLocalDateTime(data.date, data.endTime);
   const notifyEnabled = Boolean(data.notifyEnabled);
   const reminderAt =
     notifyEnabled && data.notifyMinutesBefore

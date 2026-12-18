@@ -20,7 +20,7 @@ export async function pingAppRevalidate(): Promise<void> {
       headers: { Authorization: `Bearer ${secret}` },
     });
     if (res.ok) {
-      console.log("Cache do CRM e financeiro invalidado na aplicacao.");
+      console.log("Cache do painel invalidado na aplicacao.");
     } else {
       console.warn("Nao foi possivel invalidar cache da aplicacao:", res.status);
     }

@@ -27,12 +27,12 @@ export function EventColorPicker({
       <legend className="text-sm font-medium leading-none text-foreground">
         Cor no calendario
       </legend>
-      <div className="flex flex-wrap gap-2 pt-1">
+      <div className="flex flex-wrap gap-3 pt-2">
         {AGENDA_EVENT_COLORS.map((option) => (
           <label
             key={option.value}
             className={cn(
-              "cursor-pointer rounded-full p-0.5 transition-shadow",
+              "cursor-pointer",
               disabled && "cursor-not-allowed opacity-60"
             )}
             title={option.label}
@@ -47,10 +47,12 @@ export function EventColorPicker({
             />
             <span
               className={cn(
-                "block h-9 w-9 rounded-full border-2 border-transparent peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2",
-                option.swatchClass,
-                "peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-foreground/40"
+                "block h-9 w-9 rounded-full border-[3px] shadow-sm transition-transform peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-checked:scale-110 peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-foreground/50"
               )}
+              style={{
+                backgroundColor: option.fill,
+                borderColor: option.border,
+              }}
               aria-hidden
             />
             <span className="sr-only">{option.label}</span>

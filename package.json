@@ -22,6 +22,7 @@
     "db:reset-operations": "npx tsx scripts/reset-operational-data.ts",
     "db:clear-financial": "npx tsx scripts/clear-financial-data.ts",
     "db:clear-crm": "npx tsx scripts/clear-crm-data.ts",
+    "db:clear-notifications": "npx tsx scripts/clear-notifications.ts",
     "db:apply-financial-config": "npx tsx scripts/apply-financial-config-schema.ts",
     "db:apply-agenda-color": "npx tsx scripts/ensure-appointment-color-column.ts",
     "db:seed:pops": "npx tsx scripts/seed-pops-catalog.ts",

@@ -146,7 +146,8 @@ Acesse `http://localhost:3000` (ou a porta exibida no terminal).
 | `npm run db:sync-user` | Vincula usuário Supabase → banco Prisma |
 | `npm run db:studio` | Prisma Studio |
 | `npm run db:reset-operations` | **Apaga dados operacionais de teste** (leads, CRM, kanban, clientes, documentos, agenda, tarefas, financeiro, notificações, auditoria e anexos no storage). Mantém escritório, equipe, colunas do kanban, blog, termos LGPD e depoimentos do site |
-| `npm run db:clear-crm` | Remove **leads, casos, clientes** e vínculos (triagem, documentos, financeiro desses clientes, tarefas/compromissos, POPs de atendimento). Mantém equipe, kanban (colunas), blog e config. financeira. Após limpar, tenta `POST /api/internal/revalidate-crm` se `REVALIDATE_SECRET` e `NEXT_PUBLIC_APP_URL` estiverem definidos |
+| `npm run db:clear-crm` | Remove **leads, casos, clientes** e vínculos (triagem, documentos, financeiro desses clientes, tarefas/compromissos, POPs de atendimento, **notificações** do escritório). Mantém equipe, kanban (colunas), blog e config. financeira. Após limpar, tenta `POST /api/internal/revalidate-crm` se `REVALIDATE_SECRET` e `NEXT_PUBLIC_APP_URL` estiverem definidos |
+| `npm run db:clear-notifications` | Remove **só** notificações (sino e histórico) dos usuários do escritório |
 | `npm run db:clear-financial` | Remove só contratos, parcelas e lançamentos (`payments`) do escritório; mantém clientes e tabelas de configuração |
 | `npm run db:apply-financial-config` | Cria/atualiza tabelas `financial_settings` e `financial_catalog_items` no banco apontado por `.env.local` |
 
@@ -438,7 +439,8 @@ Scripts leem `.env.local` via `scripts/load-env.ts`. Sempre rode `--dry-run` ant
 
 | Objetivo | Comando | Confirmação |
 |----------|---------|-------------|
-| Zerar **leads, casos e clientes** (e triagem, financeiro/docs desses cadastros, tarefas/compromissos, POPs de atendimento) | `npm run db:clear-crm` | `CONFIRM=CLEAR_CRM_DATA` |
+| Zerar **leads, casos e clientes** (e triagem, financeiro/docs desses cadastros, tarefas/compromissos, POPs de atendimento, notificações) | `npm run db:clear-crm` | `CONFIRM=CLEAR_CRM_DATA` |
+| Zerar **só notificações** (testes de lead convertido, etc.) | `npm run db:clear-notifications` | `CONFIRM=CLEAR_NOTIFICATIONS` |
 | Zerar **só lançamentos** (contratos, parcelas, payments) | `npm run db:clear-financial` | `CONFIRM=CLEAR_FINANCIAL_DATA` |
 | Limpeza **total** operacional (+ auditoria, notificações, depoimentos demo no storage) | `npm run db:reset-operations` | `CONFIRM=RESET_OPERATIONAL_DATA` |
 | Tabelas de **config. financeira** após deploy | `npm run db:apply-financial-config` | — |

@@ -26,7 +26,6 @@ import {
   formatDayHeader,
   formatFullDate,
   formatMonthYear,
-  formatTime,
   getMonthGrid,
   getWeekDays,
   isSameDay,
@@ -34,6 +33,7 @@ import {
   startOfDay,
   toDateParam,
 } from "@/lib/agenda/date-utils";
+import { getOfficeHour } from "@/lib/agenda/office-timezone";
 import { cn } from "@/lib/utils";
 import type { AgendaEventItem, AgendaSelectOption } from "@/lib/agenda/queries";
 import type { CrmTeamMember } from "@/types/crm";
@@ -255,7 +255,7 @@ function DayView({
       <div className="divide-y">
         {hours.map((hour) => {
           const slotEvents = events.filter((e) => {
-            const h = new Date(e.startAt).getHours();
+            const h = getOfficeHour(e.startAt);
             return h === hour;
           });
 
@@ -403,19 +403,16 @@ function MonthView({
               </span>
               <div className="mt-1 space-y-0.5">
                 {dayEvents.slice(0, 3).map((e) => (
-                  <div
+                  <EventChip
                     key={e.id}
+                    event={e}
+                    compact
+                    asDiv
                     onClick={(ev) => {
                       ev.stopPropagation();
                       onEventClick(e);
                     }}
-                    className="truncate rounded px-1 py-0.5 text-2xs"
-                    style={{
-                      backgroundColor: `${AGENDA_EVENT_TYPES.find((t) => t.value === e.type)?.color}22`,
-                    }}
-                  >
-                    {formatTime(new Date(e.startAt))} {e.title}
-                  </div>
+                  />
                 ))}
                 {dayEvents.length > 3 && (
                   <p className="text-2xs text-muted-foreground">

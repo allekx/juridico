@@ -26,7 +26,11 @@ import {
   NOTIFY_OPTIONS,
 } from "@/constants/agenda";
 import { EventColorPicker } from "@/components/modules/agenda/event-color-picker";
-import { toDateParam, toTimeInputValue } from "@/lib/agenda/date-utils";
+import { toDateParam } from "@/lib/agenda/date-utils";
+import {
+  toOfficeDateParam,
+  toOfficeTimeInputValue,
+} from "@/lib/agenda/office-timezone";
 import type { AgendaEventItem, AgendaSelectOption } from "@/lib/agenda/queries";
 import type { CrmTeamMember } from "@/types/crm";
 import type { ActionResult } from "@/types/auth";
@@ -150,7 +154,9 @@ export function EventFormDialog({
                 id="date"
                 name="date"
                 type="date"
-                defaultValue={toDateParam(start)}
+                defaultValue={
+                  event ? toOfficeDateParam(start) : toDateParam(start)
+                }
                 required
                 disabled={isPending}
               />
@@ -161,7 +167,7 @@ export function EventFormDialog({
                 id="startTime"
                 name="startTime"
                 type="time"
-                defaultValue={toTimeInputValue(start)}
+                defaultValue={toOfficeTimeInputValue(start)}
                 required
                 disabled={isPending}
               />
@@ -172,7 +178,7 @@ export function EventFormDialog({
                 id="endTime"
                 name="endTime"
                 type="time"
-                defaultValue={toTimeInputValue(end)}
+                defaultValue={toOfficeTimeInputValue(end)}
                 required
                 disabled={isPending}
               />

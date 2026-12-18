@@ -150,6 +150,9 @@ async function main() {
     tasks: await prisma.task.count({ where: { officeId } }),
     appointments: await prisma.appointment.count({ where: { officeId } }),
     popAttendances: await prisma.popAttendance.count({ where: { officeId } }),
+    notifications: await prisma.notification.count({
+      where: { user: { officeId } },
+    }),
   };
 
   console.log(
@@ -224,6 +227,9 @@ async function main() {
         },
       });
       await tx.dataDeletionRequest.deleteMany({ where: { officeId } });
+      await tx.notification.deleteMany({
+        where: { user: { officeId } },
+      });
     },
     { timeout: 120_000 }
   );

@@ -40,6 +40,8 @@ export async function POST(request: Request) {
   revalidatePath("/dashboard/crm/kanban");
   revalidatePath("/dashboard/crm/leads");
   revalidatePath("/dashboard/financeiro");
+  revalidatePath("/dashboard/notificacoes");
+  revalidatePath("/dashboard", "layout");
 
   return NextResponse.json({ ok: true, officeId });
 }

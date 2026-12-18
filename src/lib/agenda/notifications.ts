@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma/client";
 import { AGENDA_TYPE_MAP } from "@/constants/agenda";
+import { OFFICE_TIMEZONE } from "@/lib/agenda/office-timezone";
 import { notifyDeadlineNear } from "@/lib/notifications/service";
 
 export async function processDueReminders(officeId: string): Promise<number> {
@@ -23,6 +24,7 @@ export async function processDueReminders(officeId: string): Promise<number> {
     const typeLabel =
       AGENDA_TYPE_MAP[appointment.type]?.label ?? appointment.type;
     const startFormatted = new Intl.DateTimeFormat("pt-BR", {
+      timeZone: OFFICE_TIMEZONE,
       day: "2-digit",
       month: "short",
       hour: "2-digit",

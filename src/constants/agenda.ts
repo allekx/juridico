@@ -45,50 +45,69 @@ export const AGENDA_TYPE_MAP = Object.fromEntries(
   AGENDA_EVENT_TYPES.map((t) => [t.value, t])
 ) as Record<string, (typeof AGENDA_EVENT_TYPES)[number]>;
 
-/** Cores escolhidas pelo usuário no cartão do calendário */
+/** Cores do cartao no calendario (hex para nao depender de classes Tailwind dinamicas) */
 export const AGENDA_EVENT_COLORS: {
   value: AppointmentColor;
   label: string;
-  swatchClass: string;
-  bgClass: string;
+  fill: string;
+  border: string;
+  text: string;
 }[] = [
   {
     value: "YELLOW",
     label: "Amarelo",
-    swatchClass: "bg-amber-400 border-amber-500",
-    bgClass: "bg-amber-100 text-amber-950 border-amber-300/80",
+    fill: "#FACC15",
+    border: "#CA8A04",
+    text: "#422006",
   },
   {
     value: "RED",
     label: "Vermelho",
-    swatchClass: "bg-red-500 border-red-600",
-    bgClass: "bg-red-100 text-red-950 border-red-300/80",
+    fill: "#F87171",
+    border: "#DC2626",
+    text: "#450A0A",
   },
   {
     value: "BLUE",
     label: "Azul",
-    swatchClass: "bg-blue-500 border-blue-600",
-    bgClass: "bg-blue-100 text-blue-950 border-blue-300/80",
+    fill: "#60A5FA",
+    border: "#2563EB",
+    text: "#1E3A8A",
   },
   {
     value: "GREEN",
     label: "Verde",
-    swatchClass: "bg-emerald-500 border-emerald-600",
-    bgClass: "bg-emerald-100 text-emerald-950 border-emerald-300/80",
+    fill: "#4ADE80",
+    border: "#16A34A",
+    text: "#14532D",
   },
   {
     value: "PINK",
     label: "Rosa",
-    swatchClass: "bg-pink-400 border-pink-500",
-    bgClass: "bg-pink-100 text-pink-950 border-pink-300/80",
+    fill: "#F472B6",
+    border: "#DB2777",
+    text: "#500724",
   },
 ];
+
+export const DEFAULT_AGENDA_COLOR: AppointmentColor = "BLUE";
 
 export const AGENDA_COLOR_MAP = Object.fromEntries(
   AGENDA_EVENT_COLORS.map((c) => [c.value, c])
 ) as Record<AppointmentColor, (typeof AGENDA_EVENT_COLORS)[number]>;
 
-export const DEFAULT_AGENDA_COLOR: AppointmentColor = "BLUE";
+export function agendaEventColorStyle(
+  color: AppointmentColor | null | undefined
+): { backgroundColor: string; borderColor: string; color: string } {
+  const key = color ?? DEFAULT_AGENDA_COLOR;
+  const palette =
+    AGENDA_COLOR_MAP[key] ?? AGENDA_COLOR_MAP[DEFAULT_AGENDA_COLOR];
+  return {
+    backgroundColor: palette.fill,
+    borderColor: palette.border,
+    color: palette.text,
+  };
+}
 
 export const NOTIFY_OPTIONS = [
   { value: 15, label: "15 minutos antes" },
