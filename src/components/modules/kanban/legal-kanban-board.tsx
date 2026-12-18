@@ -5,12 +5,13 @@ import { GripVertical, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { moveKanbanCaseAction } from "@/actions/kanban";
-import {
-  CASE_PRIORITY_LABELS,
-  CASE_PRIORITY_VARIANT,
-} from "@/constants/crm";
+import { kanbanPriorityBadge } from "@/lib/kanban/display";
 import { cn } from "@/lib/utils";
 import type { KanbanCardData, KanbanColumnData } from "@/types/kanban";
+
+function isStatusColumnReady(columnId: string) {
+  return /^[0-9a-f-]{36}$/i.test(columnId);
+}
 
 interface LegalKanbanBoardProps {
   initialColumns: KanbanColumnData[];
@@ -21,7 +22,8 @@ export function LegalKanbanBoard({
   initialColumns,
   canWrite = true,
 }: LegalKanbanBoardProps) {
-  const [columns, setColumns] = useState(initialColumns);
+  const safeInitial = Array.isArray(initialColumns) ? initialColumns : [];
+  const [columns, setColumns] = useState(safeInitial);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dropTargetId, setDropTargetId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -58,6 +60,10 @@ export function LegalKanbanBoard({
 
   function handleDrop(targetColumnId: string, cardId: string, sourceColumnId: string) {
     if (!canWrite || isPending) return;
+    if (!isStatusColumnReady(targetColumnId) || !isStatusColumnReady(sourceColumnId)) {
+      setError("Coluna indisponivel. Atualize a pagina.");
+      return;
+    }
     if (targetColumnId === sourceColumnId) return;
 
     setError(null);
@@ -91,11 +97,11 @@ export function LegalKanbanBoard({
       <div className="flex gap-3 overflow-x-auto pb-4">
         {columns.map((column) => (
           <KanbanColumn
-            key={column.id}
+            key={column.slug}
             column={column}
             draggingId={draggingId}
             dropTargetId={dropTargetId}
-            canWrite={canWrite && !isPending}
+            canWrite={canWrite && !isPending && isStatusColumnReady(column.id)}
             onDragStart={(cardId) => setDraggingId(cardId)}
             onDragEnd={() => {
               setDraggingId(null);
@@ -216,6 +222,8 @@ function KanbanCard({
   onDragStart: (cardId: string) => void;
   onDragEnd: () => void;
 }) {
+  const priority = kanbanPriorityBadge(card.priority);
+
   return (
     <Card
       variant="default"
@@ -246,11 +254,8 @@ function KanbanCard({
           )}
           <p className="mt-1 text-xs text-muted-foreground">{card.clientName}</p>
           <div className="mt-2 flex flex-wrap gap-1">
-            <Badge
-              variant={CASE_PRIORITY_VARIANT[card.priority]}
-              className="text-2xs"
-            >
-              {CASE_PRIORITY_LABELS[card.priority]}
+            <Badge variant={priority.variant} className="text-2xs">
+              {priority.label}
             </Badge>
             <Badge variant="outline" className="text-2xs">
               {card.caseType}

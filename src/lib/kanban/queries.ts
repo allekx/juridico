@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { ensureCaseProtocol } from "@/lib/cases/case-protocol";
+import type { CasePriority } from "@prisma/client";
 import { prisma } from "@/lib/prisma/client";
 import { KANBAN_COLUMNS } from "@/constants/kanban";
 import { kanbanBoardTag } from "@/lib/crm/cache-tags";
@@ -8,17 +8,6 @@ import type { LegalKanbanBoardData, KanbanColumnData } from "@/types/kanban";
 const KANBAN_SLUGS = KANBAN_COLUMNS.map((col) => col.slug);
 
 async function ensureKanbanStatuses(officeId: string): Promise<void> {
-  const existingCount = await prisma.caseStatus.count({
-    where: {
-      officeId,
-      slug: { in: KANBAN_SLUGS },
-    },
-  });
-
-  if (existingCount >= KANBAN_COLUMNS.length) {
-    return;
-  }
-
   await Promise.all(
     KANBAN_COLUMNS.map((col) =>
       prisma.caseStatus.upsert({
@@ -47,11 +36,23 @@ async function ensureKanbanStatuses(officeId: string): Promise<void> {
   );
 }
 
-async function fetchLegalKanbanBoard(
+function emptyBoard(): LegalKanbanBoardData {
+  return {
+    columns: KANBAN_COLUMNS.map((col) => ({
+      id: col.slug,
+      slug: col.slug,
+      name: col.name,
+      color: col.color,
+      isFinal: col.isFinal,
+      cards: [],
+    })),
+    totalCases: 0,
+  };
+}
+
+async function fetchLegalKanbanBoardRead(
   officeId: string
 ): Promise<LegalKanbanBoardData> {
-  await ensureKanbanStatuses(officeId);
-
   const statuses = await prisma.caseStatus.findMany({
     where: {
       officeId,
@@ -63,6 +64,10 @@ async function fetchLegalKanbanBoard(
 
   const statusBySlug = new Map(statuses.map((s) => [s.slug, s]));
   const statusIds = statuses.map((s) => s.id);
+
+  if (statusIds.length === 0) {
+    return emptyBoard();
+  }
 
   const cases = await prisma.case.findMany({
     where: {
@@ -84,23 +89,6 @@ async function fetchLegalKanbanBoard(
     orderBy: { updatedAt: "desc" },
   });
 
-  const withoutProtocol = cases.filter((c) => !c.caseNumber?.trim());
-  if (withoutProtocol.length > 0) {
-    const protocols = await Promise.all(
-      withoutProtocol.map((c) =>
-        ensureCaseProtocol(c.id).then((caseNumber) => ({
-          id: c.id,
-          caseNumber,
-        }))
-      )
-    );
-    const byId = new Map(protocols.map((p) => [p.id, p.caseNumber]));
-    for (const row of cases) {
-      const protocol = byId.get(row.id);
-      if (protocol) row.caseNumber = protocol;
-    }
-  }
-
   const casesByStatus = new Map<string, typeof cases>();
   for (const caseRecord of cases) {
     const bucket = casesByStatus.get(caseRecord.statusId);
@@ -113,8 +101,10 @@ async function fetchLegalKanbanBoard(
 
   const columns: KanbanColumnData[] = KANBAN_COLUMNS.map((col) => {
     const status = statusBySlug.get(col.slug);
-    const statusId = status?.id ?? "";
-    const columnCases = casesByStatus.get(statusId) ?? [];
+    const statusId = status?.id ?? col.slug;
+    const columnCases = status
+      ? (casesByStatus.get(status.id) ?? [])
+      : [];
 
     return {
       id: statusId,
@@ -124,12 +114,12 @@ async function fetchLegalKanbanBoard(
       isFinal: col.isFinal,
       cards: columnCases.map((c) => ({
         id: c.id,
-        title: c.title,
-        caseNumber: c.caseNumber,
-        caseType: c.caseType,
-        priority: c.priority,
-        clientName: c.client.name,
-        lawyerName: c.lawyer.name,
+        title: c.title?.trim() || "Caso sem titulo",
+        caseNumber: c.caseNumber?.trim() || null,
+        caseType: c.caseType?.trim() || "—",
+        priority: (c.priority ?? "MEDIUM") as CasePriority,
+        clientName: c.client?.name?.trim() || "—",
+        lawyerName: c.lawyer?.name?.trim() || "—",
         statusId: c.statusId,
         openedAt: c.openedAt.toISOString(),
       })),
@@ -142,14 +132,21 @@ async function fetchLegalKanbanBoard(
   };
 }
 
-export function getLegalKanbanBoard(
+export async function getLegalKanbanBoard(
   officeId: string
 ): Promise<LegalKanbanBoardData> {
-  return unstable_cache(
-    () => fetchLegalKanbanBoard(officeId),
-    ["legal-kanban-board", officeId],
-    { revalidate: 30, tags: [kanbanBoardTag(officeId)] }
-  )();
+  await ensureKanbanStatuses(officeId);
+
+  try {
+    return await unstable_cache(
+      () => fetchLegalKanbanBoardRead(officeId),
+      ["legal-kanban-board", officeId],
+      { revalidate: 30, tags: [kanbanBoardTag(officeId)] }
+    )();
+  } catch (error) {
+    console.error("[getLegalKanbanBoard]", error);
+    return emptyBoard();
+  }
 }
 
 export { ensureKanbanStatuses };
