@@ -1,5 +1,5 @@
 /**
- * Carrega .env antes de qualquer import do Prisma (imports ES são hoistados).
+ * Carrega .env antes de qualquer import do Prisma (imports ES sao hoistados).
  */
 import { config } from "dotenv";
 import path from "path";
@@ -8,7 +8,7 @@ const root = process.cwd();
 config({ path: path.join(root, ".env.local") });
 config({ path: path.join(root, ".env") });
 
-/** Scripts de manutenção usam sessão direta quando só DIRECT_URL está definida. */
+/** Scripts de manutencao usam sessao direta quando so DIRECT_URL esta definida. */
 if (!process.env.DATABASE_URL && process.env.DIRECT_URL) {
   process.env.DATABASE_URL = process.env.DIRECT_URL;
 }

@@ -6,6 +6,8 @@
     "postinstall": "prisma generate",
     "dev": "next dev",
     "dev:clean": "node -e \"require('fs').rmSync('.next',{recursive:true,force:true})\" && next dev",
+    "verify:utf8": "node scripts/verify-utf8.mjs",
+    "prebuild": "npm run verify:utf8",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",

@@ -7,7 +7,7 @@ export interface PopProcedureDefinition {
   title: string;
   description: string;
   stepCount: number;
-  /** Minutos estimados; omitir se não configurado. */
+  /** Minutos estimados; omitir se nao configurado. */
   estimatedMinutes?: number;
 }
 

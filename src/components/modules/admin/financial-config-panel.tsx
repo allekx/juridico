@@ -116,7 +116,9 @@ export function FinancialConfigPanel({ data, canWrite }: FinancialConfigPanelPro
               </div>
 
               <div className="ds-input-group">
-                <Label htmlFor="defaultDueDaysReceipt">Vencimento padrao — recebimentos (dias)</Label>
+                <Label htmlFor="defaultDueDaysReceipt">
+                  Vencimento padrao - recebimentos (dias)
+                </Label>
                 <Input
                   id="defaultDueDaysReceipt"
                   name="defaultDueDaysReceipt"
@@ -129,7 +131,9 @@ export function FinancialConfigPanel({ data, canWrite }: FinancialConfigPanelPro
               </div>
 
               <div className="ds-input-group">
-                <Label htmlFor="defaultDueDaysExpense">Vencimento padrao — pagamentos (dias)</Label>
+                <Label htmlFor="defaultDueDaysExpense">
+                  Vencimento padrao - pagamentos (dias)
+                </Label>
                 <Input
                   id="defaultDueDaysExpense"
                   name="defaultDueDaysExpense"
@@ -223,7 +227,7 @@ export function FinancialConfigPanel({ data, canWrite }: FinancialConfigPanelPro
                       </Badge>
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
-                      {item.category ?? "—"}
+                      {item.category ?? "-"}
                     </TableCell>
                     <TableCell className="text-right font-mono text-sm">
                       {formatCurrency(item.amount)}

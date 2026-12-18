@@ -1,6 +1,6 @@
 /**
  * Remove dados operacionais de teste (leads, CRM, kanban, documentos, agenda, tarefas, financeiro).
- * Mantém: escritório, usuários internos, advogados, status do kanban, blog, termos LGPD, depoimentos.
+ * Mantem: escritorio, usuarios internos, advogados, status do kanban, blog, termos LGPD, depoimentos.
  *
  * Uso (PowerShell):
  *   $env:CONFIRM="RESET_OPERATIONAL_DATA"; npm run db:reset-operations -- --dry-run
@@ -108,7 +108,7 @@ async function resolveOfficeId(): Promise<string> {
       select: { id: true, name: true },
     });
     if (office) {
-      console.log(`Escritório: ${office.name} (${office.id})`);
+      console.log(`Escritorio: ${office.name} (${office.id})`);
       return office.id;
     }
   }
@@ -120,10 +120,10 @@ async function resolveOfficeId(): Promise<string> {
   });
 
   if (!office) {
-    throw new Error("Nenhum escritório encontrado.");
+    throw new Error("Nenhum escritorio encontrado.");
   }
 
-  console.log(`Escritório: ${office.name} (${office.id})`);
+  console.log(`Escritorio: ${office.name} (${office.id})`);
   return office.id;
 }
 
@@ -175,7 +175,7 @@ async function main() {
   console.table(counts);
 
   if (dryRun) {
-    console.log("Nenhuma alteração aplicada (dry-run).");
+    console.log("Nenhuma alteracao aplicada (dry-run).");
     return;
   }
 
@@ -250,9 +250,9 @@ async function main() {
   await deleteLocalUploads();
   await deleteSupabaseObjects(storagePaths);
 
-  console.log("\nLimpeza concluída. Sistema pronto para uso real.");
+  console.log("\nLimpeza concluida. Sistema pronto para uso real.");
   console.log(
-    "Mantidos: usuários internos, advogados, colunas do kanban, blog, documentos legais LGPD."
+    "Mantidos: usuarios internos, advogados, colunas do kanban, blog, documentos legais LGPD."
   );
 }
 
