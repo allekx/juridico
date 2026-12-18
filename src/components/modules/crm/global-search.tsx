@@ -103,7 +103,7 @@ export function GlobalSearch() {
                   {results.clients.map((client) => (
                     <Link
                       key={client.id}
-                      href={`/dashboard/crm/clientes?q=${encodeURIComponent(client.name)}`}
+                      href={`/dashboard/clientes?q=${encodeURIComponent(client.name)}`}
                       onClick={() => setOpen(false)}
                       className="block rounded-md px-3 py-2 text-sm hover:bg-muted"
                     >
@@ -123,7 +123,7 @@ export function GlobalSearch() {
                   {results.cases.map((c) => (
                     <Link
                       key={c.id}
-                      href={`/dashboard/crm/casos?q=${encodeURIComponent(c.title)}`}
+                      href={`/dashboard/casos?q=${encodeURIComponent(c.title)}`}
                       onClick={() => setOpen(false)}
                       className="block rounded-md px-3 py-2 text-sm hover:bg-muted"
                     >

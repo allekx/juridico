@@ -165,7 +165,7 @@ async function CrmDashboardContent() {
           <CardHeader className="flex flex-row items-center justify-between pb-4">
             <CardTitle className="text-lg">Casos recentes</CardTitle>
             <Button asChild variant="ghost" size="sm">
-              <Link href="/dashboard/crm/casos">
+              <Link href="/dashboard/casos">
                 Ver todos
                 <ArrowRight className="h-4 w-4" />
               </Link>

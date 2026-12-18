@@ -33,7 +33,7 @@ export default function KanbanError({
           Tentar novamente
         </Button>
         <Button type="button" variant="outline" asChild>
-          <Link href="/dashboard/crm/casos">Ver lista de casos</Link>
+          <Link href="/dashboard/casos">Ver lista de casos</Link>
         </Button>
       </div>
     </div>

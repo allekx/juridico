@@ -27,7 +27,7 @@ export function DashboardKpisGrid({
       hint: kpis.newClientsHint,
       icon: UserPlus,
       variant: "success" as const,
-      href: "/dashboard/crm/clientes",
+      href: "/dashboard/clientes",
     },
     {
       label: "Casos ativos",
@@ -35,7 +35,7 @@ export function DashboardKpisGrid({
       hint: kpis.activeCasesHint,
       icon: Briefcase,
       variant: "default" as const,
-      href: "/dashboard/crm/casos",
+      href: "/dashboard/casos",
     },
     {
       label: "Casos concluídos",
@@ -43,7 +43,7 @@ export function DashboardKpisGrid({
       hint: kpis.completedCasesHint,
       icon: CheckCircle2,
       variant: "gold" as const,
-      href: "/dashboard/crm/casos",
+      href: "/dashboard/casos",
     },
     {
       label: "Leads",

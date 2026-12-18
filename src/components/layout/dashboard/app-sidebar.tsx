@@ -17,6 +17,8 @@ import {
   Menu,
   X,
   UserCog,
+  UserCircle,
+  Briefcase,
   Building2,
   Shield,
   ScrollText,
@@ -42,6 +44,18 @@ const ESCRITORIO_ITEMS: SidebarNavItem[] = [
     href: "/dashboard/crm",
     label: "CRM",
     icon: <Users className="h-4 w-4" strokeWidth={1.5} />,
+    permission: "crm:read",
+  },
+  {
+    href: "/dashboard/clientes",
+    label: "Clientes",
+    icon: <UserCircle className="h-4 w-4" strokeWidth={1.5} />,
+    permission: "crm:read",
+  },
+  {
+    href: "/dashboard/casos",
+    label: "Casos",
+    icon: <Briefcase className="h-4 w-4" strokeWidth={1.5} />,
     permission: "crm:read",
   },
   {

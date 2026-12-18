@@ -63,7 +63,7 @@ export async function createCaseAction(data: {
     );
 
     revalidatePath("/dashboard/kanban");
-    revalidatePath("/dashboard/crm/casos");
+    revalidatePath("/dashboard/casos");
     revalidateCrmCaches(user.officeId, ["kanban-board", "stats", "history"]);
 
     return {
@@ -144,7 +144,7 @@ export async function updateCaseStatusAction(
     if (options?.fromKanban) {
       revalidateCrmCaches(user.officeId, ["kanban-board", "stats", "history"]);
     } else {
-      revalidatePath("/dashboard/crm/casos");
+      revalidatePath("/dashboard/casos");
       revalidateCrmCaches(user.officeId, ["kanban-board", "stats", "history"]);
     }
 

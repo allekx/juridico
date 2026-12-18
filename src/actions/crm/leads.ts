@@ -75,7 +75,7 @@ export async function sendLeadToLegalKanbanAction(
 
     revalidateLeadPages(leadId);
     revalidatePath("/dashboard/kanban");
-    revalidatePath("/dashboard/crm/clientes");
+    revalidatePath("/dashboard/clientes");
     revalidateCrmCaches(user.officeId, [
       "kanban-board",
       "kanban-leads",

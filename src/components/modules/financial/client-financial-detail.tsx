@@ -131,7 +131,7 @@ export function ClientFinancialDetailView({
           <Link href={`/dashboard/documentos/${client.id}`}>Pasta digital</Link>
         </Button>
         <Button asChild variant="outline" size="sm">
-          <Link href={`/dashboard/crm/clientes`}>CRM</Link>
+          <Link href="/dashboard/clientes">Clientes</Link>
         </Button>
       </div>
     </div>

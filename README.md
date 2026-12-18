@@ -203,7 +203,7 @@ Dois funis distintos (**não são duplicatas**):
 
 **Fluxo:** Site/Triagem/Formulário de contato → Lead (CRM) → Cliente + Caso (protocolo `GA-{ano}-{5 dígitos}`) → Kanban Jurídico
 
-A sidebar do dashboard agrupa **Escritório** (CRM, Kanban, Agenda, Tarefas, Documentos) e **Administração** (Usuários, Auditoria, LGPD, Configurações). Logo da sidebar: `public/brand/gurgeladv-bgazul-300x.png`.
+A sidebar do dashboard agrupa **Escritório** (CRM, Clientes, Casos, Kanban, Agenda, Tarefas, Documentos, POPs) e **Administração** (Usuários, Auditoria, LGPD, Configurações). Logo da sidebar: `public/brand/gurgeladv-bgazul-300x.png`.
 
 ---
 
