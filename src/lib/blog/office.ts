@@ -26,7 +26,7 @@ async function resolvePublicOfficeId(): Promise<string> {
 }
 
 export async function getPublicOfficeId(): Promise<string> {
-  const slug = process.env.DEFAULT_OFFICE_SLUG ?? "default";
+  const slug = process.env.DEFAULT_OFFICE_SLUG ?? "gurgel-advogados";
 
   return unstable_cache(resolvePublicOfficeId, ["public-office-id", slug], {
     revalidate: 600,
