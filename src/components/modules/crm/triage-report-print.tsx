@@ -121,7 +121,7 @@ export function TriageReportPrint({
       </section>
 
       <footer className="mt-10 border-t border-black/15 pt-3 text-xs text-black/50">
-        Documento gerado em {formatDateTime(new Date())} — uso interno do escritorio.
+        Documento gerado em {formatDateTime(new Date())}. Uso interno do escritorio.
       </footer>
     </article>
   );
