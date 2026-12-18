@@ -1043,14 +1043,55 @@
 }
 
 @media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
   .ds-sidebar,
   header,
   .print\\:hidden {
     display: none !important;
   }
 
-  .pop-report {
+  body * {
+    visibility: hidden;
+  }
+
+  #triage-report-print,
+  #triage-report-print *,
+  .pop-report,
+  .pop-report * {
+    visibility: visible;
+  }
+
+  #triage-report-print {
+    display: block !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 0;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .triage-print-document {
     max-width: 100%;
+  }
+
+  .pop-report {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+    background: #fff !important;
+    color: #000 !important;
   }
 
   .pop-report .print\\:border-0 {

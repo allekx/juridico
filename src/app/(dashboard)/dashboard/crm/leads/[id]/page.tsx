@@ -44,7 +44,7 @@ export default async function LeadDetailPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 print:hidden">
         <Button variant="ghost" size="sm" asChild>
           <Link href="/dashboard/crm/leads">
             <ArrowLeft className="h-4 w-4" />
@@ -54,6 +54,7 @@ export default async function LeadDetailPage({
       </div>
 
       <PageHeader
+        className="print:hidden"
         title={lead.name}
         description={`Lead criado em ${formatDate(lead.createdAt)}`}
       >
@@ -70,7 +71,7 @@ export default async function LeadDetailPage({
       </PageHeader>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-1">
+        <Card className="lg:col-span-1 print:hidden">
           <CardHeader>
             <CardTitle className="text-lg">Contato</CardTitle>
           </CardHeader>
