@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { PopChecklistItemStatus } from "@prisma/client";
 import { withPermission } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma/client";
-import { getCrmClients } from "@/lib/crm/queries";
+import { clientRecordToAnswerPatch } from "@/lib/pops/client-field-patch";
 import { auditPopUpdate } from "@/lib/pops/audit";
 import type { PopAnswersMap } from "@/types/pop-flow";
 
@@ -24,16 +24,35 @@ async function assertSession(sessionId: string, officeId: string) {
 
 export async function searchPopClientsAction(query: string) {
   const user = await withPermission("pops:read");
-  const clients = await getCrmClients(user.officeId, { q: query, isActive: "true" });
-  return clients.slice(0, 20).map((c) => ({
-    id: c.id,
-    name: c.name,
-    cpfCnpj: c.cpfCnpj,
-    email: c.email,
-    phone: c.phone,
-    city: c.city,
-    state: c.state,
-  }));
+  const q = query.trim();
+  if (q.length < 2) return [];
+
+  const clients = await prisma.client.findMany({
+    where: {
+      officeId: user.officeId,
+      deletedAt: null,
+      isActive: true,
+      OR: [
+        { name: { contains: q, mode: "insensitive" } },
+        { email: { contains: q, mode: "insensitive" } },
+        { cpfCnpj: { contains: q, mode: "insensitive" } },
+        { phone: { contains: q, mode: "insensitive" } },
+      ],
+    },
+    select: {
+      id: true,
+      name: true,
+      cpfCnpj: true,
+      email: true,
+      phone: true,
+      city: true,
+      state: true,
+    },
+    orderBy: { name: "asc" },
+    take: 20,
+  });
+
+  return clients;
 }
 
 export async function linkPopSessionClientAction(
@@ -49,59 +68,39 @@ export async function linkPopSessionClientAction(
     });
     if (!client) return { error: "Cliente nao encontrado." };
 
+    const fields = clientRecordToAnswerPatch(client);
+
     await prisma.$transaction([
       prisma.popAttendance.update({
         where: { id: sessionId },
         data: { clientId },
       }),
-      prisma.popAnswer.upsert({
-        where: {
-          attendanceId_fieldKey: { attendanceId: sessionId, fieldKey: "client_nome" },
-        },
-        create: {
-          attendanceId: sessionId,
-          fieldKey: "client_nome",
-          answer: client.name,
-        },
-        update: { answer: client.name },
-      }),
-      prisma.popAnswer.upsert({
-        where: {
-          attendanceId_fieldKey: { attendanceId: sessionId, fieldKey: "client_cpf" },
-        },
-        create: {
-          attendanceId: sessionId,
-          fieldKey: "client_cpf",
-          answer: client.cpfCnpj ?? "",
-        },
-        update: { answer: client.cpfCnpj ?? "" },
-      }),
-      prisma.popAnswer.upsert({
-        where: {
-          attendanceId_fieldKey: { attendanceId: sessionId, fieldKey: "client_email" },
-        },
-        create: {
-          attendanceId: sessionId,
-          fieldKey: "client_email",
-          answer: client.email ?? "",
-        },
-        update: { answer: client.email ?? "" },
-      }),
-      prisma.popAnswer.upsert({
-        where: {
-          attendanceId_fieldKey: {
-            attendanceId: sessionId,
-            fieldKey: "client_telefone",
+      ...Object.entries(fields).map(([fieldKey, answer]) =>
+        prisma.popAnswer.upsert({
+          where: {
+            attendanceId_fieldKey: { attendanceId: sessionId, fieldKey },
           },
-        },
-        create: {
-          attendanceId: sessionId,
-          fieldKey: "client_telefone",
-          answer: client.phone ?? "",
-        },
-        update: { answer: client.phone ?? "" },
-      }),
+          create: {
+            attendanceId: sessionId,
+            fieldKey,
+            answer: answer ?? "",
+          },
+          update: { answer: answer ?? "" },
+        })
+      ),
     ]);
+
+    void auditPopUpdate(user, "Cliente vinculado ao atendimento POP", {
+      attendanceId: sessionId,
+      clientId,
+    });
+
+    revalidatePath(`/dashboard/pops/sessao/${sessionId}`);
+    return {
+      ok: true as const,
+      clientName: client.name,
+      fields,
+    };
   } else {
     await prisma.popAttendance.update({
       where: { id: sessionId },
@@ -115,7 +114,7 @@ export async function linkPopSessionClientAction(
   });
 
   revalidatePath(`/dashboard/pops/sessao/${sessionId}`);
-  return { ok: true };
+  return { ok: true as const };
 }
 
 export async function savePopSessionFieldsAction(

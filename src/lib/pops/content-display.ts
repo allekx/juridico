@@ -3,19 +3,23 @@ const HIDDEN_FRAGMENTS = [
   "modelos iniciais",
   "padronizar o atendimento",
   "nao substitui parecer",
-  "não substitui parecer",
   "roteiro-modelo",
   "devem ser validados",
   "validados pelo profissional",
   "aguarda validacao",
-  "aguarda validação",
   "nao constitui parecer",
-  "não constitui parecer",
 ];
+
+function normalizeForMatch(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
 
 export function popRelevantInfoForDisplay(text: string | undefined): string | null {
   if (!text?.trim()) return null;
-  const lower = text.toLowerCase();
+  const lower = normalizeForMatch(text);
   if (HIDDEN_FRAGMENTS.some((f) => lower.includes(f))) return null;
   return text.trim();
 }

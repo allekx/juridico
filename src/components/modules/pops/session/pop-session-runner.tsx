@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useTransition,
+} from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import {
@@ -44,6 +50,8 @@ export function PopSessionRunner({
   const router = useRouter();
   const [stepIndex, setStepIndex] = useState(initialStepIndex);
   const [answers, setAnswers] = useState<PopAnswersMap>(initialAnswers);
+  const [linkedClientId, setLinkedClientId] = useState(clientId);
+  const [linkedClientName, setLinkedClientName] = useState(clientName);
   const [error, setError] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const [pending, startTransition] = useTransition();
@@ -53,6 +61,11 @@ export function PopSessionRunner({
   useEffect(() => {
     setStepIndex(initialStepIndex);
   }, [initialStepIndex]);
+
+  useEffect(() => {
+    setLinkedClientId(clientId);
+    setLinkedClientName(clientName);
+  }, [clientId, clientName]);
 
   const progress = useMemo(
     () =>
@@ -76,10 +89,29 @@ export function PopSessionRunner({
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      persistFields(answers);
+      void persistFields(answers);
     }, 900);
     return () => clearTimeout(timer);
   }, [answers, persistFields]);
+
+  function handleClientLinked(data: {
+    clientId: string;
+    clientName: string;
+    fields: PopAnswersMap;
+  }) {
+    setLinkedClientId(data.clientId);
+    setLinkedClientName(data.clientName);
+    setAnswers((prev) => {
+      const next = { ...prev, ...data.fields };
+      void persistFields(next);
+      return next;
+    });
+  }
+
+  function handleClientUnlinked() {
+    setLinkedClientId(null);
+    setLinkedClientName(null);
+  }
 
   function handleFieldChange(key: string, value: string) {
     setAnswers((prev) => ({ ...prev, [key]: value }));
@@ -107,7 +139,6 @@ export function PopSessionRunner({
     startTransition(async () => {
       await setPopSessionStepAction(sessionId, nextIndex, next.id);
       setStepIndex(nextIndex);
-      router.refresh();
     });
   }
 
@@ -161,9 +192,10 @@ export function PopSessionRunner({
         {step.kind === "client" ? (
           <PopClientPicker
             sessionId={sessionId}
-            linkedClientId={clientId}
-            linkedClientName={clientName}
-            onLinked={() => router.refresh()}
+            linkedClientId={linkedClientId}
+            linkedClientName={linkedClientName}
+            onClientLinked={handleClientLinked}
+            onClientUnlinked={handleClientUnlinked}
           />
         ) : null}
 
@@ -176,7 +208,7 @@ export function PopSessionRunner({
                   field={field}
                   value={answers[field.key] ?? ""}
                   onChange={handleFieldChange}
-                  clientId={clientId}
+                  clientId={linkedClientId}
                 />
               ))}
             </CardContent>
