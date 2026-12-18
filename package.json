@@ -23,6 +23,7 @@
     "db:clear-financial": "npx tsx scripts/clear-financial-data.ts",
     "db:clear-crm": "npx tsx scripts/clear-crm-data.ts",
     "db:apply-financial-config": "npx tsx scripts/apply-financial-config-schema.ts",
+    "db:apply-agenda-color": "npx tsx scripts/ensure-appointment-color-column.ts",
     "db:seed:pops": "npx tsx scripts/seed-pops-catalog.ts",
     "test:pops": "npx tsx scripts/test-pops-module.ts",
     "db:setup-pops": "npx tsx scripts/apply-pops-production.ts",
