@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { withPermission } from "@/lib/auth/guards";
 import { hasPermission } from "@/lib/auth/permissions";
 import { parseFinancialFilters } from "@/lib/financial/filters";
+import { getFinancialCatalogItems } from "@/lib/admin/financial-config-queries";
 import {
   getFinancialCases,
   getFinancialClients,
@@ -24,11 +25,15 @@ export default async function RecebimentosPage({
   const params = await searchParams;
   const filters = parseFinancialFilters(params);
 
-  const [payments, clients, contracts, cases] = await Promise.all([
+  const [payments, clients, contracts, cases, catalogItems] = await Promise.all([
     getReceipts(user.officeId, filters),
     getFinancialClients(user.officeId),
     getFinancialContractsOptions(user.officeId, filters.clientId),
     getFinancialCases(user.officeId, filters.clientId),
+    getFinancialCatalogItems(user.officeId, {
+      direction: "RECEIPT",
+      activeOnly: true,
+    }),
   ]);
 
   return (
@@ -40,6 +45,7 @@ export default async function RecebimentosPage({
       contracts={contracts}
       cases={cases}
       canWrite={canWrite}
+      catalogItems={catalogItems}
     />
   );
 }

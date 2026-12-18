@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import {
   Dialog,
@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { createPaymentAction } from "@/actions/financial";
 import { PAYMENT_METHOD_LABELS } from "@/constants/financial";
+import type { FinancialCatalogItemRow } from "@/types/admin-financial";
 import type { FinancialSelectOption } from "@/types/financial";
 import type { ActionResult } from "@/types/auth";
 
@@ -28,6 +29,7 @@ interface PaymentFormDialogProps {
   contracts: FinancialSelectOption[];
   cases: FinancialSelectOption[];
   defaultClientId?: string;
+  catalogItems?: FinancialCatalogItemRow[];
 }
 
 export function PaymentFormDialog({
@@ -38,7 +40,11 @@ export function PaymentFormDialog({
   contracts,
   cases,
   defaultClientId,
+  catalogItems = [],
 }: PaymentFormDialogProps) {
+  const [amount, setAmount] = useState("");
+  const [description, setDescription] = useState("");
+
   const [state, formAction, isPending] = useActionState<
     ActionResult<{ id: string }> | null,
     FormData
@@ -50,6 +56,20 @@ export function PaymentFormDialog({
       window.location.reload();
     }
   }, [state?.success, onOpenChange]);
+
+  useEffect(() => {
+    if (!open) {
+      setAmount("");
+      setDescription("");
+    }
+  }, [open]);
+
+  function applyCatalogPreset(catalogId: string) {
+    const item = catalogItems.find((c) => c.id === catalogId);
+    if (!item) return;
+    setAmount(String(item.amount));
+    setDescription(item.description?.trim() || item.label);
+  }
 
   const title = direction === "RECEIPT" ? "Novo recebimento" : "Novo pagamento";
 
@@ -66,6 +86,27 @@ export function PaymentFormDialog({
           <DialogBody className="space-y-5">
           {state?.error && (
             <p className="text-sm text-destructive">{state.error}</p>
+          )}
+
+          {catalogItems.length > 0 && (
+            <div className="ds-input-group">
+              <Label htmlFor="catalogPreset">Valor configurado (opcional)</Label>
+              <Select
+                id="catalogPreset"
+                defaultValue=""
+                disabled={isPending}
+                onChange={(e) => {
+                  if (e.target.value) applyCatalogPreset(e.target.value);
+                }}
+              >
+                <option value="">Selecione um modelo</option>
+                {catalogItems.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label} — R$ {item.amount.toFixed(2)}
+                  </option>
+                ))}
+              </Select>
+            </div>
           )}
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -96,6 +137,8 @@ export function PaymentFormDialog({
                 step="0.01"
                 min="0.01"
                 required
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
                 disabled={isPending}
               />
             </div>
@@ -106,9 +149,11 @@ export function PaymentFormDialog({
             <Input
               id="description"
               name="description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
               placeholder={
                 direction === "RECEIPT"
-                  ? "Honorários, custas..."
+                  ? "Honorarios, custas..."
                   : "Custas, despesas..."
               }
               disabled={isPending}

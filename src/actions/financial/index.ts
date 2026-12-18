@@ -10,6 +10,7 @@ import {
   markPaidSchema,
   paymentSchema,
 } from "@/schemas/financial";
+import { getFinancialInvoicePrefix } from "@/lib/admin/financial-config-queries";
 import type { ActionResult } from "@/types/auth";
 
 function revalidateFinancial() {
@@ -19,10 +20,12 @@ function revalidateFinancial() {
 
 async function nextInvoiceNumber(officeId: string): Promise<string> {
   const year = new Date().getFullYear();
+  const prefix = (await getFinancialInvoicePrefix(officeId)) || "NF";
+  const head = `${prefix}-${year}-`;
   const count = await prisma.payment.count({
-    where: { officeId, invoiceNumber: { startsWith: `NF-${year}-` } },
+    where: { officeId, invoiceNumber: { startsWith: head } },
   });
-  return `NF-${year}-${String(count + 1).padStart(4, "0")}`;
+  return `${head}${String(count + 1).padStart(4, "0")}`;
 }
 
 export async function createContractAction(

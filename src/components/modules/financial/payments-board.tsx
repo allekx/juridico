@@ -20,6 +20,7 @@ import { PaymentFormDialog } from "@/components/modules/financial/payment-form-d
 import { PaymentStatusBadge } from "@/components/modules/financial/status-badge";
 import { MarkPaidButton } from "@/components/modules/financial/mark-paid-button";
 import { formatCurrency, formatDate } from "@/lib/financial/format";
+import type { FinancialCatalogItemRow } from "@/types/admin-financial";
 import type {
   FinancialListFilters,
   FinancialSelectOption,
@@ -34,6 +35,7 @@ interface PaymentsBoardProps {
   contracts: FinancialSelectOption[];
   cases: FinancialSelectOption[];
   canWrite: boolean;
+  catalogItems?: FinancialCatalogItemRow[];
 }
 
 export function PaymentsBoard({
@@ -44,6 +46,7 @@ export function PaymentsBoard({
   contracts,
   cases,
   canWrite,
+  catalogItems = [],
 }: PaymentsBoardProps) {
   const [createOpen, setCreateOpen] = useState(false);
   const title = direction === "RECEIPT" ? "Recebimentos" : "Pagamentos";
@@ -133,6 +136,7 @@ export function PaymentsBoard({
           clients={clients}
           contracts={contracts}
           cases={cases}
+          catalogItems={catalogItems}
         />
       )}
     </div>
