@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { AGENDA_TYPE_MAP } from "@/constants/agenda";
+import { AGENDA_COLOR_MAP } from "@/constants/agenda";
 import { formatTime } from "@/lib/agenda/date-utils";
 import type { AgendaEventItem } from "@/lib/agenda/queries";
 
@@ -10,7 +10,7 @@ interface EventChipProps {
 }
 
 export function EventChip({ event, compact, onClick }: EventChipProps) {
-  const config = AGENDA_TYPE_MAP[event.type];
+  const colorStyle = AGENDA_COLOR_MAP[event.color];
   const start = new Date(event.startAt);
 
   return (
@@ -19,7 +19,7 @@ export function EventChip({ event, compact, onClick }: EventChipProps) {
       onClick={onClick}
       className={cn(
         "w-full rounded-md border px-2 py-1.5 text-left transition-opacity hover:opacity-90",
-        config?.bgClass ?? "bg-muted text-foreground border-border",
+        colorStyle?.bgClass ?? "bg-muted text-foreground border-border",
         compact && "py-1"
       )}
     >

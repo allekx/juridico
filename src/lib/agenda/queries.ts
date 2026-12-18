@@ -1,11 +1,16 @@
 import { prisma } from "@/lib/prisma/client";
-import type { AppointmentStatus, AppointmentType } from "@prisma/client";
+import type {
+  AppointmentColor,
+  AppointmentStatus,
+  AppointmentType,
+} from "@prisma/client";
 
 export interface AgendaEventItem {
   id: string;
   title: string;
   description: string | null;
   type: AppointmentType;
+  color: AppointmentColor;
   status: AppointmentStatus;
   location: string | null;
   startAt: string;
@@ -53,6 +58,7 @@ export async function getAgendaEvents(
     title: e.title,
     description: e.description,
     type: e.type,
+    color: e.color,
     status: e.status,
     location: e.location,
     startAt: e.startAt.toISOString(),

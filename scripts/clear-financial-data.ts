@@ -9,6 +9,7 @@
 
 import { assertDatabaseEnv } from "./load-env";
 import { PrismaClient } from "@prisma/client";
+import { pingAppRevalidate } from "./ping-app-revalidate";
 
 assertDatabaseEnv();
 const prisma = new PrismaClient();
@@ -66,6 +67,7 @@ async function main() {
     prisma.contract.deleteMany({ where: { officeId } }),
   ]);
 
+  await pingAppRevalidate();
   console.log("Lancamentos financeiros removidos.");
 }
 

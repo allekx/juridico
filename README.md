@@ -124,6 +124,7 @@ Acesse `http://localhost:3000` (ou a porta exibida no terminal).
 | `DATABASE_URL` | Sim | Pooler transaction mode (`:6543?pgbouncer=true`) |
 | `DIRECT_URL` | Sim | Pooler session mode (`:5432`) para migrations |
 | `ADMIN_SEED_PASSWORD` | Não | Senha do admin no seed (padrão: `Admin@123`) |
+| `REVALIDATE_SECRET` | Não | Token para `POST /api/internal/revalidate-crm` (invalidação de cache após `db:clear-crm` ou manutenção). Mesmo valor em **Production** na Vercel e no `.env.local` usado pelos scripts |
 
 > **Senha com caracteres especiais:** codifique na URL (`&` → `%26`, `%` → `%25`).
 
@@ -145,7 +146,7 @@ Acesse `http://localhost:3000` (ou a porta exibida no terminal).
 | `npm run db:sync-user` | Vincula usuário Supabase → banco Prisma |
 | `npm run db:studio` | Prisma Studio |
 | `npm run db:reset-operations` | **Apaga dados operacionais de teste** (leads, CRM, kanban, clientes, documentos, agenda, tarefas, financeiro, notificações, auditoria e anexos no storage). Mantém escritório, equipe, colunas do kanban, blog, termos LGPD e depoimentos do site |
-| `npm run db:clear-crm` | Remove **leads, casos, clientes** e vínculos (triagem, documentos, financeiro desses clientes, tarefas/compromissos, POPs de atendimento). Mantém equipe, kanban (colunas), blog e config. financeira |
+| `npm run db:clear-crm` | Remove **leads, casos, clientes** e vínculos (triagem, documentos, financeiro desses clientes, tarefas/compromissos, POPs de atendimento). Mantém equipe, kanban (colunas), blog e config. financeira. Após limpar, tenta `POST /api/internal/revalidate-crm` se `REVALIDATE_SECRET` e `NEXT_PUBLIC_APP_URL` estiverem definidos |
 | `npm run db:clear-financial` | Remove só contratos, parcelas e lançamentos (`payments`) do escritório; mantém clientes e tabelas de configuração |
 | `npm run db:apply-financial-config` | Cria/atualiza tabelas `financial_settings` e `financial_catalog_items` no banco apontado por `.env.local` |
 
@@ -223,10 +224,13 @@ Otimizações já aplicadas (dev e produção):
 
 ### CRM / Kanban
 - UI otimista no drag-and-drop (sem reload da página)
-- Cache de boards, stats e histórico
-- `revalidateTag` granular em vez de invalidar 9 rotas por ação
+- **Visão geral do CRM**, **funil de leads** e **histórico** leem o banco em cada request (sem `unstable_cache` prolongado — evita KPIs/cards de teste após `db:clear-crm`)
+- Mutações (criar/mover lead, etc.) usam `revalidateTag` / `revalidateCrmCaches` em vez de invalidar dezenas de rotas
+- Dashboard **Financeiro** (`getFinancialDashboard`) também lê o banco direto (sem cache de 45s que exibia despesas de teste após limpeza)
+- Rota interna `POST /api/internal/revalidate-crm` com header `Authorization: Bearer <REVALIDATE_SECRET>` invalida CRM **e** financeiro em produção após scripts de manutenção
 - Busca global com debounce (300ms)
 - Kanban jurídico: skip de upserts desnecessários, filtro por status
+- Cache curto apenas onde faz sentido (ex.: lista de membros da equipe no CRM)
 
 ### Dica dev local
 
@@ -424,7 +428,7 @@ Prioridade orgânica: **«Gurgel Advogados»** (marca + domínio + Google Busine
 
 **Encoding (Windows):** arquivos `.ts`/`.tsx` devem ser UTF-8 válidos. O `vercel env pull` deixa `[SENSITIVE]` em variáveis não reveladas; para scripts de banco, copie `DATABASE_URL` manualmente no `.env.local`. Prefira ASCII em strings de componentes criados no Windows ou rode `npm run verify:utf8` antes do push.
 
-**Go-live:** use os scripts da seção [Operações de banco](#operações-de-banco-manutenção) com `DATABASE_URL` real no `.env.local` (o `vercel env pull` costuma deixar `[SENSITIVE]` — copie a URL manualmente para scripts).
+**Go-live:** use os scripts da seção [Operações de banco](#operações-de-banco-manutenção) com `DATABASE_URL` real no `.env.local` (o `vercel env pull` costuma deixar `[SENSITIVE]` — copie a URL manualmente para scripts). Recomendado: `REVALIDATE_SECRET` em Production para o `db:clear-crm` invalidar cache da app após limpezas.
 
 ---
 
@@ -451,6 +455,20 @@ npm run db:clear-crm
 - O seed **não** inclui mais contratos, parcelas nem lançamentos fictícios.
 - Configure honorários/custas em **Administração → Configurações → Financeiro**; limpeza de lançamentos também na UI (`LIMPAR FINANCEIRO`).
 - Remoção de arquivos no Storage exige `NEXT_PUBLIC_SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` válidos (não `[SENSITIVE]`).
+
+### CRM limpo mas o site ainda mostra leads/casos
+
+1. Confirme no dry-run que o banco está zerado (`npm run db:clear-crm -- --dry-run` com `CONFIRM=CLEAR_CRM_DATA`).
+2. **Deploy** da versão atual (stats/funil/histórico sem cache estático longo).
+3. Hard refresh (**Ctrl+Shift+R**) ou aba anônima em `https://www.gurgeladvogados.com/dashboard/crm`.
+4. Opcional: defina `REVALIDATE_SECRET` na Vercel e no `.env.local`, rode `db:clear-crm` de novo ou chame manualmente:
+
+   ```bash
+   curl -X POST "https://www.gurgeladvogados.com/api/internal/revalidate-crm" \
+     -H "Authorization: Bearer SEU_REVALIDATE_SECRET"
+   ```
+
+   Implementação: `src/app/api/internal/revalidate-crm/route.ts`, tags em `src/lib/crm/cache-tags.ts`.
 
 ---
 
@@ -488,6 +506,7 @@ Itens sugeridos para continuar o desenvolvimento:
 - [x] `verify:utf8` no prebuild; `.editorconfig` com `charset = utf-8`
 - [x] Produção sem leads/casos/clientes de teste (`db:clear-crm`); relatórios e funil prontos para dados reais
 - [x] Script `db:clear-crm` documentado
+- [x] CRM: stats/funil/histórico sem cache estático longo; API `revalidate-crm` para manutenção
 - [ ] Preencher vencimento/forma padrão automaticamente nos formulários de recebimento/pagamento
 - [ ] Skeleton ao trocar aba na pasta digital (`?tab=`)
 
@@ -511,6 +530,8 @@ Itens sugeridos para continuar o desenvolvimento:
 | Produção: `Application error` em rota nova | Schema do Prisma não aplicado no Supabase; `npm run db:apply-financial-config` ou `db:push`; até lá a UI de config. financeira mostra aviso, não tela branca |
 | `db push` trava no pooler (`6543`) | Usar `db:apply-financial-config` ou `DIRECT_URL` / sessão na porta `5432` |
 | Script de limpeza falha no Storage | `NEXT_PUBLIC_SUPABASE_URL` mascarado no `.env.local`; banco já foi limpo — preencha URL/chave reais para apagar anexos, ou ignore se não havia arquivos |
+| CRM: tabelas “recentes” vazias mas cards/KPIs com números antigos | Era cache do Next (`unstable_cache` em stats/funil). Corrigido em `src/lib/crm/queries.ts`; publique deploy + refresh. Até lá, novo deploy na Vercel também limpa o Data Cache |
+| Financeiro: KPI de despesas (ex.: R$ 4.000) com banco zerado | Mesmo padrão: cache em `getFinancialDashboard` (`src/lib/financial/queries.ts`). Corrigido; deploy + hard refresh em `/dashboard/financeiro` |
 
 ---
 
@@ -523,7 +544,8 @@ src/
 │   ├── (bio)/             # Link na bio (/bio), layout isolado
 │   ├── (auth)/            # Login, recuperar senha
 │   ├── (dashboard)/       # Painel interno
-│   └── (portal)/          # Portal do cliente
+│   ├── (portal)/          # Portal do cliente
+│   └── api/internal/      # Manutenção (ex.: revalidate-crm)
 ├── actions/               # Server Actions
 ├── components/
 │   ├── layout/public/     # Header, footer, logo (comportamento no scroll)

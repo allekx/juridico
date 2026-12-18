@@ -22,8 +22,10 @@ import {
 } from "@/actions/agenda";
 import {
   AGENDA_EVENT_TYPES,
+  DEFAULT_AGENDA_COLOR,
   NOTIFY_OPTIONS,
 } from "@/constants/agenda";
+import { EventColorPicker } from "@/components/modules/agenda/event-color-picker";
 import { toDateParam, toTimeInputValue } from "@/lib/agenda/date-utils";
 import type { AgendaEventItem, AgendaSelectOption } from "@/lib/agenda/queries";
 import type { CrmTeamMember } from "@/types/crm";
@@ -135,6 +137,11 @@ export function EventFormDialog({
               </Select>
             </div>
           </div>
+
+          <EventColorPicker
+            defaultValue={event?.color ?? DEFAULT_AGENDA_COLOR}
+            disabled={isPending}
+          />
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="ds-input-group">

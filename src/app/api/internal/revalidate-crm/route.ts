@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidateCrmCaches } from "@/lib/crm/cache-tags";
+import { revalidateFinancialCaches } from "@/lib/financial/cache-tags";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma/client";
 
@@ -34,9 +35,11 @@ export async function POST(request: Request) {
   }
 
   revalidateCrmCaches(officeId, ["stats", "kanban-leads", "kanban-board", "history"]);
+  revalidateFinancialCaches(officeId);
   revalidatePath("/dashboard/crm");
   revalidatePath("/dashboard/crm/kanban");
   revalidatePath("/dashboard/crm/leads");
+  revalidatePath("/dashboard/financeiro");
 
   return NextResponse.json({ ok: true, officeId });
 }

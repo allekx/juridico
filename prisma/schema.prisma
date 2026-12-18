@@ -160,6 +160,14 @@ enum AppointmentStatus {
   NO_SHOW
 }
 
+enum AppointmentColor {
+  YELLOW
+  RED
+  BLUE
+  GREEN
+  PINK
+}
+
 enum TaskPriority {
   LOW
   MEDIUM
@@ -745,8 +753,9 @@ model Appointment {
   createdById String            @map("created_by_id") @db.Uuid
   title       String            @db.VarChar(255)
   description String?           @db.Text
-  type        AppointmentType   @default(MEETING)
-  status      AppointmentStatus @default(SCHEDULED)
+  type        AppointmentType     @default(MEETING)
+  color       AppointmentColor    @default(BLUE) @map("color")
+  status      AppointmentStatus   @default(SCHEDULED)
   location    String?           @db.VarChar(500)
   startAt     DateTime          @map("start_at") @db.Timestamptz
   endAt       DateTime          @map("end_at") @db.Timestamptz
