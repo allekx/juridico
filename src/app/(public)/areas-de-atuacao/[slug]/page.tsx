@@ -8,6 +8,8 @@ import {
   practiceAreaKeywords,
   practiceAreaPageTitle,
 } from "@/lib/seo/local";
+import { getPublishedPosts } from "@/lib/blog/queries";
+import { PREVIDENCIARIO_BLOG_TAG } from "@/constants/previdenciario-editorial";
 import {
   getAllPracticeAreaSlugs,
   getPracticeAreaBySlug,
@@ -54,10 +56,23 @@ export default async function PracticeAreaPage({ params }: PracticeAreaPageProps
     notFound();
   }
 
+  let relatedPosts: Awaited<ReturnType<typeof getPublishedPosts>>["items"] = [];
+  if (slug === "previdenciario") {
+    try {
+      const { items } = await getPublishedPosts({
+        tag: PREVIDENCIARIO_BLOG_TAG,
+        perPage: 6,
+      });
+      relatedPosts = items;
+    } catch {
+      relatedPosts = [];
+    }
+  }
+
   return (
     <>
       <PracticeAreaSchema area={area} />
-      <PracticeAreaTemplate area={area} />
+      <PracticeAreaTemplate area={area} relatedPosts={relatedPosts} />
     </>
   );
 }

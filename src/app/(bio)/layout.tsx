@@ -1,5 +1,6 @@
 import type { Viewport } from "next";
 import { BRAND } from "@/constants/brand";
+import { SiteSchema } from "@/components/seo/site-schema";
 
 export const viewport: Viewport = {
   themeColor: BRAND.colors.regalBlue,
@@ -11,5 +12,10 @@ export default function BioLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return children;
+  return (
+    <>
+      <SiteSchema />
+      {children}
+    </>
+  );
 }

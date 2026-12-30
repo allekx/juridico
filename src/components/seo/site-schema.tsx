@@ -1,7 +1,12 @@
 import { JsonLd } from "@/components/seo/json-ld";
-import { buildOrganizationSchema } from "@/lib/seo/json-ld";
+import {
+  buildOrganizationSchema,
+  buildWebSiteSchema,
+} from "@/lib/seo/json-ld";
 
-/** Organization em todas as páginas públicas; WebSite fica só na home (orientação Google). */
+/** Entidade institucional e WebSite em todas as páginas que usam este componente. */
 export function SiteSchema() {
-  return <JsonLd data={buildOrganizationSchema()} />;
+  return (
+    <JsonLd data={[buildOrganizationSchema(), buildWebSiteSchema()]} />
+  );
 }

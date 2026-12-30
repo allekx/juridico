@@ -4,7 +4,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { FAQ_ITEMS } from "@/constants/home-content";
+import { FAQ_ITEMS, FAQ_LEGAL_NOTICE } from "@/constants/home-content";
 import { SectionHeader } from "./section-header";
 import { Reveal } from "@/components/shared/motion";
 
@@ -14,7 +14,7 @@ export function FaqSection() {
       <div className="ds-container">
         <Reveal variant="fade-up">
           <SectionHeader
-            number="05"
+            number="04"
             overline="Dúvidas frequentes"
             title="Perguntas e respostas"
             description="Esclarecemos as principais dúvidas antes da sua consulta."
@@ -39,6 +39,9 @@ export function FaqSection() {
                 </AccordionItem>
               ))}
             </Accordion>
+            <p className="border-t border-border/60 px-6 py-5 text-xs leading-relaxed text-muted-foreground md:px-8 md:text-sm">
+              {FAQ_LEGAL_NOTICE}
+            </p>
           </div>
         </Reveal>
       </div>

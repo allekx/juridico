@@ -17,8 +17,8 @@ export const HERO_CONTENT = {
   ctaPrimary: "Agendar consulta",
   trustBadges: [
     "Atendimento confidencial",
-    "Resposta em 24h",
-    "3.000+ clientes",
+    "Equipe inscrita na OAB/AM",
+    "Sede em Manaus/AM",
   ],
 } as const;
 
@@ -31,9 +31,9 @@ export interface Differential {
 export const DIFFERENTIALS: Differential[] = [
   {
     icon: Award,
-    title: "Experiência Comprovada",
+    title: "Atuação técnica",
     description:
-      "Mais de duas décadas de atuação em casos de alta complexidade nos tribunais estaduais e federais.",
+      "Análise jurídica fundamentada nas quatro áreas divulgadas no site, com estratégia definida conforme o caso concreto.",
   },
   {
     icon: Shield,
@@ -51,7 +51,7 @@ export const DIFFERENTIALS: Differential[] = [
     icon: Handshake,
     title: "Atendimento Humanizado",
     description:
-      "Cada cliente tem um advogado dedicado. Sem call centers, sem respostas automáticas.",
+      "Atendimento direto com advogados do escritório, em Manaus e por canais digitais quando adequado ao caso.",
   },
 ];
 
@@ -92,46 +92,15 @@ export const TEAM_MEMBERS: TeamMember[] = [
   },
 ];
 
-export interface Testimonial {
-  name: string;
-  role: string;
-  content: string;
-  rating: number;
-  caseType: string;
-}
-
-export const TESTIMONIALS: Testimonial[] = [
-  {
-    name: "Marcos Oliveira",
-    role: "CEO, Tech Solutions Ltda",
-    content:
-      "O escritório conduziu nossa reestruturação societária com precisão técnica e prazos impecáveis. Recomendo sem hesitar para qualquer empresa que busca segurança jurídica.",
-    rating: 5,
-    caseType: "Direito Empresarial",
-  },
-  {
-    name: "Ana Paula Ribeiro",
-    role: "Empresária",
-    content:
-      "Fui atendida com respeito e clareza em um momento muito difícil. A equipe explicou cada etapa do processo e me manteve informada o tempo todo.",
-    rating: 5,
-    caseType: "Direito de Família",
-  },
-  {
-    name: "Carlos Mendes",
-    role: "Diretor de RH",
-    content:
-      "Reduzimos em 40% as ações trabalhistas após a consultoria preventiva do escritório. Parceria de longo prazo que faz diferença no nosso negócio.",
-    rating: 5,
-    caseType: "Direito Trabalhista",
-  },
-];
-
+/**
+ * Métricas legado/demo — não exibidas na home (`StatsSection` desligada).
+ * Mantidas apenas para referência interna até o escritório publicar dados auditáveis.
+ */
 export const STATS = [
-  { value: "25+", label: "Anos de experiência" },
-  { value: "3.200+", label: "Clientes atendidos" },
-  { value: "94%", label: "Taxa de êxito" },
-  { value: "3", label: "Advogados" },
+  { value: "-", label: "Anos de experiência (confirmar)" },
+  { value: "-", label: "Clientes atendidos (confirmar)" },
+  { value: "-", label: "Taxa de êxito (não publicar sem base)" },
+  { value: "3", label: "Advogados no site institucional" },
 ] as const;
 
 export const FAQ_ITEMS = [
@@ -153,11 +122,19 @@ export const FAQ_ITEMS = [
   {
     question: "Atendem clientes de outras cidades ou estados?",
     answer:
-      "Sim. Atuamos em todo o território nacional, com correspondentes em todos os estados. Consultas podem ser realizadas por videoconferência.",
+      "Atendemos em Manaus/AM e, conforme a natureza do caso, podemos atender em outras localidades, inclusive por videoconferência. A forma de atuação é definida na consulta inicial.",
   },
   {
     question: "Quanto tempo leva para iniciar meu caso?",
     answer:
-      "Após a consulta inicial e assinatura do contrato, iniciamos as providências em até 48 horas úteis. Em urgências, atuamos no mesmo dia.",
+      "Após a consulta inicial e formalização contratual, iniciamos as providências acordadas. Em situações urgentes, avaliamos medidas no prazo mais breve possível.",
+  },
+  {
+    question: "O conteúdo do site substitui uma consulta com advogado?",
+    answer:
+      "Não. Publicações, FAQs e orientações na triagem são informativas e não substituem análise individual nem constituem garantia de resultado.",
   },
 ] as const;
+
+export const FAQ_LEGAL_NOTICE =
+  "As respostas acima são orientações gerais. Para decisões sobre o seu caso, agende a consulta inicial ou entre em contato pelos canais oficiais.";

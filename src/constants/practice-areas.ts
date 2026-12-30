@@ -35,7 +35,7 @@ const sharedBenefits = {
   estrategia: {
     title: "Estratégia sob medida",
     description:
-      "Cada demanda recebe análise individualizada com foco no melhor resultado possível.",
+      "Cada demanda recebe análise individualizada e estratégia adequada ao caso concreto.",
   },
 };
 
@@ -52,7 +52,7 @@ export const PRACTICE_AREAS_DATA: Record<PracticeAreaSlug, PracticeAreaDetail> =
     shortTitle: "Trabalhista",
     icon: Briefcase,
     metaDescription:
-      "Advogados especialistas em Direito Trabalhista. Defesa de empresas e trabalhadores, ações rescisórias, acordos e consultoria preventiva.",
+      "Advogados com atuação em Direito Trabalhista. Defesa de empresas e trabalhadores, ações rescisórias, acordos e consultoria preventiva.",
     banner: {
       overline: "Área de Atuação",
       title: "Direito Trabalhista",
@@ -64,7 +64,7 @@ export const PRACTICE_AREAS_DATA: Record<PracticeAreaSlug, PracticeAreaDetail> =
       paragraphs: [
         "O Direito Trabalhista exige conhecimento técnico aprofundado e atualização constante diante das mudanças legislativas e jurisprudenciais. Nossa equipe atua tanto na defesa de empresas quanto na proteção dos direitos de trabalhadores.",
         "Oferecemos consultoria preventiva para reduzir passivos trabalhistas, estruturação de contratos e políticas internas, além de representação em reclamações trabalhistas, negociações coletivas e acordos extrajudiciais.",
-        "Com mais de duas décadas de experiência perante a Justiça do Trabalho, combinamos visão estratégica e agilidade processual para alcançar os melhores resultados.",
+        "Atuamos perante a Justiça do Trabalho com visão estratégica e acompanhamento processual, sempre com análise das particularidades de cada demanda.",
       ],
     },
     benefits: {
@@ -126,19 +126,19 @@ export const PRACTICE_AREAS_DATA: Record<PracticeAreaSlug, PracticeAreaDetail> =
     shortTitle: "Previdenciário",
     icon: Heart,
     metaDescription:
-      "Especialistas em Direito Previdenciário. Aposentadorias, benefícios por incapacidade, revisões e recursos junto ao INSS.",
+      "Direito Previdenciário em Manaus/AM: aposentadorias, benefícios do INSS, incapacidade, pensão, revisões e recursos administrativos. Orientação informativa e atuação conforme o caso.",
     banner: {
       overline: "Área de Atuação",
       title: "Direito Previdenciário",
       subtitle:
-        "Garantimos o acesso aos benefícios previdenciários com análise técnica de contribuições, revisões e recursos administrativos e judiciais.",
+        "Atuamos na busca de benefícios previdenciários com análise técnica de contribuições, revisões e recursos administrativos e judiciais.",
     },
     description: {
-      title: "Seus direitos previdenciários assegurados",
+      title: "Direitos previdenciários em foco",
       paragraphs: [
         "O sistema previdenciário brasileiro é complexo e as regras mudam frequentemente. Muitos segurados têm benefícios negados ou concedidos com valores inferiores ao devido.",
         "Nossa equipe previdenciária analisa seu histórico de contribuições, identifica a melhor regra de aposentadoria e atua em concessões, revisões e restabelecimentos de benefícios junto ao INSS e à Justiça Federal.",
-        "Atendemos desde a fase administrativa até recursos em todas as instâncias, com foco em agilidade e maximização do valor do benefício.",
+        "Atendemos desde a fase administrativa até recursos em todas as instâncias, com foco em agilidade e na correção do benefício quando cabível.",
       ],
     },
     benefits: {
@@ -152,7 +152,7 @@ export const PRACTICE_AREAS_DATA: Record<PracticeAreaSlug, PracticeAreaDetail> =
         {
           title: "Simulação de aposentadoria",
           description:
-            "Comparamos todas as regras de transição para encontrar a opção mais vantajosa.",
+            "Comparamos regras de transição e cenários possíveis com base no CNIS, sem garantir data ou valor de benefício.",
         },
         sharedBenefits.acompanhamento,
         {
@@ -168,8 +168,9 @@ export const PRACTICE_AREAS_DATA: Record<PracticeAreaSlug, PracticeAreaDetail> =
         "Aposentadorias por idade, tempo de contribuição e especial",
         "Benefício de incapacidade temporária (auxílio-doença)",
         "Aposentadoria por incapacidade permanente",
-        "Pensão por morte e auxílio-reclusão",
-        "Revisão de benefícios (Vida Toda, Buraco Negro, etc.)",
+        "Pensão por morte, salário-maternidade e auxílio-reclusão",
+        "BPC/LOAS (benefício assistencial — requisitos distintos da aposentadoria)",
+        "Revisão de benefícios (incluindo discussões como Vida Toda, quando cabíveis)",
         "Inclusão de tempo rural e períodos especiais",
         "Recursos contra indeferimento do INSS",
       ],
@@ -178,23 +179,38 @@ export const PRACTICE_AREAS_DATA: Record<PracticeAreaSlug, PracticeAreaDetail> =
       {
         question: "O INSS negou meu benefício. O que fazer?",
         answer:
-          "É possível entrar com recurso administrativo em até 30 dias. Se mantido o indeferimento, podemos ingressar com ação judicial. Reunimos a documentação necessária e conduzimos todo o processo.",
+          "Em regra, é possível apresentar recurso administrativo no prazo indicado na notificação (frequentemente 30 dias). Se o indeferimento for mantido, pode ser avaliada a via judicial. A estratégia depende do benefício, dos motivos da negativa e da documentação disponível.",
+      },
+      {
+        question: "Qual a diferença entre auxílio por incapacidade temporária e aposentadoria por incapacidade permanente?",
+        answer:
+          "São benefícios distintos previstos na Lei nº 8.213/1991. O auxílio por incapacidade temporária pressupõe incapacidade laboral temporária, com exigências de qualidade de segurado e carência, além de perícia do INSS. A aposentadoria por incapacidade permanente exige incapacidade permanente para o trabalho, com requisitos próprios. A conversão ou o pedido adequado dependem do laudo, do histórico e da análise individual.",
+      },
+      {
+        question: "O BPC (LOAS) é a mesma coisa que aposentadoria?",
+        answer:
+          "Não. O Benefício de Prestação Continuada (BPC), previsto na Lei nº 8.742/1993, é benefício assistencial para idosos a partir de 65 anos ou pessoa com deficiência, observados critérios de renda familiar e demais requisitos legais — sem exigência de contribuição previdenciária. Aposentadorias exigem contribuições e regras próprias do Regime Geral. Cada pedido deve ser analisado conforme documentação e legislação vigente.",
+      },
+      {
+        question: "Quais documentos costumo precisar para um pedido no INSS?",
+        answer:
+          "Varia conforme o benefício: em geral, pedem-se documentos de identificação (RG, CPF), inscrição previdenciária, comprovantes de contribuição (como o CNIS), certidões civis quando aplicável, e laudos ou atestados médicos nos casos de incapacidade. Para tempo rural ou atividade especial, podem ser exigidas provas adicionais (ITR, notas fiscais, PPP/LTCAT, etc.). O INSS pode solicitar outros documentos após a análise inicial.",
       },
       {
         question: "Posso me aposentar antes dos 65 anos?",
         answer:
-          "Depende do seu tempo de contribuição, idade e enquadramento nas regras de transição da Reforma de 2019. Fazemos simulação completa para identificar a melhor data.",
+          "Depende da sua idade, tempo de contribuição, tipo de atividade e enquadramento nas regras permanentes ou de transição da Reforma da Previdência (Emenda Constitucional nº 103/2019). Uma simulação com base no CNIS ajuda a comparar cenários, mas só após a análise documental é possível indicar caminhos plausíveis.",
       },
       {
         question: "Trabalhei no campo. Esse tempo conta?",
         answer:
-          "Sim. O tempo de trabalho rural pode ser computado com documentação adequada (ITR, notas fiscais, declarações de sindicato, etc.). Analisamos seu caso individualmente.",
+          "O trabalho rural pode ser reconhecido como tempo de contribuição ou atividade específica quando comprovado conforme exigências legais (documentos rurais, declarações, notas fiscais, ITR, entre outros). Cada período deve ser conferido individualmente.",
       },
     ],
     cta: {
       title: "Dúvidas sobre aposentadoria ou benefício?",
       description:
-        "Faça uma análise gratuita do seu histórico previdenciário com nossos especialistas.",
+        "Solicite análise preliminar do seu histórico previdenciário com advogados do escritório (consulte condições da primeira consulta no FAQ).",
     },
   }),
 

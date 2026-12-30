@@ -24,8 +24,8 @@ export function CtaSection() {
                 Precisa de orientação jurídica agora?
               </h2>
               <p className="mt-5 text-base leading-[1.85] text-primary-foreground/65 md:text-lg">
-                Agende sua consulta e receba uma análise preliminar do seu caso
-                com um de nossos especialistas.
+                Agende a consulta inicial para análise preliminar do seu caso
+                com advogados do escritório, conforme disponibilidade.
               </p>
 
               <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">

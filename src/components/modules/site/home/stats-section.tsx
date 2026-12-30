@@ -1,3 +1,4 @@
+/** Não usado na home pública — métricas devem ser comprováveis antes de exibir. */
 import { STATS } from "@/constants/home-content";
 import { StaggerGroup, StaggerItem, CountUp } from "@/components/shared/motion";
 

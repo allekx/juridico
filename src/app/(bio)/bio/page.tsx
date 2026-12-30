@@ -1,12 +1,22 @@
 import { BioLinkPage } from "@/components/modules/site/bio/bio-link-page";
+import { JsonLd } from "@/components/seo/json-ld";
 import { OFFICE_INFO } from "@/constants/office-info";
-import { LOCAL_SEO_KEYWORDS } from "@/lib/seo/local";
+import {
+  HOME_BREADCRUMB,
+  LOCAL_SEO_KEYWORDS,
+} from "@/lib/seo/local";
+import {
+  buildBreadcrumbSchema,
+  buildWebPageSchema,
+} from "@/lib/seo/json-ld";
 import { buildMetadata } from "@/lib/seo/metadata";
+
+const BIO_DESCRIPTION =
+  "Acesse os canais oficiais do Gurgel Advogados, conheça nosso trabalho, encontre nossa localização e agende uma consulta.";
 
 export const metadata = buildMetadata({
   title: "Gurgel Advogados | Links Oficiais",
-  description:
-    "Acesse os canais oficiais do Gurgel Advogados, conheça nosso trabalho, encontre nossa localização e agende uma consulta.",
+  description: BIO_DESCRIPTION,
   path: "/bio",
   keywords: [
     ...LOCAL_SEO_KEYWORDS,
@@ -19,5 +29,22 @@ export const metadata = buildMetadata({
 });
 
 export default function BioPage() {
-  return <BioLinkPage />;
+  return (
+    <>
+      <JsonLd
+        data={[
+          buildWebPageSchema({
+            title: "Links oficiais",
+            description: BIO_DESCRIPTION,
+            path: "/bio",
+          }),
+          buildBreadcrumbSchema([
+            HOME_BREADCRUMB,
+            { name: "Links oficiais", path: "/bio" },
+          ]),
+        ]}
+      />
+      <BioLinkPage />
+    </>
+  );
 }

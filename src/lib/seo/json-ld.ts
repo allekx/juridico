@@ -11,8 +11,14 @@ export interface BreadcrumbItem {
   path: string;
 }
 
+/** LegalService + Organization no mesmo nó (`@type` duplo). */
 export function organizationId() {
   return absoluteUrl("/#organization");
+}
+
+/** Alias documental: o serviço jurídico usa o mesmo `@id` que a organização. */
+export function legalServiceId() {
+  return organizationId();
 }
 
 export function websiteId() {
@@ -179,23 +185,31 @@ export function buildFaqSchema(
 
 export function buildArticleSchema(post: BlogPostDetail, path: string) {
   const url = absoluteUrl(path);
+  const teamAuthor = TEAM_MEMBERS.find(
+    (member) => member.name === post.author.name
+  );
+  const coverImage = post.coverImageUrl
+    ? post.coverImageUrl.startsWith("http")
+      ? post.coverImageUrl
+      : absoluteUrl(post.coverImageUrl)
+    : absoluteUrl(SEO_DEFAULTS.defaultOgImage);
 
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
     description: post.metaDescription || post.excerpt,
-    image: post.coverImageUrl
-      ? [post.coverImageUrl]
-      : [absoluteUrl(SEO_DEFAULTS.defaultOgImage)],
-    datePublished: post.publishedAt?.toISOString(),
+    image: [coverImage],
+    ...(post.publishedAt && {
+      datePublished: post.publishedAt.toISOString(),
+    }),
     dateModified: post.updatedAt.toISOString(),
-    author: {
-      "@type": "Person",
-      name: post.author.name,
-    },
+    author: teamAuthor
+      ? { "@id": personId(teamAuthor.name) }
+      : { "@type": "Person", name: post.author.name },
     publisher: { "@id": organizationId() },
-    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    mainEntityOfPage: { "@type": "WebPage", "@id": `${url}#webpage` },
+    isPartOf: { "@id": absoluteUrl("/blog#blog") },
     url,
     keywords: post.tags.map((tag) => tag.name).join(", "),
     articleSection: post.category?.name,
@@ -210,7 +224,7 @@ export function buildBlogSchema(posts: { title: string; slug: string }[]) {
     "@id": absoluteUrl("/blog#blog"),
     name: `Blog Jurídico | ${OFFICE_INFO.name}`,
     description:
-      "Artigos, análises e orientações jurídicas sobre direito trabalhista, empresarial, família e mais.",
+      "Artigos e orientações jurídicas do Gurgel Advogados sobre previdenciário, família, criminal e trabalhista.",
     url: absoluteUrl("/blog"),
     publisher: { "@id": organizationId() },
     inLanguage: SEO_DEFAULTS.language,
@@ -235,12 +249,6 @@ export function buildPracticeAreaSchema(area: PracticeAreaDetail) {
     provider: { "@id": organizationId() },
     areaServed: buildAreaServed(),
     serviceType: area.shortTitle,
-    offers: {
-      "@type": "Offer",
-      availability: "https://schema.org/InStock",
-      url: absoluteUrl("/triagem"),
-      description: "Primeira consulta gratuita disponível.",
-    },
   };
 }
 

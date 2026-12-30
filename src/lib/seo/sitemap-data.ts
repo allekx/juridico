@@ -21,6 +21,11 @@ const STATIC_ROUTES: Array<{
   { path: "/triagem", priority: 0.8, changeFrequency: "monthly" },
   { path: "/consulta", priority: 0.65, changeFrequency: "monthly" },
   { path: "/bio", priority: 0.55, changeFrequency: "monthly" },
+  {
+    path: "/informacoes-oficiais",
+    priority: 0.72,
+    changeFrequency: "monthly",
+  },
   { path: "/privacidade", priority: 0.3, changeFrequency: "yearly" },
   { path: "/termos", priority: 0.3, changeFrequency: "yearly" },
   { path: "/lgpd/exclusao-dados", priority: 0.4, changeFrequency: "yearly" },

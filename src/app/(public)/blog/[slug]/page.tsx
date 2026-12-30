@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Calendar, Clock, User, ArrowLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ArticleJsonLd } from "@/components/modules/blog/article-json-ld";
+import { BlogArticleBody } from "@/components/modules/blog/blog-article-body";
 import { RelatedPosts } from "@/components/modules/blog/related-posts";
 import { buildMetadata } from "@/lib/seo/metadata";
 import {
@@ -151,11 +152,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             </div>
           </header>
 
-          <div className="mx-auto mt-8 max-w-3xl space-y-4 text-base leading-relaxed text-foreground">
-            {post.content.split("\n\n").map((paragraph) => (
-              <p key={paragraph.slice(0, 48)}>{paragraph}</p>
-            ))}
-          </div>
+          <BlogArticleBody content={post.content} />
 
           <div className="mx-auto mt-12 max-w-3xl">
             <RelatedPosts posts={related} />

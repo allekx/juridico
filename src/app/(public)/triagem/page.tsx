@@ -47,7 +47,7 @@ export default async function TriagePage() {
           buildWebPageSchema({
             title: "Triagem Jurídica Online",
             description:
-              "Triagem jurídica online com orientação de advogados especialistas.",
+              "Triagem jurídica online com orientação de advogados do escritório.",
             path: "/triagem",
           }),
           buildBreadcrumbSchema([

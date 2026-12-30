@@ -3,7 +3,6 @@ import {
   DifferentialsSection,
   PracticeAreasSection,
   TeamSection,
-  TestimonialsSection,
   CtaSection,
   FaqSection,
   ContactSection,
@@ -16,7 +15,6 @@ import {
   buildBreadcrumbSchema,
   buildFaqSchema,
   buildWebPageSchema,
-  buildWebSiteSchema,
 } from "@/lib/seo/json-ld";
 import { HOME_BREADCRUMB } from "@/lib/seo/local";
 
@@ -36,7 +34,6 @@ export default function HomePage() {
     <>
       <JsonLd
         data={[
-          buildWebSiteSchema(),
           buildWebPageSchema({
             title: OFFICE_INFO.name,
             description: SEO_DEFAULTS.defaultDescription,
@@ -50,7 +47,6 @@ export default function HomePage() {
       <DifferentialsSection />
       <PracticeAreasSection />
       <TeamSection />
-      <TestimonialsSection />
       <CtaSection />
       <FaqSection />
       <ContactSection />

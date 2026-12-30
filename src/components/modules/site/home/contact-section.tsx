@@ -83,7 +83,7 @@ export function ContactSection() {
         <Reveal variant="fade-up">
           <SectionHeader
             dark
-            number="06"
+            number="05"
             overline="Fale conosco"
             title="Entre em contato"
             description="Preencha o formulário e nossa equipe retornará em até 24 horas úteis."

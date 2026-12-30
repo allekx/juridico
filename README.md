@@ -15,6 +15,7 @@ Plataforma completa para escritórios de advocacia: site institucional, triagem 
 - [Scripts disponíveis](#scripts-disponíveis)
 - [Autenticação](#autenticação)
 - [CRM vs Kanban](#crm-vs-kanban)
+- [Agenda jurídica](#agenda-jurídica)
 - [Performance](#performance)
 - [Diretrizes de interface (painel)](#diretrizes-de-interface-painel)
 - [Financeiro e configuração](#financeiro-e-configuração)
@@ -39,7 +40,8 @@ Plataforma completa para escritórios de advocacia: site institucional, triagem 
 | **Config. financeira** | `/dashboard/admin/configuracoes/financeiro` | Parâmetros do módulo e **valores padrão** (modelos para lançamentos). Requer `admin:read`; edição com `admin:write` |
 | **Documentos** | `/dashboard/documentos` | Gestão de arquivos por cliente |
 | **POPs** | `/dashboard/pops/*` | Central de procedimentos (atendimento guiado, checklist, relatorio). Ver [docs/POPS-MODULE.md](docs/POPS-MODULE.md) |
-| **Agenda / Tarefas** | `/dashboard/agenda`, `/dashboard/tarefas` | Compromissos e tarefas internas |
+| **Agenda / Tarefas** | `/dashboard/agenda`, `/dashboard/tarefas` | Compromissos (dia/semana/mês, **cor** por evento, notificações) e tarefas internas. Ver [Agenda jurídica](#agenda-jurídica) |
+| **Notificações** | Sino no topo · `/dashboard/notificacoes` | Alertas operacionais (lead convertido, prazos da agenda, etc.) |
 | **Blog (admin)** | `/dashboard/blog/*` | Posts, categorias e tags |
 | **Relatórios** | `/dashboard/relatorios/*` | Exportação CSV por módulo |
 | **Admin** | `/dashboard/admin/*` | Usuários, auditoria, LGPD, configurações (menu **Administração** na sidebar) |
@@ -124,7 +126,7 @@ Acesse `http://localhost:3000` (ou a porta exibida no terminal).
 | `DATABASE_URL` | Sim | Pooler transaction mode (`:6543?pgbouncer=true`) |
 | `DIRECT_URL` | Sim | Pooler session mode (`:5432`) para migrations |
 | `ADMIN_SEED_PASSWORD` | Não | Senha do admin no seed (padrão: `Admin@123`) |
-| `REVALIDATE_SECRET` | Não | Token para `POST /api/internal/revalidate-crm` (invalidação de cache após `db:clear-crm` ou manutenção). Mesmo valor em **Production** na Vercel e no `.env.local` usado pelos scripts |
+| `REVALIDATE_SECRET` | Não | Token para `POST /api/internal/revalidate-crm` (invalidação após `db:clear-crm`, `db:clear-notifications` ou manutenção). Mesmo valor em **Production** na Vercel e no `.env.local` usado pelos scripts |
 
 > **Senha com caracteres especiais:** codifique na URL (`&` → `%26`, `%` → `%25`).
 
@@ -150,6 +152,7 @@ Acesse `http://localhost:3000` (ou a porta exibida no terminal).
 | `npm run db:clear-notifications` | Remove **só** notificações (sino e histórico) dos usuários do escritório |
 | `npm run db:clear-financial` | Remove só contratos, parcelas e lançamentos (`payments`) do escritório; mantém clientes e tabelas de configuração |
 | `npm run db:apply-financial-config` | Cria/atualiza tabelas `financial_settings` e `financial_catalog_items` no banco apontado por `.env.local` |
+| `npm run db:apply-agenda-color` | Adiciona enum `AppointmentColor` e coluna `appointments.color` (sessão **5432**; evita `db:push` travado no pooler) |
 
 ### Criar usuário pela administração (recomendado)
 
@@ -203,6 +206,28 @@ A sidebar do dashboard agrupa **Escritório** (CRM, Clientes, Casos, Kanban, Age
 
 ---
 
+## Agenda jurídica
+
+Rota principal: `/dashboard/agenda` (visões dia, semana e mês).
+
+| Recurso | Detalhe |
+|---------|---------|
+| Tipos | Audiência, reunião, prazo, retorno |
+| **Cor do evento** | Ao criar/editar, escolha amarelo, vermelho, azul, verde ou rosa; o cartão no calendário é um **bloco sólido** (hex em `src/constants/agenda.ts`, sem depender de classes Tailwind dinâmicas) |
+| Horário | Salvo e exibido em **`America/Manaus`** (`src/lib/agenda/office-timezone.ts`), inclusive na Vercel (UTC no servidor) |
+| Vínculos | Cliente e processo opcionais; responsável (advogado/equipe) |
+| Lembretes | Notificação in-app antes do compromisso (processamento em `processDueReminders` na carga da agenda) |
+
+**Schema em produção** (após deploy que adiciona `AppointmentColor`):
+
+```bash
+npm run db:apply-agenda-color
+```
+
+Compromissos criados antes da correção de fuso podem mostrar horário errado até **editar e salvar** de novo.
+
+---
+
 ## Performance
 
 Otimizações já aplicadas (dev e produção):
@@ -217,7 +242,7 @@ Otimizações já aplicadas (dev e produção):
 ### Dashboard
 - Auth: `getSession()` primeiro, `getUser()` só se JWT incompleto
 - Middleware restrito a rotas protegidas (`/dashboard`, `/login`, etc.)
-- Notificações em Suspense + cache (30s)
+- **Sino de notificações** lê o banco a cada request (`getNotificationBellData`, sem `unstable_cache` de 30s — evita alertas de teste após `db:clear-notifications`)
 - `loading.tsx` no dashboard e em rotas pesadas (documentos, clientes, casos, kanban, financeiro, CRM, POPs)
 - Skeletons reutilizáveis em `src/components/shared/skeletons/`
 - Feedback imediato em links/cards: `PendingLink`, `PendingButtonLink`, `PendingInlineLink` + barra superior (`NavProgressProvider`)
@@ -228,7 +253,7 @@ Otimizações já aplicadas (dev e produção):
 - **Visão geral do CRM**, **funil de leads** e **histórico** leem o banco em cada request (sem `unstable_cache` prolongado — evita KPIs/cards de teste após `db:clear-crm`)
 - Mutações (criar/mover lead, etc.) usam `revalidateTag` / `revalidateCrmCaches` em vez de invalidar dezenas de rotas
 - Dashboard **Financeiro** (`getFinancialDashboard`) também lê o banco direto (sem cache de 45s que exibia despesas de teste após limpeza)
-- Rota interna `POST /api/internal/revalidate-crm` com header `Authorization: Bearer <REVALIDATE_SECRET>` invalida CRM **e** financeiro em produção após scripts de manutenção
+- Rota interna `POST /api/internal/revalidate-crm` com header `Authorization: Bearer <REVALIDATE_SECRET>` invalida CRM, financeiro e layout do dashboard (incl. sino) após scripts de manutenção
 - Busca global com debounce (300ms)
 - Kanban jurídico: skip de upserts desnecessários, filtro por status
 - Cache curto apenas onde faz sentido (ex.: lista de membros da equipe no CRM)
@@ -419,6 +444,7 @@ Prioridade orgânica: **«Gurgel Advogados»** (marca + domínio + Google Busine
    ```bash
    npm run db:push              # schema completo (dev ou quando couber)
    npm run db:apply-financial-config   # só tabelas de config. financeira (produção, mais rápido)
+   npm run db:apply-agenda-color       # coluna de cor dos compromissos (produção)
    npm run db:seed:admin        # se precisar recriar admin
    ```
 
@@ -444,6 +470,7 @@ Scripts leem `.env.local` via `scripts/load-env.ts`. Sempre rode `--dry-run` ant
 | Zerar **só lançamentos** (contratos, parcelas, payments) | `npm run db:clear-financial` | `CONFIRM=CLEAR_FINANCIAL_DATA` |
 | Limpeza **total** operacional (+ auditoria, notificações, depoimentos demo no storage) | `npm run db:reset-operations` | `CONFIRM=RESET_OPERATIONAL_DATA` |
 | Tabelas de **config. financeira** após deploy | `npm run db:apply-financial-config` | — |
+| Coluna **cor da agenda** após deploy | `npm run db:apply-agenda-color` | — |
 
 **PowerShell (ex.: CRM):**
 
@@ -451,6 +478,14 @@ Scripts leem `.env.local` via `scripts/load-env.ts`. Sempre rode `--dry-run` ant
 $env:CONFIRM="CLEAR_CRM_DATA"
 npm run db:clear-crm -- --dry-run
 npm run db:clear-crm
+```
+
+**PowerShell (só notificações de teste):**
+
+```powershell
+$env:CONFIRM="CLEAR_NOTIFICATIONS"
+npm run db:clear-notifications -- --dry-run
+npm run db:clear-notifications
 ```
 
 - **Não** rode `db:seed` após limpeza (recria demonstração).
@@ -472,6 +507,12 @@ npm run db:clear-crm
 
    Implementação: `src/app/api/internal/revalidate-crm/route.ts`, tags em `src/lib/crm/cache-tags.ts`.
 
+### Sino ainda mostra alertas antigos (lead convertido, etc.)
+
+1. Dry-run: `CONFIRM=CLEAR_NOTIFICATIONS` + `npm run db:clear-notifications -- --dry-run`.
+2. Execute `npm run db:clear-notifications` e faça **hard refresh** no painel.
+3. Deploy com `getNotificationBellData` sem cache estático (versão atual).
+
 ---
 
 ## Próximos passos
@@ -483,7 +524,7 @@ Itens sugeridos para continuar o desenvolvimento:
 - [ ] Testes E2E das rotas críticas (login, triagem, kanban drag)
 - [ ] Revisar tipos TypeScript (`ignoreBuildErrors: true` no build)
 - [ ] Paginação/virtual scroll no kanban com muitos cards
-- [ ] Invalidar cache de notificações ao marcar como lida
+- [x] Sino/histórico sem cache estático longo; `db:clear-notifications` para go-live
 - [ ] Monitoramento de performance em produção (Vercel Analytics / logs Supabase)
 - [x] Identidade visual Gurgel Advogados (Regal Blue, Light Coral, Crema, brasão e logo)
 - [x] Home: hero com grafismo azul oficial, foto, luz de estúdio, título/intro institucionais e CTA único
@@ -509,6 +550,8 @@ Itens sugeridos para continuar o desenvolvimento:
 - [x] Produção sem leads/casos/clientes de teste (`db:clear-crm`); relatórios e funil prontos para dados reais
 - [x] Script `db:clear-crm` documentado
 - [x] CRM: stats/funil/histórico sem cache estático longo; API `revalidate-crm` para manutenção
+- [x] Agenda: cor por evento, cartão sólido no calendário, fuso Manaus, `db:apply-agenda-color`
+- [x] Limpeza de notificações de teste (`db:clear-notifications`; incluído no `db:clear-crm`)
 - [ ] Preencher vencimento/forma padrão automaticamente nos formulários de recebimento/pagamento
 - [ ] Skeleton ao trocar aba na pasta digital (`?tab=`)
 
@@ -534,6 +577,10 @@ Itens sugeridos para continuar o desenvolvimento:
 | Script de limpeza falha no Storage | `NEXT_PUBLIC_SUPABASE_URL` mascarado no `.env.local`; banco já foi limpo — preencha URL/chave reais para apagar anexos, ou ignore se não havia arquivos |
 | CRM: tabelas “recentes” vazias mas cards/KPIs com números antigos | Era cache do Next (`unstable_cache` em stats/funil). Corrigido em `src/lib/crm/queries.ts`; publique deploy + refresh. Até lá, novo deploy na Vercel também limpa o Data Cache |
 | Financeiro: KPI de despesas (ex.: R$ 4.000) com banco zerado | Mesmo padrão: cache em `getFinancialDashboard` (`src/lib/financial/queries.ts`). Corrigido; deploy + hard refresh em `/dashboard/financeiro` |
+| Sino com notificações de lead/teste após limpeza | Rodar `db:clear-notifications`; deploy com bell sem `unstable_cache`; Ctrl+Shift+R |
+| Agenda: horário “pula” 4h ao salvar (produção) | Eventos antigos gravados em UTC do servidor; reabra, ajuste horário e salve. Novos usam `America/Manaus` |
+| Agenda: bolhas de cor vazias no formulário | Classes Tailwind em constantes não entravam no CSS; cores via hex/`style` em `event-color-picker.tsx` |
+| `verify:utf8` falha em arquivo novo (Windows) | Reescreva o arquivo em UTF-8; prefira ASCII em labels de componentes sensíveis (ex. “calendario” sem acento) |
 
 ---
 
@@ -560,6 +607,8 @@ src/
 │   ├── admin/             # Config. financeira (queries)
 │   ├── auth/              # Sessão, guards, permissões
 │   ├── crm/               # Queries, cache tags
+│   ├── agenda/            # Queries, fuso Manaus, lembretes
+│   ├── notifications/     # Sino, histórico
 │   ├── kanban/            # Board jurídico
 │   ├── prisma/            # Cliente Prisma, retry, detecção de schema ausente
 │   └── supabase/          # Client, middleware, admin
@@ -573,10 +622,13 @@ scripts/
 ├── load-env.ts                      # .env.local / .env para tsx
 ├── verify-utf8.mjs                  # Validação de encoding (prebuild)
 ├── reset-operational-data.ts        # Limpeza operacional (go-live)
-├── clear-crm-data.ts                # Leads, casos, clientes e vinculos
+├── clear-crm-data.ts                # Leads, casos, clientes, notificacoes e vinculos
+├── clear-notifications.ts           # So notificacoes do escritorio
 ├── clear-financial-data.ts          # Só lançamentos/contratos/parcelas
 ├── ensure-financial-config-tables.ts # Tabelas de config. financeira
-└── apply-financial-config-schema.ts # Wrapper npm run db:apply-financial-config
+├── ensure-appointment-color-column.ts # Coluna cor da agenda
+├── apply-financial-config-schema.ts # Wrapper db:apply-financial-config
+└── ping-app-revalidate.ts             # POST revalidate-crm apos limpezas
 ```
 
 ---

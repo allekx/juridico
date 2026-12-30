@@ -12,7 +12,7 @@ export function TeamSection() {
           <SectionHeader
             number="03"
             overline="Corpo jurídico"
-            title="Advogados especialistas"
+            title="Advogados do escritório"
             description="Equipe do Gurgel Advogados inscrita na OAB/AM, com atendimento em Manaus e em todo o Brasil, inclusive por videoconferência."
           />
         </Reveal>
@@ -49,7 +49,7 @@ export function TeamSection() {
             href="#contato"
             className="inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.16em] text-primary transition-premium hover:gap-3 hover:text-gold"
           >
-            Agendar com um especialista
+            Agendar com a equipe
             <ArrowRight className="h-4 w-4" />
           </Link>
         </Reveal>

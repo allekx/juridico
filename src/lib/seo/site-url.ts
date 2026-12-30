@@ -54,6 +54,18 @@ function normalizePublicUrl(raw: string) {
   return url;
 }
 
+/** Rejeita placeholders e URLs que quebram `new URL()` no metadata do Next. */
+function isUsablePublicSiteUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname;
+    if (!host || host.includes("[") || host.includes("]")) return false;
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 /**
  * URL canônica pública.
  * Em produção nunca usa host `*.vercel.app` (causa "URL não permitido" no Search Console).
@@ -63,14 +75,16 @@ export function getSiteUrl(): string {
 
   if (fromEnv) {
     const normalized = normalizePublicUrl(fromEnv);
-    const hostname = hostnameOf(normalized);
+    if (isUsablePublicSiteUrl(normalized)) {
+      const hostname = hostnameOf(normalized);
 
-    if (isLocalHost(hostname)) {
-      return normalized;
-    }
+      if (isLocalHost(hostname)) {
+        return normalized;
+      }
 
-    if (!isEphemeralVercelHost(hostname)) {
-      return preferCanonicalOfficialHost(normalized);
+      if (!isEphemeralVercelHost(hostname)) {
+        return preferCanonicalOfficialHost(normalized);
+      }
     }
   }
 

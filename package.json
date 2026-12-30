@@ -28,7 +28,9 @@
     "db:seed:pops": "npx tsx scripts/seed-pops-catalog.ts",
     "test:pops": "npx tsx scripts/test-pops-module.ts",
     "db:setup-pops": "npx tsx scripts/apply-pops-production.ts",
-    "db:fix-office-gurgel": "npx tsx scripts/fix-office-gurgel.ts"
+    "db:fix-office-gurgel": "npx tsx scripts/fix-office-gurgel.ts",
+    "blog:audit": "npx tsx scripts/blog-audit.ts",
+    "blog:upsert-previdenciario-draft": "npx tsx scripts/upsert-previdenciario-pillar-draft.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",

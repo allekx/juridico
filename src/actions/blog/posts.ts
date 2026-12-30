@@ -13,6 +13,7 @@ import type { ActionResult } from "@/types/auth";
 function revalidateBlogPaths(slug?: string) {
   revalidatePath("/blog");
   revalidatePath("/dashboard/blog");
+  revalidatePath("/areas-de-atuacao/previdenciario");
   if (slug) revalidatePath(`/blog/${slug}`);
 }
 
